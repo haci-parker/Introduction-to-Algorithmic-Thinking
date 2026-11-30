@@ -87,12 +87,8 @@ public static class TaskSceneBuilder
         intSo.FindProperty("factory").objectReferenceValue = factory;
         intSo.ApplyModifiedPropertiesWithoutUndo();
 
-        // Geçici: Katman 3 (blok editörü) gelene kadar örnek programlarla test.
-        ProgramTestRunner test = factoryRoot.AddComponent<ProgramTestRunner>();
-        var testSo = new SerializedObject(test);
-        testSo.FindProperty("factory").objectReferenceValue = factory;
-        testSo.FindProperty("interpreter").objectReferenceValue = interpreter;
-        testSo.ApplyModifiedPropertiesWithoutUndo();
+        // ---- Görev ekranı (UI Toolkit) ----
+        BuildTaskUI(factory, interpreter);
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddSceneToBuildSettingsFirst(ScenePath);
@@ -102,6 +98,43 @@ public static class TaskSceneBuilder
 
         // Görsel katman: ışık, post-processing, oda, palet.
         CozyLookBuilder.Build();
+    }
+
+    // ---- Görev ekranı ----
+
+    const string UiDir = "Assets/_Project/Art/UI";
+
+    static void BuildTaskUI(Factory factory, Interpreter interpreter)
+    {
+        string panelPath = UiDir + "/TaskPanelSettings.asset";
+        var panel = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.PanelSettings>(panelPath);
+        if (panel == null)
+        {
+            panel = ScriptableObject.CreateInstance<UnityEngine.UIElements.PanelSettings>();
+            AssetDatabase.CreateAsset(panel, panelPath);
+        }
+        panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.ThemeStyleSheet>(UiDir + "/DefaultRuntimeTheme.tss");
+        panel.scaleMode = UnityEngine.UIElements.PanelScaleMode.ScaleWithScreenSize;
+        panel.referenceResolution = new Vector2Int(1920, 1080);
+        panel.screenMatchMode = UnityEngine.UIElements.PanelScreenMatchMode.MatchWidthOrHeight;
+        panel.match = 0.5f;
+        EditorUtility.SetDirty(panel);
+
+        var uiGo = new GameObject("TaskUI");
+        var doc = uiGo.AddComponent<UnityEngine.UIElements.UIDocument>();
+        doc.panelSettings = panel;
+        doc.visualTreeAsset = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>(UiDir + "/TaskScreen.uxml");
+
+        TaskScreenUI ui = uiGo.AddComponent<TaskScreenUI>();
+        var uiSo = new SerializedObject(ui);
+        uiSo.FindProperty("factory").objectReferenceValue = factory;
+        uiSo.FindProperty("interpreter").objectReferenceValue = interpreter;
+        uiSo.ApplyModifiedPropertiesWithoutUndo();
+
+        // Yeni Input System ile UI girişi.
+        new GameObject("EventSystem",
+            typeof(UnityEngine.EventSystems.EventSystem),
+            typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
     }
 
     // ---- Materyaller ----

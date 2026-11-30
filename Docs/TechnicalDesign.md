@@ -23,14 +23,14 @@ Assets/
 │   │   ├── Core/          GameFlow, SaveSystem, ProgressData
 │   │   ├── Factory/       Toy, Factory
 │   │   ├── Blocks/        Block, BlockType, Condition, BlockProgram
-│   │   ├── Interpreter/   Interpreter, ResultChecker (+ geçici ProgramTestRunner)
-│   │   ├── Levels/        LevelData, ChapterData
-│   │   ├── UI/            BlockEditorUI, BlockView, HubUI, StepPanelUI, DefneUI
+│   │   ├── Interpreter/   Interpreter, ResultChecker, ProgramTestRunner (sahnede değil)
+│   │   ├── Levels/        TaskLevel + DemoLevels (geçici), ileride LevelData, ChapterData
+│   │   ├── UI/            TaskScreenUI (görev ekranı + blok editörü), ileride HubUI
 │   │   ├── Course/        OutcomeCard, VideoScreen, QuizScreen, ReflectionScreen
 │   │   └── Editor/        TaskSceneBuilder, CozyLookBuilder, BatchRunner
 │   ├── Data/              Levels/, Chapters/ (ScriptableObject dosyaları)
 │   ├── Prefabs/           Toys/, Factory/, UI/
-│   ├── Art/               Models/, Materials/, Sprites/, UI/
+│   ├── Art/               Models/, Materials/, Sprites/, UI/ (TaskScreen.uxml/.uss, PanelSettings, tema)
 │   ├── Audio/             SFX/, Music/
 │   └── Fonts/
 ├── StreamingAssets/Videos/   (WebGL'de VideoPlayer URL ile oynatır)
@@ -48,8 +48,11 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 - **`BlockProgram`:** Başla ile başlayan blok ağacı. `ToJson` / `FromJson` (JsonUtility iç içe listeyi desteklemediği için düz listeye çevrilerek).
 - **`Interpreter`:** Programı coroutine ile çalıştırır. `Run(program, RunOptions)`, `Stop()`, `Speed` (1x/2x/4x), `StepMode` + `Step()` (her bloktan sonra bekler), `Counter`. Olaylar: `OnBlockStarted(Block)`, `OnFinished(RunResult)`. `RunOptions.repeatForEachToy` Bölüm 2'nin otomatik "her oyuncak için" döngüsü; `stepLimit` (500) sonsuz döngü koruması. Başla yoksa çalışmaz. Fabrika hatası (`LastError`) programı durdurur; `RunResult.errorBlock` hatanın çıktığı blok. Döngü turunda bant azalmıyorsa erken uyarır.
 - **`ResultChecker`:** `Check(factory, TaskGoal)`. Yol değil sonuç: her kutunun içeriği (tür + renk sayıları) sıradan bağımsız karşılaştırılır; bant ve masa boş mu. Eksik ve fazlaları Türkçe cümle olarak döner. `TaskGoal` / `BinGoal` ileride `LevelData`'ya taşınacak.
-- **`ProgramTestRunner`** (geçici, Katman 3'te silinecek): Play'e basınca 12 hazır senaryo 4x hızda çalışır (Bölüm 1-4 örnekleri, beklenen hatalar, JSON gidiş-dönüş, yanlış kutu); özet Console'a ve `Logs/program-tests.txt`'ye yazılır. Klavye: 1-9 tek senaryo, S adım adım, N sonraki adım, F hız, Esc durdur, T hepsi.
-- **`TaskSceneBuilder`** (Editor): Menü **Bant Ustası → Task sahnesini kur**. Materyalleri, `Toy.prefab`'ı ve Task sahnesini (zemin, bant, masa, makineler, A/B/C kutuları, noktalar, `Interpreter`, `ProgramTestRunner`) kurar, sonra `CozyLookBuilder`'ı çağırır. Sahneyi Build Settings'in başına ekler, `runInBackground` açar. Tekrar çalıştırılabilir.
+- **`ProgramTestRunner`** (sahnede değil; regresyon testi için Factory objesine elle eklenir, `factory` ve `interpreter` bağlanır): Play'e basınca 12 hazır senaryo 4x hızda çalışır (Bölüm 1-4 örnekleri, beklenen hatalar, JSON gidiş-dönüş, yanlış kutu); özet Console'a ve `Logs/program-tests.txt`'ye yazılır. Klavye: 1-9 tek senaryo, S adım adım, N sonraki adım, F hız, Esc durdur, T hepsi.
+- **`TaskScreenUI`** (UI Toolkit, `Art/UI/TaskScreen.uxml` + `.uss`): Görev ekranı. İş kartı + TAMAMLANDI damgası, aşama göstergesi, blok listesi (aşamada açık bloklar; yeni açılan blok parlar), program alanı, alt bant (Çalıştır, Adım adım / Sonraki adım, Hız, Sıfırla, Sonraki aşama, İpucu), Defne balonu (`DefneMood`). Blok ekleme tıklayarak: seçili bloğun arkasına eklenir; programdaki bloğa tıklamak onu seçer; gövdeli bloklarda "+ buraya blok ekle" yuvası. Çip parametreyi değiştirir (araba → ördek → top, renk, kutu, tekrar sayısı), ▲ ▼ taşır, × siler. Çalışan blok sarı, hatalı blok kırmızı; Başla yoksa program alanı sallanır. İpucu 3 kademe (2. kademede blok parlar). Sol panel ekranın %34'ü; kamera çalışma anında bu kadar sola kaydırılır ki fabrika sağdaki boşluğun ortasında kalsın.
+- **`TaskLevel` / `DemoLevels`** (geçici): Görev 1-1 Aşama 1 ve 2'nin verisi kodda. Katman 4'te `LevelData`'ya taşınacak.
+- **`Interpreter.Abort()`:** Sıfırla ve aşama değişiminde hemen durdurur (fabrika coroutine'leri kesilince yorumlayıcı askıda kalmasın diye).
+- **`TaskSceneBuilder`** (Editor): Menü **Bant Ustası → Task sahnesini kur**. Materyalleri, `Toy.prefab`'ı ve Task sahnesini (zemin, bant, masa, makineler, A/B/C kutuları, noktalar, `Interpreter`, `TaskUI` (UIDocument + `TaskScreenUI`, `Art/UI/TaskPanelSettings.asset`, 1920×1080 referans), EventSystem + InputSystemUIInputModule) kurar, sonra `CozyLookBuilder`'ı çağırır. Sahneyi Build Settings'in başına ekler, `runInBackground` açar. Tekrar çalıştırılabilir.
 - **`CozyLookBuilder`** (Editor, menüsü yok): Sıcak ışık (gölgeli tek güneş, gölgesiz lamba), global Volume (`Art/CozyVolumeProfile.asset`: Color Adjustments, Bloom, Vignette, Gaussian DoF), oda kabuğu (zemin plakası, iki duvar, pencere), palet, kamera; PC / Mobile RP asset'lerini WebGL kısıtlarına göre ayarlar.
 - **`BatchRunner`** + **`Tools/unity.sh`:** Unity kapalıyken sahneyi komut satırından kurar (`Tools/unity.sh`, log `Logs/batch.log`).
 
@@ -65,7 +68,7 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 | 1 | Gri kutu Task sahnesi: Toy, Factory, klavye testi | **Tamam** (Unity'de çalışıyor) |
 | 1b | Görsel atmosfer: ışık, post-processing, oda kabuğu, palet (`VisualDirection.md` adım 1-4) | **Tamam** |
 | 2 | Program ve yorumlayıcı: Başla, Block, Program, Interpreter, adım adım, sonuç kontrolü | **Tamam** (12/12 test senaryosu Unity'de geçti) |
-| 3 | Görev ekranı arayüzü ve blok editörü; Görev 1-1 Aşama 1 oynanabilir | |
+| 3 | Görev ekranı arayüzü ve blok editörü; Görev 1-1 Aşama 1 oynanabilir | **Tamam** (Aşama 1 ve 2 Unity'de fareyle oynandı). Sürükle-bırak ve koşul düzenleme arayüzü sonraki katmanlarda. |
 | 4 | Görev verileri (`LevelData`), Bölüm 1'in tamamı, ipuçları, yıldızlar, Defne replikleri | |
 | 5 | Hub sahnesi ve kurs ekranları (kazanım kartı, video, yansıtma, test, karne) | |
 | 6 | Bölüm 2-4: koşul, döngü, değişken blokları ve görevleri | |

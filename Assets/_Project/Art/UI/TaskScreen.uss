@@ -1,0 +1,348 @@
+/* Görev ekranı. Sıcak, sakin arka plan; bloklar kategori renkleriyle.
+   Kırmızı / yeşil / mavi oyunda veri olduğu için yalnızca boya çiplerinde kullanılır. */
+
+.root {
+    flex-grow: 1;
+    flex-direction: column;
+    font-size: 22px;
+    color: rgb(58, 44, 32);
+}
+
+/* ---- Üst bant ---- */
+.top-bar {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 14px 18px 6px 18px;
+}
+
+.card {
+    width: 46%;
+    background-color: rgb(253, 246, 228);
+    border-radius: 10px;
+    border-width: 2px;
+    border-color: rgb(214, 190, 150);
+    padding: 10px 16px 12px 16px;
+    rotate: -1deg;
+}
+
+.card-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(150, 105, 55);
+    margin-bottom: 4px;
+}
+
+.card-text {
+    white-space: normal;
+    font-size: 21px;
+}
+
+.stamp {
+    display: none;
+    position: absolute;
+    right: 12px;
+    bottom: -14px;
+    padding: 4px 12px;
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: rgb(46, 125, 70);
+    border-width: 3px;
+    border-color: rgb(46, 125, 70);
+    border-radius: 8px;
+    background-color: rgba(253, 246, 228, 0.95);
+    rotate: -8deg;
+}
+
+.stamp.visible {
+    display: flex;
+}
+
+.stages {
+    flex-direction: row;
+    align-items: center;
+}
+
+.stage {
+    padding: 6px 14px;
+    margin-left: 8px;
+    border-radius: 16px;
+    font-size: 18px;
+    background-color: rgba(253, 246, 228, 0.7);
+    color: rgb(140, 120, 100);
+}
+
+.stage.current {
+    background-color: rgb(242, 193, 78);
+    color: rgb(58, 44, 32);
+    -unity-font-style: bold;
+}
+
+.stage.done {
+    background-color: rgb(214, 190, 150);
+    color: rgb(58, 44, 32);
+}
+
+/* ---- Orta: sol panel + sahne ---- */
+.middle {
+    flex-grow: 1;
+    flex-direction: row;
+    min-height: 0;
+}
+
+.left-panel {
+    width: 34%;
+    margin: 6px 0 6px 18px;
+    padding: 10px 12px;
+    background-color: rgba(253, 246, 228, 0.94);
+    border-radius: 12px;
+    border-width: 2px;
+    border-color: rgb(214, 190, 150);
+}
+
+.panel-title {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(150, 105, 55);
+    margin: 4px 0 6px 2px;
+}
+
+.palette {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom-width: 2px;
+    border-color: rgb(230, 214, 186);
+}
+
+.palette-block {
+    margin: 3px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border-width: 0;
+    font-size: 19px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    transition-duration: 0.15s;
+}
+
+.palette-block:hover {
+    scale: 1.05 1.05;
+}
+
+.palette-block.hinted,
+.palette-block.new {
+    border-width: 3px;
+    border-color: rgb(255, 214, 64);
+}
+
+.program-scroll {
+    flex-grow: 1;
+}
+
+.program {
+    padding: 4px 2px 40px 2px;
+}
+
+.program.shake {
+    translate: 12px 0;
+}
+
+/* ---- Bloklar ---- */
+.block {
+    margin: 3px 0;
+    border-radius: 8px;
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.block-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 6px 6px 12px;
+    min-height: 44px;
+}
+
+.block-label {
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    font-size: 19px;
+    flex-shrink: 1;
+}
+
+.block.selected {
+    border-color: rgb(255, 255, 255);
+}
+
+.block.running {
+    border-color: rgb(255, 221, 80);
+    border-left-width: 10px;
+    background-color: rgb(255, 196, 46);
+}
+
+.block.running .block-label {
+    color: rgb(58, 44, 32);
+}
+
+.block.error {
+    border-color: rgb(200, 40, 40);
+    background-color: rgb(120, 60, 50);
+}
+
+.chip {
+    margin: 0 0 0 8px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    border-width: 0;
+    font-size: 18px;
+    background-color: rgba(255, 255, 255, 0.92);
+    color: rgb(58, 44, 32);
+    -unity-font-style: bold;
+}
+
+.chip.color-red { background-color: rgb(225, 46, 41); color: rgb(255, 255, 255); }
+.chip.color-green { background-color: rgb(41, 189, 82); color: rgb(255, 255, 255); }
+.chip.color-blue { background-color: rgb(33, 102, 235); color: rgb(255, 255, 255); }
+
+.block-tools {
+    flex-direction: row;
+    margin-left: auto;
+}
+
+.tool {
+    width: 30px;
+    height: 30px;
+    margin: 0 0 0 4px;
+    padding: 0;
+    border-radius: 6px;
+    border-width: 0;
+    font-size: 15px;
+    background-color: rgba(255, 255, 255, 0.25);
+    color: rgb(255, 255, 255);
+}
+
+.tool:hover {
+    background-color: rgba(255, 255, 255, 0.45);
+}
+
+.block-body {
+    margin: 0 0 6px 22px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.22);
+    min-height: 40px;
+}
+
+.else-label {
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    font-size: 17px;
+    margin: 2px 0 2px 14px;
+}
+
+.drop-slot {
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.drop-slot.selected {
+    background-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Kategori renkleri (palet ve program aynı) */
+.cat-start { background-color: rgb(226, 160, 40); border-top-left-radius: 22px; border-top-right-radius: 22px; }
+.cat-belt { background-color: rgb(176, 120, 72); }
+.cat-mold { background-color: rgb(104, 140, 110); }
+.cat-paint { background-color: rgb(150, 96, 150); }
+.cat-send { background-color: rgb(52, 70, 110); }
+.cat-control { background-color: rgb(206, 128, 60); }
+.cat-var { background-color: rgb(110, 110, 130); }
+
+/* ---- Defne ---- */
+.scene-space {
+    flex-grow: 1;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: 0 18px 6px 0;
+}
+
+.defne {
+    max-width: 430px;
+    padding: 10px 16px 12px 16px;
+    background-color: rgb(253, 246, 228);
+    border-radius: 16px;
+    border-width: 2px;
+    border-color: rgb(214, 190, 150);
+}
+
+.defne.thinking { border-color: rgb(140, 120, 180); }
+.defne.happy { border-color: rgb(242, 193, 78); background-color: rgb(255, 244, 205); }
+
+.defne-name {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(150, 105, 55);
+}
+
+.defne-text {
+    white-space: normal;
+    font-size: 20px;
+}
+
+/* ---- Alt bant ---- */
+.bottom-bar {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 18px 14px 18px;
+}
+
+.btn {
+    height: 52px;
+    margin: 0 10px 0 0;
+    padding: 0 22px;
+    border-radius: 12px;
+    border-width: 2px;
+    border-color: rgb(214, 190, 150);
+    background-color: rgb(253, 246, 228);
+    color: rgb(58, 44, 32);
+    font-size: 21px;
+    -unity-font-style: bold;
+}
+
+.btn:hover {
+    background-color: rgb(255, 251, 240);
+}
+
+.btn.disabled {
+    opacity: 0.45;
+}
+
+.btn-run {
+    height: 60px;
+    padding: 0 34px;
+    font-size: 25px;
+    background-color: rgb(255, 205, 40);
+    border-color: rgb(200, 150, 20);
+}
+
+.btn-run:hover {
+    background-color: rgb(255, 218, 90);
+}
+
+.btn-next {
+    display: none;
+    background-color: rgb(46, 125, 70);
+    border-color: rgb(30, 90, 50);
+    color: rgb(255, 255, 255);
+}
+
+.btn-next.visible {
+    display: flex;
+}
+
+.flex-spacer {
+    flex-grow: 1;
+}

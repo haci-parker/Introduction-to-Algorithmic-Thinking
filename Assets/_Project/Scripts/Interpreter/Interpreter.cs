@@ -84,6 +84,21 @@ public class Interpreter : MonoBehaviour
         stopRequested = true;
     }
 
+    /// <summary>
+    /// Hemen durdurur (Sıfırla, aşama değişimi). Fabrika Load/Clear ile kendi coroutine'lerini
+    /// durdurduğunda yorumlayıcı beklemede kalmasın diye kendi coroutine'lerini de keser.
+    /// </summary>
+    public void Abort()
+    {
+        StopAllCoroutines();
+        if (!IsRunning) return;
+        IsRunning = false;
+        IsWaitingForStep = false;
+        StepMode = false;
+        result.stopped = true;
+        OnFinished?.Invoke(result);
+    }
+
     bool Aborted => result.error != null || stopRequested;
 
     IEnumerator RunRoutine(BlockProgram program)
