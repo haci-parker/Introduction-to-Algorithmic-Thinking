@@ -10,6 +10,7 @@
 
 /* ---- Üst bant ---- */
 .top-bar {
+    flex-shrink: 0;
     flex-direction: row;
     align-items: flex-start;
     justify-content: space-between;
@@ -90,6 +91,8 @@
 }
 
 .left-panel {
+    min-height: 0;
+    overflow: hidden;
     width: 34%;
     margin: 6px 0 6px 18px;
     padding: 10px 12px;
@@ -107,6 +110,7 @@
 }
 
 .palette {
+    flex-shrink: 0;
     flex-direction: row;
     flex-wrap: wrap;
     margin-bottom: 8px;
@@ -137,6 +141,8 @@
 }
 
 .program-scroll {
+    flex-shrink: 1;
+    min-height: 0;
     flex-grow: 1;
 }
 
@@ -293,6 +299,7 @@
 
 /* ---- Alt bant ---- */
 .bottom-bar {
+    flex-shrink: 0;
     flex-direction: row;
     align-items: center;
     padding: 6px 18px 14px 18px;
