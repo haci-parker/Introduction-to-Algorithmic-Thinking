@@ -1,0 +1,80 @@
+# Teknik Tasarım
+
+## Ortam
+- Unity 6.3 LTS (6000.3.8f1), Universal 3D şablonu (URP), hedef WebGL.
+- Yeni Input System (`UnityEngine.InputSystem`).
+- Kamera: sabit izometrik, ortografik; Rotation (30, 45, 0), odak (-1.4, 0, 0), uzaklık 11, Size 4.6 (`CozyLookBuilder` ayarlar).
+- GitHub: `haci-parker/Introduction-to-Algorithmic-Thinking` (public), dal `main`.
+
+## Sahneler
+| Sahne | İçerik |
+| --- | --- |
+| `Assets/_Project/Scenes/Hub.unity` | Ana sahne: masadaki fabrika maketi, bölüm paneli, kurs ekranları (kazanım kartı, video, yansıtma, test, karne) panel olarak. Hazır olunca Build Settings'te ilk sıraya alınacak. |
+| `Assets/_Project/Scenes/Task.unity` | Fabrika. Bütün görevler ve giriş hikâyesi burada. Şu an Build Settings'te ilk sırada. |
+
+Her görev için ayrı sahne yok: Task sahnesi açılınca görev verisi (`LevelData`) yüklenir ve sahne ona göre kurulur.
+
+## Klasörler
+```
+Assets/
+├── _Project/
+│   ├── Scenes/
+│   ├── Scripts/
+│   │   ├── Core/          GameFlow, SaveSystem, ProgressData
+│   │   ├── Factory/       Toy, Factory
+│   │   ├── Blocks/        Block, BlockType, Condition, BlockProgram
+│   │   ├── Interpreter/   Interpreter, ResultChecker (+ geçici ProgramTestRunner)
+│   │   ├── Levels/        LevelData, ChapterData
+│   │   ├── UI/            BlockEditorUI, BlockView, HubUI, StepPanelUI, DefneUI
+│   │   ├── Course/        OutcomeCard, VideoScreen, QuizScreen, ReflectionScreen
+│   │   └── Editor/        TaskSceneBuilder, CozyLookBuilder, BatchRunner
+│   ├── Data/              Levels/, Chapters/ (ScriptableObject dosyaları)
+│   ├── Prefabs/           Toys/, Factory/, UI/
+│   ├── Art/               Models/, Materials/, Sprites/, UI/
+│   ├── Audio/             SFX/, Music/
+│   └── Fonts/
+├── StreamingAssets/Videos/   (WebGL'de VideoPlayer URL ile oynatır)
+└── ThirdParty/Kenney/
+Docs/                          (Unity dışı dokümanlar, Assets dışında)
+```
+
+## Mevcut scriptler
+- **`Toy`:** `ToyType` (None = ham plastik, Car, Duck, Ball), `ToyColor` (White, Red, Green, Blue), `ToyCondition` (Good, Stained, Broken). `Mold()`, `Paint()`. Her tür için ayrı görsel çocuk obje; yalnızca geçerli olan açık.
+- **`Factory`:** Bant kuyruğu, masadaki oyuncak (`OnTable`), A/B/C kutuları. Komutlar coroutine: `Take()`, `Mold(type)`, `Paint(color)`, `Send(bin)`. Geçersiz komutta hareket etmez, `LastError`'a öğrenciye gösterilecek Türkçe mesajı yazar. `Load(rawCount)`, `Clear()`.
+- **`Toy` / `ToySpec`:** `ToySpec` banda konacak malzemenin başlangıç hali (tür, renk, durum); `Toy.Setup(spec)`. Boyamak lekeyi kapatır (lekeli → sağlam).
+- **`Factory` ek:** `Load(IList<ToySpec>)` hazır oyuncaklarla bant (Bölüm 2+), `SpeedMultiplier` (yorumlayıcının hızı).
+- **`Block`, `BlockType`:** Start, Take, Mold, Paint, Send, If (değilse = `elseBody`; "değilse eğer" = `elseBody` içinde tek If), Repeat, RepeatUntilEmpty, Increment, ResetCounter. Alt bloklar `body` / `elseBody`. `Label` öğrenciye gösterilecek Türkçe ad. `TrNames` enum'ların Türkçe adları.
+- **`Condition`, `ConditionTest`:** Test türleri renk, tür, durum, sayaç (=, <, >); işleç yok / VE / VEYA / DEĞİL. Masada oyuncak yokken oyuncak testi hata verir.
+- **`BlockProgram`:** Başla ile başlayan blok ağacı. `ToJson` / `FromJson` (JsonUtility iç içe listeyi desteklemediği için düz listeye çevrilerek).
+- **`Interpreter`:** Programı coroutine ile çalıştırır. `Run(program, RunOptions)`, `Stop()`, `Speed` (1x/2x/4x), `StepMode` + `Step()` (her bloktan sonra bekler), `Counter`. Olaylar: `OnBlockStarted(Block)`, `OnFinished(RunResult)`. `RunOptions.repeatForEachToy` Bölüm 2'nin otomatik "her oyuncak için" döngüsü; `stepLimit` (500) sonsuz döngü koruması. Başla yoksa çalışmaz. Fabrika hatası (`LastError`) programı durdurur; `RunResult.errorBlock` hatanın çıktığı blok. Döngü turunda bant azalmıyorsa erken uyarır.
+- **`ResultChecker`:** `Check(factory, TaskGoal)`. Yol değil sonuç: her kutunun içeriği (tür + renk sayıları) sıradan bağımsız karşılaştırılır; bant ve masa boş mu. Eksik ve fazlaları Türkçe cümle olarak döner. `TaskGoal` / `BinGoal` ileride `LevelData`'ya taşınacak.
+- **`ProgramTestRunner`** (geçici, Katman 3'te silinecek): Play'e basınca 12 hazır senaryo 4x hızda çalışır (Bölüm 1-4 örnekleri, beklenen hatalar, JSON gidiş-dönüş, yanlış kutu); özet Console'a ve `Logs/program-tests.txt`'ye yazılır. Klavye: 1-9 tek senaryo, S adım adım, N sonraki adım, F hız, Esc durdur, T hepsi.
+- **`TaskSceneBuilder`** (Editor): Menü **Bant Ustası → Task sahnesini kur**. Materyalleri, `Toy.prefab`'ı ve Task sahnesini (zemin, bant, masa, makineler, A/B/C kutuları, noktalar, `Interpreter`, `ProgramTestRunner`) kurar, sonra `CozyLookBuilder`'ı çağırır. Sahneyi Build Settings'in başına ekler, `runInBackground` açar. Tekrar çalıştırılabilir.
+- **`CozyLookBuilder`** (Editor, menüsü yok): Sıcak ışık (gölgeli tek güneş, gölgesiz lamba), global Volume (`Art/CozyVolumeProfile.asset`: Color Adjustments, Bloom, Vignette, Gaussian DoF), oda kabuğu (zemin plakası, iki duvar, pencere), palet, kamera; PC / Mobile RP asset'lerini WebGL kısıtlarına göre ayarlar.
+- **`BatchRunner`** + **`Tools/unity.sh`:** Unity kapalıyken sahneyi komut satırından kurar (`Tools/unity.sh`, log `Logs/batch.log`).
+
+## Planlanan yapı
+- **`LevelData` (ScriptableObject):** Görev kimliği, iş kartı metni, bant içeriği (turlar), hedef (her oyuncağın kutusu / rengi / kutu sayıları), açık bloklar, koşul seçenekleri, hazır program (hata ayıklama görevleri için), 3 kademeli ipucu, Defne'nin replikleri, Usta Görevi mi, akış şeması görseli. Bütün metinler burada; koda yazılmaz.
+- **`ChapterData`:** Bölüm adı, oda adı, kazanımlar, video yolu, aşamalar, Usta Görevi, yansıtma sorusu.
+- **Görev verileri:** 4 bölüm × (2 aşama + 1 Usta) + 1 bonus = 13 `LevelData`.
+- **`SaveSystem`:** İlerleme, yıldızlar, programlar, puanlar JSON olarak (PlayerPrefs).
+
+## Yapım katmanları
+| # | Katman | Durum |
+| --- | --- | --- |
+| 1 | Gri kutu Task sahnesi: Toy, Factory, klavye testi | **Tamam** (Unity'de çalışıyor) |
+| 1b | Görsel atmosfer: ışık, post-processing, oda kabuğu, palet (`VisualDirection.md` adım 1-4) | **Tamam** |
+| 2 | Program ve yorumlayıcı: Başla, Block, Program, Interpreter, adım adım, sonuç kontrolü | **Tamam** (12/12 test senaryosu Unity'de geçti) |
+| 3 | Görev ekranı arayüzü ve blok editörü; Görev 1-1 Aşama 1 oynanabilir | |
+| 4 | Görev verileri (`LevelData`), Bölüm 1'in tamamı, ipuçları, yıldızlar, Defne replikleri | |
+| 5 | Hub sahnesi ve kurs ekranları (kazanım kartı, video, yansıtma, test, karne) | |
+| 6 | Bölüm 2-4: koşul, döngü, değişken blokları ve görevleri | |
+| 7 | Cila: modeller, Defne portresi, sesler, efektler | |
+| 8 | WebGL build, performans ölçümü, kullanıcı testi | |
+
+## Bilinen notlar
+- `PC_RPAsset`: MSAA 4x, gölge 2048, tek cascade, mesafe 20. `Mobile_RPAsset`: MSAA 2x, gölge 1024, render scale 0.8. Mobile'da Bloom/DoF henüz kapanmıyor (tek Volume).
+- Görsel açık işler: dokular (ahşap zemin), makineler için ikinci renk (lacivert), oyun alanının kadrajda ortalanması.
+- Pencere: denizlik üstü duvar boşluğundan 0.06 yüksekte (z-fighting önlemi), kayıtlar duvara gömülü, güneşin bias'ı düşük.
+- `bant-ustasi.html`: Erken HTML prototip (eski yapı: 11 görev, ÇARK karakteri). Referans için duruyor, güncel değil.
+- Yayınlandığında GitHub vitrini için hatırlatma: oynanabilir link ve kapak GIF'i, problem / kullanıcı / çözüm, kullanıcı testi ve sonrası değişiklikler, tasarım kararları, kısa teknik özet.
