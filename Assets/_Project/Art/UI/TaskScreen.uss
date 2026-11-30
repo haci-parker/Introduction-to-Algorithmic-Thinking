@@ -23,7 +23,6 @@
     border-width: 2px;
     border-color: rgb(214, 190, 150);
     padding: 10px 16px 12px 16px;
-    rotate: -1deg;
 }
 
 .card-title {
@@ -175,7 +174,7 @@
     border-color: rgb(255, 255, 255);
 }
 
-.block.running {
+.block.running, .block.running:hover {
     border-color: rgb(255, 221, 80);
     border-left-width: 10px;
     background-color: rgb(255, 196, 46);
@@ -185,12 +184,12 @@
     color: rgb(58, 44, 32);
 }
 
-.block.error {
+.block.error, .block.error:hover {
     border-color: rgb(200, 40, 40);
     background-color: rgb(120, 60, 50);
 }
 
-.chip {
+.chip, .chip:hover {
     margin: 0 0 0 8px;
     padding: 4px 10px;
     border-radius: 12px;
@@ -201,9 +200,9 @@
     -unity-font-style: bold;
 }
 
-.chip.color-red { background-color: rgb(225, 46, 41); color: rgb(255, 255, 255); }
-.chip.color-green { background-color: rgb(41, 189, 82); color: rgb(255, 255, 255); }
-.chip.color-blue { background-color: rgb(33, 102, 235); color: rgb(255, 255, 255); }
+.chip.color-red, .chip.color-red:hover { background-color: rgb(225, 46, 41); color: rgb(255, 255, 255); }
+.chip.color-green, .chip.color-green:hover { background-color: rgb(41, 189, 82); color: rgb(255, 255, 255); }
+.chip.color-blue, .chip.color-blue:hover { background-color: rgb(33, 102, 235); color: rgb(255, 255, 255); }
 
 .block-tools {
     flex-direction: row;
@@ -253,13 +252,13 @@
 }
 
 /* Kategori renkleri (palet ve program aynı) */
-.cat-start { background-color: rgb(226, 160, 40); border-top-left-radius: 22px; border-top-right-radius: 22px; }
-.cat-belt { background-color: rgb(176, 120, 72); }
-.cat-mold { background-color: rgb(104, 140, 110); }
-.cat-paint { background-color: rgb(150, 96, 150); }
-.cat-send { background-color: rgb(52, 70, 110); }
-.cat-control { background-color: rgb(206, 128, 60); }
-.cat-var { background-color: rgb(110, 110, 130); }
+.cat-start, .cat-start:hover { background-color: rgb(226, 160, 40); border-top-left-radius: 22px; border-top-right-radius: 22px; }
+.cat-belt, .cat-belt:hover { background-color: rgb(176, 120, 72); }
+.cat-mold, .cat-mold:hover { background-color: rgb(104, 140, 110); }
+.cat-paint, .cat-paint:hover { background-color: rgb(150, 96, 150); }
+.cat-send, .cat-send:hover { background-color: rgb(52, 70, 110); }
+.cat-control, .cat-control:hover { background-color: rgb(206, 128, 60); }
+.cat-var, .cat-var:hover { background-color: rgb(110, 110, 130); }
 
 /* ---- Defne ---- */
 .scene-space {
@@ -337,6 +336,11 @@
     background-color: rgb(46, 125, 70);
     border-color: rgb(30, 90, 50);
     color: rgb(255, 255, 255);
+}
+
+/* .btn:hover krem zemin veriyor; beyaz yazı kaybolmasın diye yeşilin açığı. */
+.btn-next:hover {
+    background-color: rgb(60, 150, 88);
 }
 
 .btn-next.visible {
