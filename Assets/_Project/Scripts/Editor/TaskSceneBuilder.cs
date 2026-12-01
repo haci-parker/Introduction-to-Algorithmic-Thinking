@@ -55,7 +55,13 @@ public static class TaskSceneBuilder
         // ---- Fabrika ----
         var factoryRoot = new GameObject("Factory");
 
-        Primitive(PrimitiveType.Cube, "Belt", factoryRoot.transform, new Vector3(-4f, 0.25f, 0f), new Vector3(6f, 0.3f, 1.2f), m["Belt"]);
+        // Bant: Kenney Factory Kit'in uzun bant parçası, 6 x 1.2'lik alana döşenir (yoksa gri kutu).
+        if (!TileModel(ConveyorModel, "Belt", factoryRoot.transform, new Vector3(-4f, 0f, 0f), 6f, 1.2f, 0.4f))
+            Primitive(PrimitiveType.Cube, "Belt", factoryRoot.transform, new Vector3(-4f, 0.25f, 0f), new Vector3(6f, 0.3f, 1.2f), m["Belt"]);
+
+        // Dekor: pencerenin yanında bir saksı (oyun alanının dışında).
+        GameObject plant = Model(PlantModel, "Plant", null);
+        if (plant != null) { FitHeight(plant, 0.9f); PlaceOnFloor(plant, new Vector3(-3.6f, 0f, 4.3f)); }
         Primitive(PrimitiveType.Cylinder, "Table", factoryRoot.transform, new Vector3(0f, 0.25f, 0f), new Vector3(1.6f, 0.25f, 1.6f), m["Machine"]);
         Primitive(PrimitiveType.Cube, "MoldMachine", factoryRoot.transform, new Vector3(0f, 1.6f, 1.2f), new Vector3(1.2f, 1f, 0.6f), m["Machine"]);
         Primitive(PrimitiveType.Cylinder, "PaintMachine", factoryRoot.transform, new Vector3(0f, 1.8f, -1.2f), new Vector3(0.5f, 0.2f, 0.5f), m["Machine"]);
@@ -152,6 +158,9 @@ public static class TaskSceneBuilder
             { "Toy_Red", Mat("Toy_Red", new Color(0.78f, 0.20f, 0.18f)) },
             { "Toy_Green", Mat("Toy_Green", new Color(0.25f, 0.81f, 0.64f)) },
             { "Toy_Blue", Mat("Toy_Blue", new Color(0.23f, 0.42f, 0.88f)) },
+            { "Tire", Mat("Tire", new Color(0.12f, 0.11f, 0.11f)) },                 // araba lastikleri (boyanmaz)
+            { "Symbol_Badge", Mat("Symbol_Badge", new Color(0.98f, 0.96f, 0.90f)) }, // sembol rozetinin zemini
+            { "Symbol_Mark", Mat("Symbol_Mark", new Color(0.03f, 0.025f, 0.02f)) },   // sembolün kendisi
             { "Raw_Plastic", Mat("Raw_Plastic", new Color(0.45f, 0.45f, 0.43f)) },
             { "Belt", Mat("Belt", new Color(0.22f, 0.22f, 0.22f)) },
             { "Machine", Mat("Machine", new Color(0.55f, 0.55f, 0.52f)) },
@@ -184,9 +193,32 @@ public static class TaskSceneBuilder
 
         var root = new GameObject("Toy");
         GameObject raw = Visual(PrimitiveType.Cube, "Raw", root.transform, new Vector3(0.6f, 0.4f, 0.6f), m["Raw_Plastic"]);
-        GameObject car = Visual(PrimitiveType.Cube, "Car", root.transform, new Vector3(0.8f, 0.35f, 0.5f), m["Toy_White"]);
-        GameObject duck = Visual(PrimitiveType.Capsule, "Duck", root.transform, new Vector3(0.45f, 0.35f, 0.45f), m["Toy_White"]);
+        // Hazır modeller tek renk plastik olarak kullanılır; rengini oyun verir (kalıptan beyaz çıkar, boyanır).
+        // Araba: Kenney Toy Car Kit "vehicle-suv" (CC0). Ördek: Poly Pizza "Ducky" (CC0). Model yoksa gri kutu.
+        GameObject car = ToyModel(CarModel, "Car", root.transform, 0.85f, m["Toy_White"], m["Tire"])
+                         ?? Visual(PrimitiveType.Cube, "Car", root.transform, new Vector3(0.8f, 0.35f, 0.5f), m["Toy_White"]);
+        GameObject duck = ToyModel(DuckModel, "Duck", root.transform, 0.6f, m["Toy_White"], m["Tire"])
+                          ?? Visual(PrimitiveType.Capsule, "Duck", root.transform, new Vector3(0.45f, 0.35f, 0.45f), m["Toy_White"]);
         GameObject ball = Visual(PrimitiveType.Sphere, "Ball", root.transform, new Vector3(0.55f, 0.55f, 0.55f), m["Toy_White"]);
+
+        // Renk sembolü rozeti (renk körlüğü için): beyaz zemin + kırmızı üçgen / yeşil daire / mavi kare.
+        // Semboller ışıktan etkilenmesin (unlit): parlama koyu şekli açıp kontrastı düşürüyordu.
+        foreach (string key in new[] { "Symbol_Badge", "Symbol_Mark" })
+        {
+            Material sm = m[key];
+            Color c = sm.HasProperty("_BaseColor") ? sm.GetColor("_BaseColor") : sm.color;
+            Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (unlit != null && sm.shader != unlit) sm.shader = unlit;
+            if (sm.HasProperty("_BaseColor")) sm.SetColor("_BaseColor", c);
+            EditorUtility.SetDirty(sm);
+        }
+        var meshes = SymbolMeshBuilder.Build();
+        var symbol = new GameObject("Symbol");
+        symbol.transform.SetParent(root.transform, false);
+        FlatMesh("Badge", symbol.transform, meshes.badge, m["Symbol_Badge"], 0f);
+        GameObject tri = FlatMesh("Triangle", symbol.transform, meshes.triangle, m["Symbol_Mark"], 0.004f);
+        GameObject circ = FlatMesh("Circle", symbol.transform, meshes.circle, m["Symbol_Mark"], 0.004f);
+        GameObject sq = FlatMesh("Square", symbol.transform, meshes.square, m["Symbol_Mark"], 0.004f);
 
         Toy toy = root.AddComponent<Toy>();
         var so = new SerializedObject(toy);
@@ -198,12 +230,17 @@ public static class TaskSceneBuilder
         so.FindProperty("red").objectReferenceValue = m["Toy_Red"];
         so.FindProperty("green").objectReferenceValue = m["Toy_Green"];
         so.FindProperty("blue").objectReferenceValue = m["Toy_Blue"];
+        so.FindProperty("symbolRoot").objectReferenceValue = symbol;
+        so.FindProperty("symbolTriangle").objectReferenceValue = tri;
+        so.FindProperty("symbolCircle").objectReferenceValue = circ;
+        so.FindProperty("symbolSquare").objectReferenceValue = sq;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         // Prefab'da yalnızca ham plastik görünsün.
         car.SetActive(false);
         duck.SetActive(false);
         ball.SetActive(false);
+        symbol.SetActive(false);
 
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, ToyPrefabPath);
         Object.DestroyImmediate(root);
@@ -221,6 +258,125 @@ public static class TaskSceneBuilder
         go.transform.localScale = scale;
         go.GetComponent<Renderer>().sharedMaterial = mat;
         return go;
+    }
+
+    // ---- Hazır modeller (Assets/ThirdParty, lisanslar klasörlerinde) ----
+
+    const string ConveyorModel = "Assets/ThirdParty/Kenney/FactoryKit/conveyor-long.fbx";
+    const string PlantModel = "Assets/ThirdParty/Kenney/FurnitureKit/pottedPlant.fbx";
+    const string DuckModel = "Assets/ThirdParty/PolyPizza/Ducky/Ducky.fbx";
+    const string CarModel = "Assets/ThirdParty/Kenney/ToyCarKit/vehicle-suv.fbx";
+
+    /// <summary>
+    /// Oyuncak görseli: modeli en uzun kenarı maxSize olacak şekilde ölçekler, önü bant yönüne (+X)
+    /// bakacak şekilde döndürür, oyuncak noktasına ortalar ve bütün materyallerini tek renge çevirir.
+    /// </summary>
+    static GameObject FlatMesh(string name, Transform parent, Mesh mesh, Material mat, float y)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = new Vector3(0f, y, 0f);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var r = go.AddComponent<MeshRenderer>();
+        r.sharedMaterial = mat;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return go;
+    }
+
+    static GameObject ToyModel(string path, string name, Transform parent, float maxSize, Material mat, Material keepMat)
+    {
+        GameObject go = Model(path, name, parent);
+        if (go == null) return null;
+        foreach (var c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+        go.transform.localRotation = Quaternion.Euler(0f, 90f, 0f); // modellerin önü +Z; banda (+X) çevir
+        Bounds b = WorldBounds(go);
+        float max = Mathf.Max(b.size.x, b.size.y, b.size.z);
+        if (max > 0.0001f) go.transform.localScale *= maxSize / max;
+        CenterOnOrigin(go, parent);
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            var mats = r.sharedMaterials;
+            // Lastik gibi sabit renkli parçalar (Toy.KeepColorPrefix) boyanmaz.
+            Material use = r.name.StartsWith(Toy.KeepColorPrefix) ? keepMat : mat;
+            for (int i = 0; i < mats.Length; i++) mats[i] = use;
+            r.sharedMaterials = mats;
+        }
+        return go;
+    }
+
+    static GameObject Model(string path, string name, Transform parent)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (prefab == null) { Debug.LogWarning("Model bulunamadı, gri kutu kullanılıyor: " + path); return null; }
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        go.name = name;
+        if (parent != null) go.transform.SetParent(parent, false);
+        return go;
+    }
+
+    static Bounds WorldBounds(GameObject go)
+    {
+        var rends = go.GetComponentsInChildren<Renderer>();
+        if (rends.Length == 0) return new Bounds(go.transform.position, Vector3.zero);
+        Bounds b = rends[0].bounds;
+        foreach (var r in rends) b.Encapsulate(r.bounds);
+        return b;
+    }
+
+    static void FitHeight(GameObject go, float height)
+    {
+        float h = WorldBounds(go).size.y;
+        if (h > 0.0001f) go.transform.localScale *= height / h;
+    }
+
+    static void PlaceOnFloor(GameObject go, Vector3 pos)
+    {
+        Bounds b = WorldBounds(go);
+        go.transform.position += new Vector3(pos.x - b.center.x, pos.y - b.min.y, pos.z - b.center.z);
+    }
+
+    // Modelin merkezi ebeveynin merkezine (oyuncak noktasına) gelsin.
+    static void CenterOnOrigin(GameObject go, Transform parent)
+    {
+        Bounds b = WorldBounds(go);
+        go.transform.position += parent.position - b.center;
+    }
+
+    /// <summary>
+    /// Bir model parçasını X ekseni boyunca döşer: genişliği width'e, toplam uzunluğu length'e oturur,
+    /// üst yüzü topY yüksekliğinde olur. Model yoksa false döner.
+    /// </summary>
+    static bool TileModel(string path, string name, Transform parent, Vector3 center, float length, float width, float topY)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (prefab == null) { Debug.LogWarning("Model bulunamadı, gri kutu kullanılıyor: " + path); return false; }
+
+        var root = new GameObject(name);
+        root.transform.SetParent(parent, false);
+
+        // Parçanın ölçüsü: uzun kenarı X'e gelecek şekilde döndür.
+        GameObject probe = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        Bounds pb = WorldBounds(probe);
+        bool alongZ = pb.size.z > pb.size.x;
+        Object.DestroyImmediate(probe);
+        float pieceLen = alongZ ? pb.size.z : pb.size.x;
+        float pieceWid = alongZ ? pb.size.x : pb.size.z;
+        float s = width / pieceWid;
+        int count = Mathf.Max(1, Mathf.RoundToInt(length / (pieceLen * s)));
+        float stretch = length / (count * pieceLen * s); // boşluk kalmasın diye uzunlukta hafif esneme
+
+        for (int i = 0; i < count; i++)
+        {
+            var piece = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            piece.name = $"{name}_{i}";
+            piece.transform.SetParent(root.transform, false);
+            piece.transform.localRotation = Quaternion.Euler(0f, alongZ ? 90f : 0f, 0f);
+            piece.transform.localScale = alongZ ? new Vector3(s, s, s * stretch) : new Vector3(s * stretch, s, s);
+            float x = center.x - length * 0.5f + (i + 0.5f) * length / count;
+            Bounds b = WorldBounds(piece);
+            piece.transform.position += new Vector3(x - b.center.x, topY - b.max.y, center.z - b.center.z);
+        }
+        return true;
     }
 
     static GameObject Visual(PrimitiveType type, string name, Transform parent, Vector3 scale, Material mat)

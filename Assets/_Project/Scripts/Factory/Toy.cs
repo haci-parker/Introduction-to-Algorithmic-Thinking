@@ -48,6 +48,16 @@ public class Toy : MonoBehaviour
     [SerializeField] Material green;
     [SerializeField] Material blue;
 
+    [Header("Renk sembolü (renk körlüğü için)")]
+    [Tooltip("Oyuncağın üstündeki rozet: beyaz zemin + şekil. Kırmızı üçgen, yeşil daire, mavi kare.")]
+    [SerializeField] GameObject symbolRoot;
+    [SerializeField] GameObject symbolTriangle;
+    [SerializeField] GameObject symbolCircle;
+    [SerializeField] GameObject symbolSquare;
+
+    /// <summary>Adı bu önekle başlayan parçalar boyanmaz (ör. arabanın lastikleri).</summary>
+    public const string KeepColorPrefix = "wheel";
+
     public bool IsRaw => type == ToyType.None;
 
     void Awake() => Refresh();
@@ -88,10 +98,13 @@ public class Toy : MonoBehaviour
             ToyType.Ball => ballVisual,
             _ => null
         };
+        RefreshSymbol(active);
         if (active == null) return;
 
-        Renderer r = active.GetComponent<Renderer>();
-        if (r == null) return;
+        // Görsel tek bir mesh de olabilir, alt parçalı bir model de (ör. ördek FBX'i): hepsi aynı renge boyanır.
+        // Lastik gibi sabit renkli parçalar (adı "wheel" ile başlayanlar) hariç.
+        Renderer[] renderers = active.GetComponentsInChildren<Renderer>(true);
+        if (renderers.Length == 0) return;
 
         Material m = color switch
         {
@@ -100,6 +113,39 @@ public class Toy : MonoBehaviour
             ToyColor.Blue => blue,
             _ => white
         };
-        if (m != null) r.sharedMaterial = m;
+        if (m == null) return;
+        foreach (Renderer r in renderers)
+        {
+            if (r.name.StartsWith(KeepColorPrefix)) continue;
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++) mats[i] = m;
+            r.sharedMaterials = mats;
+        }
+    }
+
+    // Boyalı oyuncağın üstünde rengin sembolü durur; ham ve boyasız oyuncakta sembol yok.
+    void RefreshSymbol(GameObject active)
+    {
+        if (symbolRoot == null) return;
+        GameObject shape = color switch
+        {
+            ToyColor.Red => symbolTriangle,
+            ToyColor.Green => symbolCircle,
+            ToyColor.Blue => symbolSquare,
+            _ => null
+        };
+        bool show = active != null && shape != null;
+        symbolRoot.SetActive(show);
+        if (!show) return;
+        if (symbolTriangle != null) symbolTriangle.SetActive(shape == symbolTriangle);
+        if (symbolCircle != null) symbolCircle.SetActive(shape == symbolCircle);
+        if (symbolSquare != null) symbolSquare.SetActive(shape == symbolSquare);
+
+        // Rozet, görselin tepesinin hemen üstünde, ortada dursun.
+        Renderer[] rs = active.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return;
+        Bounds b = rs[0].bounds;
+        foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+        symbolRoot.transform.position = new Vector3(b.center.x, b.max.y + 0.03f, b.center.z);
     }
 }
