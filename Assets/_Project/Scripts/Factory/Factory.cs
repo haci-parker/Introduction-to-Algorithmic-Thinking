@@ -24,6 +24,27 @@ public class Factory : MonoBehaviour
     [SerializeField] float moveSpeed = 5f;
     [SerializeField] float machineDelay = 0.4f;
 
+    [Header("Kalıp presi")]
+    [Tooltip("Masanın üstünde aşağı inip kalkan pres başlığı. Boşsa yalnızca bekleme yapılır.")]
+    [SerializeField] Transform moldHead;
+    [SerializeField] float pressDepth = 0.8f;      // başlığın ineceği mesafe
+    [SerializeField] float pressDownTime = 0.16f;  // 1x hızda saniye
+    [SerializeField] float pressUpTime = 0.22f;
+    Vector3 moldHeadRest;
+
+    [Header("Boya başlığı")]
+    [Tooltip("Kolun ucundaki boya memesi; boyarken oyuncağa doğru eğilir. Boşsa yalnızca bekleme yapılır.")]
+    [SerializeField] Transform paintHead;
+    [Tooltip("Memenin ucu: boyanacak rengi alır (hangi boyanın sıkıldığı görünsün).")]
+    [SerializeField] Renderer paintTip;
+    [SerializeField] Vector3 paintReach = new(0f, -0.4f, 0.3f); // dinlenme yerinden oyuncağa doğru (yerel)
+    [SerializeField] float paintMoveTime = 0.15f;
+    [SerializeField] float paintSprayTime = 0.3f;
+    [Tooltip("Memeden oyuncağa sıkılan boya damlaları. Boşsa efekt yok.")]
+    [SerializeField] ParticleSystem paintSpray;
+    Vector3 paintHeadRest;
+    Material paintTipRest;
+
     readonly List<Toy> belt = new();
     readonly Dictionary<BinId, List<Toy>> bins = new()
     {
@@ -39,6 +60,13 @@ public class Factory : MonoBehaviour
     public string LastError { get; private set; }
     public int BeltCount => belt.Count;
     public IReadOnlyList<Toy> GetBin(BinId id) => bins[id];
+
+    void Awake()
+    {
+        if (moldHead != null) moldHeadRest = moldHead.localPosition;
+        if (paintHead != null) paintHeadRest = paintHead.localPosition;
+        if (paintTip != null) paintTipRest = paintTip.sharedMaterial;
+    }
 
     /// <summary>Bandı belirtilen sayıda ham plastikle doldurur.</summary>
     public void Load(int rawCount)
@@ -64,6 +92,10 @@ public class Factory : MonoBehaviour
     public void Clear()
     {
         StopAllCoroutines();
+        if (moldHead != null) moldHead.localPosition = moldHeadRest; // pres yarıda kaldıysa yukarı al
+        if (paintHead != null) paintHead.localPosition = paintHeadRest;
+        if (paintTip != null && paintTipRest != null) paintTip.sharedMaterial = paintTipRest;
+        if (paintSpray != null) paintSpray.Clear();
         foreach (Toy t in belt) Destroy(t.gameObject);
         belt.Clear();
         if (OnTable != null) Destroy(OnTable.gameObject);
@@ -97,8 +129,27 @@ public class Factory : MonoBehaviour
         if (OnTable == null) { LastError = "Masada malzeme yok. Önce malzemeyi al."; yield break; }
         if (!OnTable.IsRaw) { LastError = "Bu oyuncak zaten kalıptan çıkmış."; yield break; }
 
-        yield return new WaitForSeconds(machineDelay / SpeedMultiplier);
-        OnTable.Mold(type);
+        if (moldHead == null)
+        {
+            yield return new WaitForSeconds(machineDelay / SpeedMultiplier);
+            OnTable.Mold(type);
+            yield break;
+        }
+
+        // Pres iner, plastik ezilir ve oyuncağa dönüşür, pres kalkarken oyuncak esneyerek eski boyuna döner.
+        Toy toy = OnTable;
+        Vector3 down = moldHeadRest + Vector3.down * pressDepth;
+        yield return Tween(pressDownTime, t => moldHead.localPosition = Vector3.Lerp(moldHeadRest, down, t * t));
+        toy.Mold(type);
+        yield return Tween(pressUpTime, t =>
+        {
+            moldHead.localPosition = Vector3.Lerp(down, moldHeadRest, 1f - (1f - t) * (1f - t));
+            // squash & stretch: 0.65 → 1.08 → 1.0
+            float y = t < 0.5f ? Mathf.Lerp(0.65f, 1.08f, t * 2f) : Mathf.Lerp(1.08f, 1f, (t - 0.5f) * 2f);
+            float xz = 1f + (1f - y) * 0.5f;
+            if (toy != null) toy.transform.localScale = new Vector3(xz, y, xz);
+        });
+        if (toy != null) toy.transform.localScale = Vector3.one;
     }
 
     public IEnumerator Paint(ToyColor color)
@@ -107,8 +158,30 @@ public class Factory : MonoBehaviour
         if (OnTable == null) { LastError = "Masada boyanacak bir şey yok."; yield break; }
         if (OnTable.IsRaw) { LastError = "Ham plastik boyanamaz. Önce kalıba dök."; yield break; }
 
-        yield return new WaitForSeconds(machineDelay / SpeedMultiplier);
-        OnTable.Paint(color);
+        if (paintHead == null)
+        {
+            yield return new WaitForSeconds(machineDelay / SpeedMultiplier);
+            OnTable.Paint(color);
+            yield break;
+        }
+
+        // Meme boyanın rengini alır, oyuncağa eğilir, kısa bir fıs (meme titrer, oyuncak hafifçe büyür), geri döner.
+        Toy toy = OnTable;
+        if (paintTip != null) paintTip.sharedMaterial = toy.ColorMaterial(color);
+        Vector3 near = paintHeadRest + paintReach;
+        yield return Tween(paintMoveTime, t => paintHead.localPosition = Vector3.Lerp(paintHeadRest, near, t * (2f - t)));
+        StartSpray(toy.ColorMaterial(color));
+        toy.Paint(color);
+        yield return Tween(paintSprayTime, t =>
+        {
+            paintHead.localPosition = near + Vector3.up * Mathf.Sin(t * Mathf.PI * 6f) * 0.02f;
+            float pop = 1f + Mathf.Sin(t * Mathf.PI) * 0.08f;
+            if (toy != null) toy.transform.localScale = Vector3.one * pop;
+        });
+        if (toy != null) toy.transform.localScale = Vector3.one;
+        if (paintSpray != null) paintSpray.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        yield return Tween(paintMoveTime, t => paintHead.localPosition = Vector3.Lerp(near, paintHeadRest, t * t));
+        if (paintTip != null && paintTipRest != null) paintTip.sharedMaterial = paintTipRest;
     }
 
     public IEnumerator Send(BinId bin)
@@ -138,6 +211,29 @@ public class Factory : MonoBehaviour
         BinId.B => binBPoint,
         _ => binCPoint
     };
+
+    void StartSpray(Material paint)
+    {
+        if (paintSpray == null) return;
+        var main = paintSpray.main;
+        Color c = paint != null && paint.HasProperty("_BaseColor") ? paint.GetColor("_BaseColor") : Color.white;
+        main.startColor = c;
+        main.simulationSpeed = SpeedMultiplier; // 2x / 4x'te damlalar da hızlansın
+        paintSpray.Clear();
+        paintSpray.Play();
+    }
+
+    // 0..1 arası ilerleyen basit animasyon; hız ayarına uyar.
+    IEnumerator Tween(float seconds, System.Action<float> step)
+    {
+        float duration = seconds / Mathf.Max(0.1f, SpeedMultiplier);
+        for (float e = 0f; e < duration; e += Time.deltaTime)
+        {
+            step(e / duration);
+            yield return null;
+        }
+        step(1f);
+    }
 
     IEnumerator MoveTo(Transform t, Vector3 target)
     {

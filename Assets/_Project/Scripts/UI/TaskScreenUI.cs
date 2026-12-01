@@ -37,6 +37,7 @@ public class TaskScreenUI : MonoBehaviour
     // Ekleme yeri: bu listenin bu sırasına
     List<Block> insertList;
     int insertIndex;
+    VisualElement uiRoot;     // açılır menüler bunun üstüne eklenir
     Block selectedBlock;      // seçili blok (çerçeveli); null ise gövde yuvası ya da program sonu
     List<Block> selectedSlot; // seçili gövde yuvası
 
@@ -55,6 +56,7 @@ public class TaskScreenUI : MonoBehaviour
     void Start()
     {
         VisualElement root = GetComponent<UIDocument>().rootVisualElement;
+        uiRoot = root;
         palette = root.Q("palette");
         programArea = root.Q("program");
         programScroll = root.Q<ScrollView>("program-scroll");
@@ -237,9 +239,14 @@ public class TaskScreenUI : MonoBehaviour
         foreach (BlockType type in Level.palette)
         {
             BlockType t = type;
-            var b = new Button(() => AddBlock(t)) { text = PaletteText(t) };
+            var b = new Button(() => AddBlock(t));
             b.AddToClassList("palette-block");
+            // Yazı ayrı Label'da: Button'ın kendi yazısı yapboz dolgusunun altında kalırdı.
+            var text = new Label(PaletteText(t)) { pickingMode = PickingMode.Ignore };
+            text.AddToClassList("palette-block-text");
+            b.Add(text);
             b.AddToClassList(Category(t));
+            PuzzleShape.Attach(b, t == BlockType.Start);
             b.userData = t;
             if (previous != null && !previous.Contains(t)) b.AddToClassList("new"); // yeni açılan blok parlar
             palette.Add(b);
@@ -344,6 +351,7 @@ public class TaskScreenUI : MonoBehaviour
         var el = new VisualElement();
         el.AddToClassList("block");
         el.AddToClassList(Category(b.type));
+        PuzzleShape.Attach(el, b.type == BlockType.Start);
         views[b] = el;
 
         var row = new VisualElement();
@@ -357,13 +365,12 @@ public class TaskScreenUI : MonoBehaviour
         string param = ParamText(b);
         if (param != null)
         {
-            var chip = new Button(() =>
+            Button chip = null;
+            chip = new Button(() =>
             {
                 if (running) return;
-                CycleParam(b);
-                ClearMarks();
-                RebuildProgram();
-            }) { text = param };
+                OpenParamMenu(chip, b);
+            }) { text = param + "  ▼" };
             chip.AddToClassList("chip");
             if (b.type == BlockType.Paint) chip.AddToClassList("color-" + b.color.ToString().ToLowerInvariant());
             row.Add(chip);
@@ -377,7 +384,9 @@ public class TaskScreenUI : MonoBehaviour
             tools.Add(Tool("▲", () => Move(b, parent, -1)));
             tools.Add(Tool("▼", () => Move(b, parent, +1)));
         }
-        tools.Add(Tool("×", () => Delete(b, parent)));
+        var del = Tool("", () => Delete(b, parent));
+        del.AddToClassList("tool-delete");
+        tools.Add(del);
 
         row.RegisterCallback<ClickEvent>(e =>
         {
@@ -459,23 +468,63 @@ public class TaskScreenUI : MonoBehaviour
         return false;
     }
 
-    static void CycleParam(Block b)
+    // ================= Parametre açılır menüsü =================
+    // Çipe basınca altında seçenek listesi açılır; birine basınca blok güncellenir.
+    // Dışarı tıklamak menüyü kapatır.
+
+    void OpenParamMenu(Button chip, Block b)
     {
+        var options = new List<(string text, string cls, System.Action apply)>();
         switch (b.type)
         {
             case BlockType.Mold:
-                b.toyType = b.toyType switch { ToyType.Car => ToyType.Duck, ToyType.Duck => ToyType.Ball, _ => ToyType.Car };
+                foreach (var t in new[] { ToyType.Car, ToyType.Duck, ToyType.Ball })
+                    options.Add((TrNames.Of(t), null, () => b.toyType = t));
                 break;
             case BlockType.Paint:
-                b.color = b.color switch { ToyColor.Red => ToyColor.Green, ToyColor.Green => ToyColor.Blue, _ => ToyColor.Red };
+                foreach (var c in new[] { ToyColor.Red, ToyColor.Green, ToyColor.Blue })
+                    options.Add((TrNames.Of(c), "color-" + c.ToString().ToLowerInvariant(), () => b.color = c));
                 break;
             case BlockType.Send:
-                b.bin = b.bin switch { BinId.A => BinId.B, BinId.B => BinId.C, _ => BinId.A };
+                foreach (var bin in new[] { BinId.A, BinId.B, BinId.C })
+                    options.Add((bin.ToString(), null, () => b.bin = bin));
                 break;
             case BlockType.Repeat:
-                b.count = b.count >= 10 ? 2 : b.count + 1;
+                for (int n = 2; n <= 10; n++) { int k = n; options.Add((k + " kez", null, () => b.count = k)); }
                 break;
+            default: return;
         }
+
+        var backdrop = new VisualElement();
+        backdrop.AddToClassList("menu-backdrop");
+        backdrop.RegisterCallback<PointerDownEvent>(e => { if (e.target == backdrop) backdrop.RemoveFromHierarchy(); });
+
+        var menu = new ScrollView();
+        menu.AddToClassList("param-menu");
+        Rect r = uiRoot.WorldToLocal(chip.worldBound);
+        menu.style.left = r.xMin;
+        menu.style.top = r.yMax + 4;
+        menu.style.minWidth = r.width;
+
+        string current = ParamText(b);
+        foreach (var o in options)
+        {
+            var opt = o;
+            var item = new Button(() =>
+            {
+                opt.apply();
+                backdrop.RemoveFromHierarchy();
+                ClearMarks();
+                RebuildProgram();
+            }) { text = opt.text };
+            item.AddToClassList("chip");
+            item.AddToClassList("param-option");
+            if (opt.cls != null) item.AddToClassList(opt.cls);
+            if (opt.text == current) item.AddToClassList("current");
+            menu.Add(item);
+        }
+        backdrop.Add(menu);
+        uiRoot.Add(backdrop);
     }
 
     // ================= Metinler ve renkler =================

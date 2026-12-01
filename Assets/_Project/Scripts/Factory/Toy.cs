@@ -60,6 +60,15 @@ public class Toy : MonoBehaviour
 
     public bool IsRaw => type == ToyType.None;
 
+    /// <summary>Bir rengin oyuncak materyali (boya memesinin ucu da bunu alır).</summary>
+    public Material ColorMaterial(ToyColor c) => c switch
+    {
+        ToyColor.Red => red,
+        ToyColor.Green => green,
+        ToyColor.Blue => blue,
+        _ => white
+    };
+
     void Awake() => Refresh();
 
     public void Setup(ToySpec spec)

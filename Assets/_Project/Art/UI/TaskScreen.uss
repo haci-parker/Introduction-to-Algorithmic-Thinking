@@ -120,14 +120,21 @@
 }
 
 .palette-block {
-    margin: 3px;
-    padding: 8px 12px;
-    border-radius: 8px;
+    margin: 3px 4px 12px 4px;
+    padding: 12px 14px 8px 14px;
+    border-radius: 0;
     border-width: 0;
     font-size: 19px;
     color: rgb(255, 255, 255);
     -unity-font-style: bold;
     transition-duration: 0.15s;
+}
+
+.palette-block-text {
+    color: rgb(255, 255, 255);
+    font-size: 19px;
+    padding: 0;
+    margin: 0;
 }
 
 .palette-block:hover {
@@ -136,8 +143,7 @@
 
 .palette-block.hinted,
 .palette-block.new {
-    border-width: 3px;
-    border-color: rgb(255, 214, 64);
+    --block-stroke: rgb(255, 214, 64);
 }
 
 .program-scroll {
@@ -156,17 +162,19 @@
 
 /* ---- Bloklar ---- */
 .block {
-    margin: 3px 0;
-    border-radius: 8px;
-    border-width: 3px;
-    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+}
+
+.block.puzzle-hat .block-row {
+    padding-top: 14px;
+    min-height: 52px;
 }
 
 .block-row {
     flex-direction: row;
     align-items: center;
-    padding: 6px 6px 6px 12px;
-    min-height: 44px;
+    padding: 10px 8px 6px 14px;
+    min-height: 48px;
 }
 
 .block-label {
@@ -177,22 +185,21 @@
 }
 
 .block.selected {
-    border-color: rgb(255, 255, 255);
+    --block-stroke: rgb(255, 255, 255);
 }
 
-.block.running, .block.running:hover {
-    border-color: rgb(255, 221, 80);
-    border-left-width: 10px;
-    background-color: rgb(255, 196, 46);
+.block.running {
+    --block-fill: rgb(255, 196, 46);
+    --block-stroke: rgb(255, 240, 170);
 }
 
 .block.running .block-label {
     color: rgb(58, 44, 32);
 }
 
-.block.error, .block.error:hover {
-    border-color: rgb(200, 40, 40);
-    background-color: rgb(120, 60, 50);
+.block.error {
+    --block-fill: rgb(120, 60, 50);
+    --block-stroke: rgb(220, 50, 50);
 }
 
 .chip, .chip:hover {
@@ -209,6 +216,37 @@
 .chip.color-red, .chip.color-red:hover { background-color: rgb(225, 46, 41); color: rgb(255, 255, 255); }
 .chip.color-green, .chip.color-green:hover { background-color: rgb(41, 189, 82); color: rgb(255, 255, 255); }
 .chip.color-blue, .chip.color-blue:hover { background-color: rgb(33, 102, 235); color: rgb(255, 255, 255); }
+
+/* Parametre açılır menüsü */
+.menu-backdrop {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+.param-menu {
+    position: absolute;
+    max-height: 300px;
+    padding: 6px;
+    background-color: rgb(253, 246, 228);
+    border-radius: 12px;
+    border-width: 2px;
+    border-color: rgb(214, 190, 150);
+}
+
+.root .param-option {
+    margin: 3px 0;
+    -unity-text-align: middle-left;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.root .param-option:hover {
+    border-color: rgb(214, 190, 150);
+}
+
+.root .param-option.current {
+    border-color: rgb(150, 105, 55);
+}
 
 .block-tools {
     flex-direction: row;
@@ -231,8 +269,33 @@
     background-color: rgba(255, 255, 255, 0.45);
 }
 
+/* Sil düğmesi: Kicky Soccer'dan gelen kırmızı çarpı görseli */
+.root .tool-delete, .root .tool-delete:hover, .root .tool-delete:active {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("btn_close_red.png");
+    -unity-background-scale-mode: scale-to-fit;
+    border-width: 0;
+}
+
+.root .tool-delete {
+    transition-property: scale;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out-back;
+}
+
+.root .tool-delete:hover {
+    scale: 1.15 1.15;
+}
+
+/* Basınca küçülür, bırakınca yaylanarak geri büyür */
+.root .tool-delete:hover:active {
+    scale: 0.8 0.8;
+    transition-duration: 0.06s;
+    transition-timing-function: ease-out;
+}
+
 .block-body {
-    margin: 0 0 6px 22px;
+    margin: 2px 6px 14px 22px;
     padding: 4px 6px;
     border-radius: 6px;
     background-color: rgba(255, 255, 255, 0.22);
@@ -258,13 +321,19 @@
 }
 
 /* Kategori renkleri (palet ve program aynı) */
-.cat-start, .cat-start:hover { background-color: rgb(226, 160, 40); border-top-left-radius: 22px; border-top-right-radius: 22px; }
-.cat-belt, .cat-belt:hover { background-color: rgb(176, 120, 72); }
-.cat-mold, .cat-mold:hover { background-color: rgb(104, 140, 110); }
-.cat-paint, .cat-paint:hover { background-color: rgb(150, 96, 150); }
-.cat-send, .cat-send:hover { background-color: rgb(52, 70, 110); }
-.cat-control, .cat-control:hover { background-color: rgb(206, 128, 60); }
-.cat-var, .cat-var:hover { background-color: rgb(110, 110, 130); }
+.cat-start { --block-fill: rgb(226, 160, 40); }
+.cat-belt { --block-fill: rgb(176, 120, 72); }
+.cat-mold { --block-fill: rgb(104, 140, 110); }
+.cat-paint { --block-fill: rgb(150, 96, 150); }
+.cat-send { --block-fill: rgb(52, 70, 110); }
+.cat-control { --block-fill: rgb(206, 128, 60); }
+.cat-var { --block-fill: rgb(110, 110, 130); }
+
+/* Yapboz biçimi PuzzleShape.cs ile çizilir: arka plan ve kenarlık kapalı, renkler --block-fill / --block-stroke. */
+.root .puzzle, .root .puzzle:hover, .root .puzzle:active, .root .puzzle:focus {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
 
 /* ---- Defne ---- */
 .scene-space {
@@ -326,16 +395,25 @@
     opacity: 0.45;
 }
 
-.btn-run {
-    height: 60px;
-    padding: 0 34px;
-    font-size: 25px;
-    background-color: rgb(255, 205, 40);
-    border-color: rgb(200, 150, 20);
+/* Çalıştır: Kicky Soccer'ın yeşil oyun düğmesi görseli (kenarlarında saydam pay var) */
+.root .btn-run, .root .btn-run:hover, .root .btn-run:active {
+    height: 70px;
+    width: 190px;
+    padding: 0 0 4px 0;
+    font-size: 26px;
+    color: rgb(255, 255, 255);
+    text-shadow: 0 2px 0 rgb(40, 100, 20);
+    -unity-text-outline-width: 1.5px;
+    -unity-text-outline-color: rgb(30, 80, 15);
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("btn_run_green.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    border-width: 0;
 }
 
-.btn-run:hover {
-    background-color: rgb(255, 218, 90);
+.root .btn-run:hover {
+    -unity-background-image-tint-color: rgb(235, 255, 225);
+    scale: 1.04 1.04;
 }
 
 .btn-next {
@@ -535,6 +613,7 @@
 .root .stage.current,
 .root .panel-title,
 .root .palette-block,
+.root .palette-block-text,
 .root .block-label,
 .root .chip,
 .root .else-label,
@@ -554,4 +633,24 @@
     -unity-font-definition: url("../../Fonts/LuckiestGuy-Regular SDF.asset");
     -unity-font-style: normal;
     letter-spacing: 1px;
+}
+
+/* ---- Basma hissi ----
+   Basınca hafif küçülür, bırakınca yaylanarak geri büyür (ease-out-back hafif taşar). */
+.btn,
+.palette-block,
+.chip,
+.tool {
+    transition-property: scale, background-color;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out-back;
+}
+
+.btn:active,
+.palette-block:active,
+.chip:active,
+.tool:active {
+    scale: 0.9 0.9;
+    transition-duration: 0.06s;
+    transition-timing-function: ease-out;
 }

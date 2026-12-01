@@ -64,7 +64,29 @@ public static class TaskSceneBuilder
         if (plant != null) { FitHeight(plant, 0.9f); PlaceOnFloor(plant, new Vector3(-3.6f, 0f, 4.3f)); }
         Primitive(PrimitiveType.Cylinder, "Table", factoryRoot.transform, new Vector3(0f, 0.25f, 0f), new Vector3(1.6f, 0.25f, 1.6f), m["Machine"]);
         Primitive(PrimitiveType.Cube, "MoldMachine", factoryRoot.transform, new Vector3(0f, 1.6f, 1.2f), new Vector3(1.2f, 1f, 0.6f), m["Machine"]);
-        Primitive(PrimitiveType.Cylinder, "PaintMachine", factoryRoot.transform, new Vector3(0f, 1.8f, -1.2f), new Vector3(0.5f, 0.2f, 0.5f), m["Machine"]);
+
+        // Kalıp presi: makineden masanın üstüne uzanan kol ve aşağı inip kalkan başlık.
+        // Başlık dinlenirken alt yüzü y=1.75'te; Factory.Mold onu pressDepth (0.8) kadar indirir.
+        var press = new GameObject("MoldPress");
+        press.transform.SetParent(factoryRoot.transform, false);
+        Primitive(PrimitiveType.Cube, "PressArm", press.transform, new Vector3(0f, 2.2f, 0.6f), new Vector3(0.35f, 0.22f, 1.3f), m["Machine"]);
+        var moldHead = new GameObject("MoldHead").transform;
+        moldHead.SetParent(press.transform, false);
+        moldHead.position = new Vector3(0f, 1.9f, 0f);
+        Primitive(PrimitiveType.Cylinder, "PressRod", moldHead, new Vector3(0f, 2.45f, 0f), new Vector3(0.12f, 0.45f, 0.12f), m["Belt"]);
+        Primitive(PrimitiveType.Cylinder, "PressPlate", moldHead, new Vector3(0f, 1.9f, 0f), new Vector3(0.75f, 0.15f, 0.75f), m["Machine"]);
+        // Boya makinesi: masanın arkasında gövde, ondan uzanan kol ve ucunda boya memesi.
+        // Meme, boyarken oyuncağa doğru eğilir (Factory.paintReach); ucu sıkılan boyanın rengini alır.
+        Primitive(PrimitiveType.Cube, "PaintMachine", factoryRoot.transform, new Vector3(0f, 1.0f, -1.45f), new Vector3(0.9f, 1.3f, 0.55f), m["Machine"]);
+        var painter = new GameObject("PaintArm");
+        painter.transform.SetParent(factoryRoot.transform, false);
+        Primitive(PrimitiveType.Cube, "PaintArmBar", painter.transform, new Vector3(0f, 1.75f, -1.0f), new Vector3(0.22f, 0.18f, 0.6f), m["Machine"]);
+        var paintHead = new GameObject("PaintHead").transform;
+        paintHead.SetParent(painter.transform, false);
+        paintHead.position = new Vector3(0f, 1.6f, -0.65f);
+        Primitive(PrimitiveType.Cylinder, "PaintNozzle", paintHead, new Vector3(0f, 1.62f, -0.65f), new Vector3(0.22f, 0.14f, 0.22f), m["Belt"]);
+        GameObject paintTip = Primitive(PrimitiveType.Sphere, "PaintTip", paintHead, new Vector3(0f, 1.45f, -0.65f), new Vector3(0.16f, 0.16f, 0.16f), m["Toy_White"]);
+        ParticleSystem spray = CreatePaintSpray(paintHead, new Vector3(0f, 1.42f, -0.62f));
 
         Primitive(PrimitiveType.Cube, "BinA", factoryRoot.transform, new Vector3(0f, 0.4f, 3f), new Vector3(1.4f, 0.8f, 1.4f), m["Bin"]);
         Primitive(PrimitiveType.Cube, "BinB", factoryRoot.transform, new Vector3(0f, 0.4f, -3f), new Vector3(1.4f, 0.8f, 1.4f), m["Bin"]);
@@ -86,6 +108,10 @@ public static class TaskSceneBuilder
         so.FindProperty("binBPoint").objectReferenceValue = binBPoint;
         so.FindProperty("binCPoint").objectReferenceValue = binCPoint;
         so.FindProperty("toyPrefab").objectReferenceValue = toyPrefab;
+        so.FindProperty("moldHead").objectReferenceValue = moldHead;
+        so.FindProperty("paintHead").objectReferenceValue = paintHead;
+        so.FindProperty("paintTip").objectReferenceValue = paintTip.GetComponent<Renderer>();
+        so.FindProperty("paintSpray").objectReferenceValue = spray;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         Interpreter interpreter = factoryRoot.AddComponent<Interpreter>();
@@ -271,6 +297,67 @@ public static class TaskSceneBuilder
     /// Oyuncak görseli: modeli en uzun kenarı maxSize olacak şekilde ölçekler, önü bant yönüne (+X)
     /// bakacak şekilde döndürür, oyuncak noktasına ortalar ve bütün materyallerini tek renge çevirir.
     /// </summary>
+    /// <summary>
+    /// Boya spreyi: memenin ucundan oyuncağa doğru saçılan küçük damlalar.
+    /// Damlalar küçük küre mesh'leri (saydamlık gerekmez, WebGL'de ucuz); rengini Factory boyaya göre verir.
+    /// </summary>
+    static ParticleSystem CreatePaintSpray(Transform parent, Vector3 worldPos)
+    {
+        var go = new GameObject("PaintSpray");
+        go.transform.SetParent(parent, false);
+        go.transform.position = worldPos;
+        // Meme oyuncağa eğildiğinde uç yaklaşık (0, 1.05, -0.35), oyuncak (0, 0.75, 0): o yöne sık.
+        go.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.3f, 0.35f));
+
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        var main = ps.main;
+        main.playOnAwake = false;
+        main.loop = true;
+        main.duration = 1f;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.14f, 0.22f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(1.8f, 2.8f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.07f);
+        main.gravityModifier = 0.4f;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 80;
+
+        var emission = ps.emission;
+        emission.rateOverTime = 160f;
+
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 16f;
+        shape.radius = 0.02f;
+
+        var size = ps.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.3f));
+
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Mesh;
+        r.mesh = Resources.GetBuiltinResource<Mesh>("New-Sphere.fbx");
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.sharedMaterial = SprayMaterial();
+        return ps;
+    }
+
+    static Material SprayMaterial()
+    {
+        string path = $"{MaterialDir}/PaintSpray.mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null)
+        {
+            Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Universal Render Pipeline/Unlit");
+            mat = new Material(sh);
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white); // rengi parçacık verir
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
     static GameObject FlatMesh(string name, Transform parent, Mesh mesh, Material mat, float y)
     {
         var go = new GameObject(name);
