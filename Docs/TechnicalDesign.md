@@ -20,15 +20,15 @@ Assets/
 ├── _Project/
 │   ├── Scenes/
 │   ├── Scripts/
-│   │   ├── Core/          GameFlow, SaveSystem, ProgressData
+│   │   ├── Core/          SaveSystem (+ ProgressData, StarRules), ileride GameFlow
 │   │   ├── Factory/       Toy, Factory
 │   │   ├── Blocks/        Block, BlockType, Condition, BlockProgram
 │   │   ├── Interpreter/   Interpreter, ResultChecker, ProgramTestRunner (sahnede değil)
-│   │   ├── Levels/        TaskLevel + DemoLevels (geçici), ileride LevelData, ChapterData
-│   │   ├── UI/            TaskScreenUI (görev ekranı + blok editörü), ileride HubUI
+│   │   ├── Levels/        LevelData, ChapterData
+│   │   ├── UI/            TaskScreenUI (görev ekranı + blok editörü), StarElement, ileride HubUI
 │   │   ├── Course/        OutcomeCard, VideoScreen, QuizScreen, ReflectionScreen
-│   │   └── Editor/        TaskSceneBuilder, CozyLookBuilder, BatchRunner
-│   ├── Data/              Levels/, Chapters/ (ScriptableObject dosyaları)
+│   │   └── Editor/        TaskSceneBuilder, CozyLookBuilder, LevelDataBuilder, BatchRunner
+│   ├── Data/              Levels/ (1-1-A1, 1-1-A2, 1-U), Chapters/ (Chapter1)
 │   ├── Prefabs/           Toys/, Factory/, UI/
 │   ├── Art/               Models/, Materials/, Sprites/, UI/ (TaskScreen.uxml/.uss, PanelSettings, tema)
 │   ├── Audio/             SFX/, Music/
@@ -50,7 +50,12 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 - **`ResultChecker`:** `Check(factory, TaskGoal)`. Yol değil sonuç: her kutunun içeriği (tür + renk sayıları) sıradan bağımsız karşılaştırılır; bant ve masa boş mu. Eksik ve fazlaları Türkçe cümle olarak döner. `TaskGoal` / `BinGoal` ileride `LevelData`'ya taşınacak.
 - **`ProgramTestRunner`** (sahnede değil; regresyon testi için Factory objesine elle eklenir, `factory` ve `interpreter` bağlanır): Play'e basınca 12 hazır senaryo 4x hızda çalışır (Bölüm 1-4 örnekleri, beklenen hatalar, JSON gidiş-dönüş, yanlış kutu); özet Console'a ve `Logs/program-tests.txt`'ye yazılır. Klavye: 1-9 tek senaryo, S adım adım, N sonraki adım, F hız, Esc durdur, T hepsi.
 - **`TaskScreenUI`** (UI Toolkit, `Art/UI/TaskScreen.uxml` + `.uss`): Görev ekranı. İş kartı + TAMAMLANDI damgası, aşama göstergesi, blok listesi (aşamada açık bloklar; yeni açılan blok parlar), program alanı, alt bant (Çalıştır, Adım adım / Sonraki adım, Hız, Sıfırla, Sonraki aşama, İpucu), Defne balonu (`DefneMood`). Blok ekleme tıklayarak: seçili bloğun arkasına eklenir; programdaki bloğa tıklamak onu seçer; gövdeli bloklarda "+ buraya blok ekle" yuvası. Çip parametreyi değiştirir (araba → ördek → top, renk, kutu, tekrar sayısı), ▲ ▼ taşır, × siler. Çalışan blok sarı, hatalı blok kırmızı; Başla yoksa program alanı sallanır. İpucu 3 kademe (2. kademede blok parlar). Sol panel ekranın %34'ü; kamera çalışma anında bu kadar sola kaydırılır ki fabrika sağdaki boşluğun ortasında kalsın.
-- **`TaskLevel` / `DemoLevels`** (geçici): Görev 1-1 Aşama 1 ve 2'nin verisi kodda. Katman 4'te `LevelData`'ya taşınacak.
+- **`LevelData`** (ScriptableObject, `Data/Levels`): kimlik, aşama adı, Usta mı, iş kartı, bant, hedef (`TaskGoal`), `repeatForEachToy`, adım sınırı, açık bloklar, hazır program (`starterProgramJson`, hata ayıklama görevleri için), Defne'nin giriş / başarı cümleleri, 3 kademeli ipucu + parlayan blok, akış şeması adımları. Bütün metinler burada.
+- **`ChapterData`** (ScriptableObject, `Data/Chapters`): bölüm adı, oda, konu, kazanımlar, video dosyası, görevler (aşamalar + en sonda Usta), yansıtma sorusu, bölüm bitiş cümlesi.
+- **`LevelDataBuilder`** (Editor): Bölüm 1 verisini üretir (Aşama 1, Aşama 2, Usta Görevi 1 "Bozuk Tarif"). Sahne kurucu çağırır ama **var olan dosyaların üzerine yazmaz**; Inspector'dan yapılan metin düzenlemeleri korunur. Menü: **Bölüm 1 verisini sıfırla (üzerine yaz)**, **İlerleme kaydını sil**.
+- **`SaveSystem`** (`Core`): `ProgressData` → görev başına `LevelProgress` (tamamlandı, yıldız, deneme, en yüksek ipucu kademesi, adım adım kullanıldı mı, son program JSON'u). PlayerPrefs'te JSON (WebGL'de IndexedDB). `StarRules`: ★ tamamla · ★ en fazla 3 deneme · ★ ipucusuz.
+- **Görev akışı:** Ekran açılınca ilk tamamlanmamış görev yüklenir; kayıtlı program varsa o açılır, yoksa görevin başlangıç programı. Bir görev öncekiler bitince açılır; aşama göstergesinde bitmiş görevlere tıklanıp dönülebilir. Program düzenlemeleri 0,8 sn gecikmeyle, çalıştırma / ipucu / görev değişiminde hemen kaydedilir.
+- **Usta Görevi ekranı:** Turuncu kart ve başlık, "Akış şeması" düğmesi ve sağ üstte açık başlayan panel, deneme sayacı (Çalıştır ve Adım adım sayılır). Bitince sonuç ekranı: yıldızlar (`StarElement`, Painter2D ile çizilir) tek tek düşer, ölçüt satırları ve deneme sayısı; "Tekrar dene" hatalı tarifi geri getirip sayaçları sıfırlar, "Devam" bölüm bitiş cümlesini söyletir.
 - **`Interpreter.Abort()`:** Sıfırla ve aşama değişiminde hemen durdurur (fabrika coroutine'leri kesilince yorumlayıcı askıda kalmasın diye).
 - **`TaskSceneBuilder`** (Editor): Menü **Bant Ustası → Task sahnesini kur**. Materyalleri, `Toy.prefab`'ı ve Task sahnesini (zemin, bant, masa, makineler, A/B/C kutuları, noktalar, `Interpreter`, `TaskUI` (UIDocument + `TaskScreenUI`, `Art/UI/TaskPanelSettings.asset`, 1920×1080 referans), EventSystem + InputSystemUIInputModule) kurar, sonra `CozyLookBuilder`'ı çağırır. Sahneyi Build Settings'in başına ekler, `runInBackground` açar. Tekrar çalıştırılabilir.
 - **`CozyLookBuilder`** (Editor, menüsü yok): Sıcak ışık (gölgeli tek güneş, gölgesiz lamba), global Volume (`Art/CozyVolumeProfile.asset`: Color Adjustments, Bloom, Vignette, Gaussian DoF), oda kabuğu (zemin plakası, iki duvar, pencere), palet, kamera; PC / Mobile RP asset'lerini WebGL kısıtlarına göre ayarlar.
@@ -69,7 +74,7 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 | 1b | Görsel atmosfer: ışık, post-processing, oda kabuğu, palet (`VisualDirection.md` adım 1-4) | **Tamam** |
 | 2 | Program ve yorumlayıcı: Başla, Block, Program, Interpreter, adım adım, sonuç kontrolü | **Tamam** (12/12 test senaryosu Unity'de geçti) |
 | 3 | Görev ekranı arayüzü ve blok editörü; Görev 1-1 Aşama 1 oynanabilir | **Tamam** (Aşama 1 ve 2 Unity'de fareyle oynandı). Sürükle-bırak ve koşul düzenleme arayüzü sonraki katmanlarda. |
-| 4 | Görev verileri (`LevelData`), Bölüm 1'in tamamı, ipuçları, yıldızlar, Defne replikleri | |
+| 4 | Görev verileri (`LevelData`), Bölüm 1'in tamamı, ipuçları, yıldızlar, Defne replikleri | **Tamam** (Bölüm 1 baştan sona Unity'de oynandı; kayıt Play yeniden başlatılınca korundu) |
 | 5 | Hub sahnesi ve kurs ekranları (kazanım kartı, video, yansıtma, test, karne) | |
 | 6 | Bölüm 2-4: koşul, döngü, değişken blokları ve görevleri | |
 | 7 | Cila: modeller, Defne portresi, sesler, efektler | |
@@ -77,6 +82,8 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 
 ## Bilinen notlar
 - `PC_RPAsset`: MSAA 4x, gölge 2048, tek cascade, mesafe 20. `Mobile_RPAsset`: MSAA 2x, gölge 1024, render scale 0.8. Mobile'da Bloom/DoF henüz kapanmıyor (tek Volume).
+- Usta Görevi 1 tasarımda "iki hatalı program"; tek programda iki hata olarak yapıldı (boya kalıptan önce, son Gönder eksik).
+- Akış şeması paneli açıkken C kutusunun bir kısmını kapatıyor; panel kapatılabiliyor.
 - Görsel açık işler: dokular (ahşap zemin), makineler için ikinci renk (lacivert), oyun alanının kadrajda ortalanması.
 - Pencere: denizlik üstü duvar boşluğundan 0.06 yüksekte (z-fighting önlemi), kayıtlar duvara gömülü, güneşin bias'ı düşük.
 - `bant-ustasi.html`: Erken HTML prototip (eski yapı: 11 görev, ÇARK karakteri). Referans için duruyor, güncel değil.

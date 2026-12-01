@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc64d92bb5d2d4be0affbf9c4104c808, type: 3}
+  m_Name: 1-U
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  id: 1-U
+  stageName: Usta
+  isMaster: 1
+  cardTitle: "Usta G\xF6revi: Bozuk Tarif"
+  cardText: "Dedemin tarif defterindeki program bozulmu\u015F! Ak\u0131\u015F \u015Femas\u0131na
+    bak, programdaki iki hatay\u0131 bul ve d\xFCzelt."
+  belt:
+  - type: 0
+    color: 0
+    condition: 0
+  - type: 0
+    color: 0
+    condition: 0
+  - type: 0
+    color: 0
+    condition: 0
+  goal:
+    bins:
+    - bin: 0
+      type: 1
+      color: 1
+      count: 1
+    - bin: 1
+      type: 2
+      color: 3
+      count: 1
+    - bin: 2
+      type: 3
+      color: 2
+      count: 1
+    requireEmptyBelt: 1
+  repeatForEachToy: 0
+  stepLimit: 500
+  palette: 0000000001000000020000000300000004000000
+  starterProgramJson: '{"items":[{"block":{"type":0,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":1,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":2,"toyType":1,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":3,"toyType":0,"color":1,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":4,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":1,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":3,"toyType":0,"color":3,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":2,"toyType":2,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":4,"toyType":0,"color":0,"bin":1,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":1,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":2,"toyType":3,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":3,"toyType":0,"color":2,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false}]}'
+  intro: "Bu tarifi dedem yazm\u0131\u015F ama iki yeri kar\u0131\u015Fm\u0131\u015F.
+    Ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131r. Tak\u0131l\u0131rsan
+    \u0130pucu'na basabilirsin."
+  success: "Tarif d\xFCzeldi! Sen ger\xE7ek bir ustas\u0131n."
+  hints:
+  - "Program\u0131 Ad\u0131m ad\u0131m \xE7al\u0131\u015Ft\u0131r. Makine hangi ad\u0131mda
+    duruyor?"
+  - "Parlayan blok bir yerde eksik. Ak\u0131\u015F \u015Femas\u0131n\u0131n son ad\u0131mlar\u0131na
+    bak."
+  - "\u0130kinci oyuncakta 'Boya' ile 'Kal\u0131ba d\xF6k' yer de\u011Fi\u015Ftirmeli."
+  hintBlock: 4
+  flowchart:
+  - "Ba\u015Fla"
+  - Malzemeyi al
+  - "Kal\u0131ba d\xF6k: araba"
+  - "Boya: k\u0131rm\u0131z\u0131"
+  - "G\xF6nder \u2192 A"
+  - Malzemeyi al
+  - "Kal\u0131ba d\xF6k: \xF6rdek"
+  - 'Boya: mavi'
+  - "G\xF6nder \u2192 B"
+  - Malzemeyi al
+  - "Kal\u0131ba d\xF6k: top"
+  - "Boya: ye\u015Fil"
+  - "G\xF6nder \u2192 C"
+  - Bitti

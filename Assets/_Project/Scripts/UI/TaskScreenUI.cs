@@ -12,18 +12,24 @@ public enum DefneMood { Calm, Thinking, Happy }
 /// Blok ekleme tıklayarak: listedeki bloğa tıklayınca seçili yerin arkasına eklenir.
 /// Programdaki bloğa tıklamak o bloğu seçer (yeni bloklar onun arkasına gelir).
 /// Bloğun üstündeki çip parametreyi değiştirir (araba → ördek → top), ▲ ▼ taşır, × siler.
+///
+/// Görevler ChapterData'dan gelir (aşamalar + Usta Görevi). İlerleme ve programlar SaveSystem'e yazılır;
+/// ekran açılınca ilk tamamlanmamış göreve geçilir. Usta Görevi'nde deneme ve ipucu sayılır,
+/// bitince yıldızlar sonuç ekranında tek tek düşer.
 /// </summary>
 [RequireComponent(typeof(UIDocument))]
 public class TaskScreenUI : MonoBehaviour
 {
     [SerializeField] Factory factory;
     [SerializeField] Interpreter interpreter;
+    [SerializeField] ChapterData chapter;
     [Tooltip("Sol panelin ekran genişliğine oranı (USS'deki .left-panel ile aynı). Kamera bu kadar kaydırılır.")]
     [SerializeField, Range(0f, 0.6f)] float panelFraction = 0.34f;
 
-    List<TaskLevel> stages;
+    List<LevelData> stages;
     int stageIndex;
-    TaskLevel Level => stages[stageIndex];
+    LevelData Level => stages[stageIndex];
+    LevelProgress Progress => SaveSystem.Get(Level.id);
 
     BlockProgram program;
     readonly Dictionary<Block, VisualElement> views = new();
@@ -37,12 +43,14 @@ public class TaskScreenUI : MonoBehaviour
     bool running, stepping;
     int hintLevel;
     VisualElement runningView;
+    IVisualElementScheduledItem pendingSave;
 
     // UI
-    VisualElement palette, programArea, defne, stagesBar;
-    ScrollView programScroll;
-    Label cardTitle, cardText, stamp, defneText;
-    Button runBtn, stepBtn, speedBtn, resetBtn, hintBtn, nextBtn;
+    VisualElement palette, programArea, defne, stagesBar, card;
+    VisualElement flowchart, results, resultsStars, resultsRows;
+    ScrollView programScroll, flowSteps;
+    Label cardTitle, cardText, stamp, defneText, resultsTitle, resultsAttempts;
+    Button runBtn, stepBtn, speedBtn, resetBtn, hintBtn, nextBtn, flowBtn;
 
     void Start()
     {
@@ -54,6 +62,14 @@ public class TaskScreenUI : MonoBehaviour
         programScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
         defne = root.Q("defne");
         stagesBar = root.Q("stages");
+        card = root.Q("card");
+        flowchart = root.Q("flowchart");
+        flowSteps = root.Q<ScrollView>("flowchart-steps");
+        results = root.Q("results");
+        resultsStars = root.Q("results-stars");
+        resultsRows = root.Q("results-rows");
+        resultsTitle = root.Q<Label>("results-title");
+        resultsAttempts = root.Q<Label>("results-attempts");
         cardTitle = root.Q<Label>("card-title");
         cardText = root.Q<Label>("card-text");
         stamp = root.Q<Label>("stamp");
@@ -64,6 +80,7 @@ public class TaskScreenUI : MonoBehaviour
         resetBtn = root.Q<Button>("reset");
         hintBtn = root.Q<Button>("hint");
         nextBtn = root.Q<Button>("next-stage");
+        flowBtn = root.Q<Button>("flow");
 
         runBtn.clicked += OnRun;
         stepBtn.clicked += OnStep;
@@ -71,6 +88,13 @@ public class TaskScreenUI : MonoBehaviour
         resetBtn.clicked += OnReset;
         hintBtn.clicked += OnHint;
         nextBtn.clicked += () => LoadStage(stageIndex + 1);
+        flowBtn.clicked += () =>
+        {
+            flowchart.ToggleInClassList("visible");
+            flowBtn.EnableInClassList("active", flowchart.ClassListContains("visible"));
+        };
+        root.Q<Button>("results-retry").clicked += RetryMaster;
+        root.Q<Button>("results-continue").clicked += CloseResults;
         // Program alanının boş yerine tıklamak: ekleme yeri programın sonu olur.
         programScroll.RegisterCallback<ClickEvent>(e =>
         {
@@ -83,9 +107,32 @@ public class TaskScreenUI : MonoBehaviour
         interpreter.OnFinished += OnFinished;
 
         ShiftCameraForPanel();
-        stages = DemoLevels.Chapter1();
-        LoadStage(0);
+        stages = chapter != null ? chapter.levels : new List<LevelData>();
+        if (stages.Count == 0)
+        {
+            Say("Görev verisi bulunamadı. 'Bant Ustası > Task sahnesini kur' menüsünü çalıştır.", DefneMood.Thinking);
+            return;
+        }
+        LoadStage(FirstUnfinished());
     }
+
+    int FirstUnfinished()
+    {
+        for (int i = 0; i < stages.Count; i++)
+            if (!SaveSystem.IsCompleted(stages[i].id)) return i;
+        return stages.Count - 1;
+    }
+
+    // Bir görev, öncekilerin hepsi bittiyse açıktır.
+    bool IsUnlocked(int index)
+    {
+        for (int i = 0; i < index; i++)
+            if (!SaveSystem.IsCompleted(stages[i].id)) return false;
+        return true;
+    }
+
+    void OnApplicationPause(bool paused) { if (paused) SaveNow(); }
+    void OnApplicationQuit() => SaveNow();
 
     void OnDestroy()
     {
@@ -107,23 +154,32 @@ public class TaskScreenUI : MonoBehaviour
 
     void LoadStage(int index)
     {
-        if (index < 0 || index >= stages.Count) return;
-        BlockType[] previousPalette = index > 0 ? stages[index - 1].palette : null;
+        if (index < 0 || index >= stages.Count || !IsUnlocked(index)) return;
+        if (program != null) SaveNow(); // önceki görevin programı
+        List<BlockType> previousPalette = index > 0 ? stages[index - 1].palette : null;
         stageIndex = index;
         interpreter.Abort();
         running = stepping = false;
-        hintLevel = 0;
+        hintLevel = Progress.maxHintLevel;
 
         cardTitle.text = Level.cardTitle;
         cardText.text = Level.cardText;
-        stamp.RemoveFromClassList("visible");
+        card.EnableInClassList("master", Level.isMaster);
+        stamp.EnableInClassList("visible", Progress.completed);
         nextBtn.RemoveFromClassList("visible");
+        if (Progress.completed) ShowNextButton();
+        results.RemoveFromClassList("visible");
 
-        program = new BlockProgram(Block.Start());
+        // Kayıtlı program varsa onu aç; yoksa görevin başlangıç programı (Usta: hatalı tarif).
+        program = !string.IsNullOrEmpty(Progress.programJson)
+            ? BlockProgram.FromJson(Progress.programJson)
+            : Level.CreateStarterProgram();
         SelectEnd();
         BuildStages();
-        BuildPalette(previousPalette);
+        BuildPalette(Progress.completed ? null : previousPalette);
+        BuildFlowchart();
         RebuildProgram();
+        programScroll.scrollOffset = Vector2.zero; // yeni görev en üstten görünsün
         factory.Load(Level.belt);
         Say(Level.intro, DefneMood.Calm);
         UpdateButtons();
@@ -132,20 +188,50 @@ public class TaskScreenUI : MonoBehaviour
     void BuildStages()
     {
         stagesBar.Clear();
-        for (int i = 0; i < stages.Count + 1; i++)
+        for (int i = 0; i < stages.Count; i++)
         {
-            bool isMaster = i == stages.Count; // Usta Görevi (Katman 4'te gelecek)
-            var l = new Label(isMaster ? "Usta" : stages[i].stageName);
+            int index = i;
+            var l = new Label(stages[i].stageName);
             l.AddToClassList("stage");
             if (i == stageIndex) l.AddToClassList("current");
-            else if (i < stageIndex) l.AddToClassList("done");
+            else if (SaveSystem.IsCompleted(stages[i].id)) l.AddToClassList("done");
+            if (!IsUnlocked(i)) l.AddToClassList("locked");
+            else if (i != stageIndex)
+            {
+                // Bitmiş ya da açık görevlere dönülebilir.
+                l.AddToClassList("clickable");
+                l.RegisterCallback<ClickEvent>(_ => { if (!running) LoadStage(index); });
+            }
             stagesBar.Add(l);
+        }
+    }
+
+    void BuildFlowchart()
+    {
+        flowSteps.Clear();
+        bool has = Level.flowchart != null && Level.flowchart.Count > 0;
+        flowBtn.EnableInClassList("visible", has);
+        flowchart.EnableInClassList("visible", has); // Usta Görevi'nde açık başlar
+        flowBtn.EnableInClassList("active", has);
+        if (!has) return;
+        for (int i = 0; i < Level.flowchart.Count; i++)
+        {
+            if (i > 0)
+            {
+                var arrow = new VisualElement();
+                arrow.AddToClassList("flow-arrow");
+                flowSteps.Add(arrow);
+            }
+            var step = new Label(Level.flowchart[i]);
+            step.AddToClassList("flow-step");
+            if (i == 0 || i == Level.flowchart.Count - 1) step.AddToClassList("terminal");
+            flowSteps.Add(step);
         }
     }
 
     // ================= Blok listesi =================
 
-    void BuildPalette(BlockType[] previous)
+    void BuildPalette(List<BlockType> previous)
     {
         palette.Clear();
         foreach (BlockType type in Level.palette)
@@ -240,6 +326,7 @@ public class TaskScreenUI : MonoBehaviour
 
     void RebuildProgram()
     {
+        ScheduleSave();
         programArea.Clear();
         views.Clear();
         runningView = null;
@@ -467,12 +554,20 @@ public class TaskScreenUI : MonoBehaviour
         nextBtn.RemoveFromClassList("visible");
         factory.Load(Level.belt);
 
+        // Deneme sayısı (Usta Görevi yıldızı ve rubrik için). Tamamlanınca sayılmaz.
+        if (!Progress.completed)
+        {
+            Progress.attempts++;
+            if (step) Progress.usedStepMode = true;
+        }
+        SaveNow();
+
         running = true;
         stepping = step;
         interpreter.StepMode = step;
         UpdateButtons();
-        if (step) Say("Bu düğmeyle makineleri tek tek çalıştırabiliriz. Her basışta bir adım ilerleriz.", DefneMood.Calm);
-        interpreter.Run(program, Level.options);
+        if (step && !Level.isMaster) Say("Bu düğmeyle makineleri tek tek çalıştırabiliriz. Her basışta bir adım ilerleriz.", DefneMood.Calm);
+        interpreter.Run(program, Level.Options);
     }
 
     void OnSpeed()
@@ -502,6 +597,8 @@ public class TaskScreenUI : MonoBehaviour
                 if (b.userData is BlockType t && t == Level.hintBlock) b.AddToClassList("hinted");
             });
         hintLevel++;
+        if (!Progress.completed) Progress.maxHintLevel = Mathf.Max(Progress.maxHintLevel, hintLevel);
+        SaveNow();
     }
 
     void UpdateButtons()
@@ -554,14 +651,117 @@ public class TaskScreenUI : MonoBehaviour
         CheckReport report = ResultChecker.Check(factory, Level.goal);
         if (report.success)
         {
+            bool firstTime = !Progress.completed;
+            if (firstTime)
+            {
+                Progress.completed = true;
+                if (Level.isMaster)
+                    Progress.stars = Mathf.Max(Progress.stars, StarRules.Count(Progress.attempts, Progress.maxHintLevel));
+            }
+            SaveNow();
             stamp.AddToClassList("visible");
+            BuildStages();
             Say(Level.success, DefneMood.Happy);
-            if (stageIndex + 1 < stages.Count) nextBtn.AddToClassList("visible");
+            if (Level.isMaster && firstTime) ShowResults();
+            else ShowNextButton();
         }
         else
         {
             Say("Hmm, bakalım... " + report.problems[0], DefneMood.Thinking);
         }
+    }
+
+    // ================= Usta Görevi sonucu =================
+
+    void ShowNextButton()
+    {
+        if (stageIndex + 1 >= stages.Count) return;
+        nextBtn.text = stages[stageIndex + 1].isMaster ? "Usta Görevi →" : "Sonraki aşama →";
+        nextBtn.AddToClassList("visible");
+    }
+
+    void ShowResults()
+    {
+        LevelProgress p = Progress;
+        resultsTitle.text = "Usta Görevi tamam!";
+        resultsAttempts.text = p.attempts + " denemede bitirdin" + (p.usedStepMode ? ", adım adım modunu da kullandın." : ".");
+
+        resultsRows.Clear();
+        AddResultRow(true, "İşi tamamladın");
+        AddResultRow(StarRules.SecondStar(p.attempts), "En fazla " + StarRules.MaxAttemptsForSecondStar + " denemede bitirdin");
+        AddResultRow(StarRules.ThirdStar(p.maxHintLevel), "İpucu kullanmadın");
+
+        int earned = StarRules.Count(p.attempts, p.maxHintLevel);
+        resultsStars.Clear();
+        var stars = new List<StarElement>();
+        for (int i = 0; i < 3; i++)
+        {
+            var s = new StarElement { Filled = i < earned };
+            s.AddToClassList("hidden");
+            resultsStars.Add(s);
+            stars.Add(s);
+        }
+        results.AddToClassList("visible");
+
+        // Yıldızlar tek tek düşer.
+        for (int i = 0; i < stars.Count; i++)
+        {
+            StarElement s = stars[i];
+            results.schedule.Execute(() => s.RemoveFromClassList("hidden")).StartingIn(300 + i * 450);
+        }
+    }
+
+    void AddResultRow(bool ok, string text)
+    {
+        var row = new VisualElement();
+        row.AddToClassList("results-row");
+        var star = new StarElement { Filled = ok };
+        star.AddToClassList("small");
+        row.Add(star);
+        var l = new Label(text);
+        l.AddToClassList("results-row-text");
+        if (!ok) l.style.opacity = 0.55f;
+        row.Add(l);
+        resultsRows.Add(row);
+    }
+
+    // Daha çok yıldız için baştan: hatalı tarif geri gelir, deneme ve ipucu sıfırlanır.
+    void RetryMaster()
+    {
+        results.RemoveFromClassList("visible");
+        LevelProgress p = Progress;
+        p.completed = false;
+        p.attempts = 0;
+        p.maxHintLevel = 0;
+        p.usedStepMode = false;
+        p.programJson = null;
+        SaveNow();
+        LoadStage(stageIndex);
+    }
+
+    void CloseResults()
+    {
+        results.RemoveFromClassList("visible");
+        if (chapter != null && !string.IsNullOrEmpty(chapter.completeMessage))
+            Say(chapter.completeMessage, DefneMood.Happy);
+        ShowNextButton();
+    }
+
+    // ================= Kayıt =================
+
+    // Düzenlemeler sık olur; programı kısa bir gecikmeyle yaz.
+    void ScheduleSave()
+    {
+        if (programArea == null) return;
+        pendingSave?.Pause();
+        pendingSave = programArea.schedule.Execute(SaveNow).StartingIn(800);
+    }
+
+    void SaveNow()
+    {
+        if (program == null || stages == null || stages.Count == 0) return;
+        Progress.programJson = program.ToJson();
+        SaveSystem.Save();
     }
 
     // ================= Yardımcılar =================

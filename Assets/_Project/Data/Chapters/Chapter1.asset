@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6a8a9cd5c614471197fed18fcb6b20e, type: 3}
+  m_Name: Chapter1
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterData
+  id: 1
+  chapterName: "B\xF6l\xFCm 1"
+  roomName: "Kal\u0131p ve Boya Odas\u0131"
+  topic: Algoritma
+  outcomes:
+  - "Bir i\u015Fi s\u0131ral\u0131 ad\u0131mlara b\xF6lerek algoritma yazar."
+  - "Ad\u0131mlar\u0131n s\u0131ras\u0131 de\u011Fi\u015Fince sonucun nas\u0131l
+    de\u011Fi\u015Fti\u011Fini a\xE7\u0131klar."
+  - "Ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131rarak hatal\u0131
+    bir algoritmay\u0131 d\xFCzeltir."
+  videoFile: bolum1.mp4
+  levels:
+  - {fileID: 11400000, guid: 88f5d5e887d2e4073b182e34f45ec0d0, type: 2}
+  - {fileID: 11400000, guid: cc5d28bd290754fd6b5de11417f92dc1, type: 2}
+  - {fileID: 11400000, guid: ef4bbada256324e0b86b4d5eb3fed947, type: 2}
+  reflectionQuestion: "Sabah okula haz\u0131rlan\u0131rken yapt\u0131\u011F\u0131n
+    ad\u0131mlar\u0131 yaz. Hangi iki ad\u0131m\u0131n yeri de\u011Fi\u015Firse sorun
+    \xE7\u0131kar?"
+  completeMessage: "Kal\u0131p ve Boya Odas\u0131 yeniden \xE7al\u0131\u015F\u0131yor!
+    Dedem g\xF6rse \xE7ok sevinirdi."

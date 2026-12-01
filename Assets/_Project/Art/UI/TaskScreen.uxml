@@ -22,6 +22,10 @@
             </ui:VisualElement>
 
             <ui:VisualElement class="scene-space" picking-mode="Ignore">
+                <ui:VisualElement name="flowchart" class="flowchart">
+                    <ui:Label text="Akış şeması" class="panel-title" />
+                    <ui:ScrollView name="flowchart-steps" class="flowchart-steps" />
+                </ui:VisualElement>
                 <ui:VisualElement name="defne" class="defne">
                     <ui:Label name="defne-name" class="defne-name" text="Defne" />
                     <ui:Label name="defne-text" class="defne-text" />
@@ -35,8 +39,22 @@
             <ui:Button name="speed" text="Hız: 1x" class="btn" />
             <ui:Button name="reset" text="Sıfırla" class="btn" />
             <ui:VisualElement class="flex-spacer" picking-mode="Ignore" />
+            <ui:Button name="flow" text="Akış şeması" class="btn btn-flow" />
             <ui:Button name="next-stage" text="Sonraki aşama →" class="btn btn-next" />
             <ui:Button name="hint" text="İpucu" class="btn btn-hint" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="results" class="results">
+            <ui:VisualElement class="results-box">
+                <ui:Label name="results-title" class="results-title" text="Usta Görevi tamam!" />
+                <ui:VisualElement name="results-stars" class="results-stars" />
+                <ui:VisualElement name="results-rows" class="results-rows" />
+                <ui:Label name="results-attempts" class="results-attempts" />
+                <ui:VisualElement class="results-buttons">
+                    <ui:Button name="results-retry" text="Tekrar dene" class="btn" />
+                    <ui:Button name="results-continue" text="Devam" class="btn btn-run" />
+                </ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
 
     </ui:VisualElement>

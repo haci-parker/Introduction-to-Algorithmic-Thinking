@@ -129,6 +129,8 @@ public static class TaskSceneBuilder
         var uiSo = new SerializedObject(ui);
         uiSo.FindProperty("factory").objectReferenceValue = factory;
         uiSo.FindProperty("interpreter").objectReferenceValue = interpreter;
+        // Bölüm 1 verisi (yoksa üretilir; varsa dokunulmaz).
+        uiSo.FindProperty("chapter").objectReferenceValue = LevelDataBuilder.BuildChapter1();
         uiSo.ApplyModifiedPropertiesWithoutUndo();
 
         // Yeni Input System ile UI girişi.
