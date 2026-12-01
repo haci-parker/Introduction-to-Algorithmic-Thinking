@@ -162,7 +162,7 @@ public class TaskScreenUI : MonoBehaviour
         running = stepping = false;
         hintLevel = Progress.maxHintLevel;
 
-        cardTitle.text = Level.cardTitle;
+        cardTitle.text = TrUpper(Level.cardTitle);
         cardText.text = Level.cardText;
         card.EnableInClassList("master", Level.isMaster);
         stamp.EnableInClassList("visible", Progress.completed);
@@ -676,14 +676,14 @@ public class TaskScreenUI : MonoBehaviour
     void ShowNextButton()
     {
         if (stageIndex + 1 >= stages.Count) return;
-        nextBtn.text = stages[stageIndex + 1].isMaster ? "Usta Görevi →" : "Sonraki aşama →";
+        nextBtn.text = TrUpper(stages[stageIndex + 1].isMaster ? "Usta Görevi →" : "Sonraki aşama →");
         nextBtn.AddToClassList("visible");
     }
 
     void ShowResults()
     {
         LevelProgress p = Progress;
-        resultsTitle.text = "Usta Görevi tamam!";
+        resultsTitle.text = TrUpper("Usta Görevi tamam!");
         resultsAttempts.text = p.attempts + " denemede bitirdin" + (p.usedStepMode ? ", adım adım modunu da kullandın." : ".");
 
         resultsRows.Clear();
@@ -765,6 +765,14 @@ public class TaskScreenUI : MonoBehaviour
     }
 
     // ================= Yardımcılar =================
+
+    /// <summary>
+    /// Türkçe büyük harf (i → İ, ı → I). Luckiest Guy küçük harfleri de büyük çizdiği için
+    /// o fontla yazılan metinler önceden çevrilir; yoksa "işi" ekranda "IŞI" okunur.
+    /// CultureInfo("tr-TR") WebGL'de olmayabilir, bu yüzden elle.
+    /// </summary>
+    public static string TrUpper(string s) =>
+        string.IsNullOrEmpty(s) ? s : s.Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant();
 
     void Say(string text, DefneMood mood)
     {

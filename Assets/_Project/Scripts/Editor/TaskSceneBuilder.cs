@@ -106,6 +106,8 @@ public static class TaskSceneBuilder
 
     static void BuildTaskUI(Factory factory, Interpreter interpreter)
     {
+        FontAssetBuilder.EnsureFontAssets();
+
         string panelPath = UiDir + "/TaskPanelSettings.asset";
         var panel = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.PanelSettings>(panelPath);
         if (panel == null)

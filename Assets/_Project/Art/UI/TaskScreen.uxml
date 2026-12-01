@@ -4,7 +4,7 @@
 
         <ui:VisualElement name="top-bar" class="top-bar">
             <ui:VisualElement name="card" class="card">
-                <ui:Label name="card-title" class="card-title" text="Bugünün işi" />
+                <ui:Label name="card-title" class="card-title" text="BUGÜNÜN İŞİ" />
                 <ui:Label name="card-text" class="card-text" />
                 <ui:Label name="stamp" class="stamp" text="TAMAMLANDI" />
             </ui:VisualElement>
@@ -34,19 +34,19 @@
         </ui:VisualElement>
 
         <ui:VisualElement name="bottom-bar" class="bottom-bar">
-            <ui:Button name="run" text="Çalıştır" class="btn btn-run" />
+            <ui:Button name="run" text="ÇALIŞTIR" class="btn btn-run" />
             <ui:Button name="step" text="Adım adım" class="btn" />
             <ui:Button name="speed" text="Hız: 1x" class="btn" />
             <ui:Button name="reset" text="Sıfırla" class="btn" />
             <ui:VisualElement class="flex-spacer" picking-mode="Ignore" />
             <ui:Button name="flow" text="Akış şeması" class="btn btn-flow" />
-            <ui:Button name="next-stage" text="Sonraki aşama →" class="btn btn-next" />
+            <ui:Button name="next-stage" text="SONRAKİ AŞAMA →" class="btn btn-next" />
             <ui:Button name="hint" text="İpucu" class="btn btn-hint" />
         </ui:VisualElement>
 
         <ui:VisualElement name="results" class="results">
             <ui:VisualElement class="results-box">
-                <ui:Label name="results-title" class="results-title" text="Usta Görevi tamam!" />
+                <ui:Label name="results-title" class="results-title" text="USTA GÖREVİ TAMAM!" />
                 <ui:VisualElement name="results-stars" class="results-stars" />
                 <ui:VisualElement name="results-rows" class="results-rows" />
                 <ui:Label name="results-attempts" class="results-attempts" />

@@ -524,3 +524,34 @@
 .results-buttons {
     flex-direction: row;
 }
+
+/* ---- Fontlar ----
+   Gövde: Nunito (okunaklı, yuvarlak). Başlık ve vurgular: Luckiest Guy.
+   Unity teması fontu doğrudan Label/Button'a verdiği için seçiciler ".root ..." ile güçlendirildi. */
+.root .unity-text-element {
+    -unity-font-definition: url("../../Fonts/Nunito-Regular SDF.asset");
+}
+
+.root .stage.current,
+.root .panel-title,
+.root .palette-block,
+.root .block-label,
+.root .chip,
+.root .else-label,
+.root .defne-name,
+.root .btn,
+.root .flow-step.terminal,
+.root .results-row-text {
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+    -unity-font-style: normal;
+}
+
+.root .card-title,
+.root .stamp,
+.root .btn-run,
+.root .btn-next,
+.root .results-title {
+    -unity-font-definition: url("../../Fonts/LuckiestGuy-Regular SDF.asset");
+    -unity-font-style: normal;
+    letter-spacing: 1px;
+}

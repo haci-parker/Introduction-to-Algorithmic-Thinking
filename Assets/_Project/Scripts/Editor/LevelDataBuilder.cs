@@ -15,8 +15,8 @@ public static class LevelDataBuilder
     const string ChapterDir = "Assets/_Project/Data/Chapters";
     public const string Chapter1Path = ChapterDir + "/Chapter1.asset";
 
-    [MenuItem("Bant Ustası/Bölüm 1 verisini sıfırla (üzerine yaz)", false, 20)]
-    static void ResetChapter1()
+    [MenuItem("Bant Ustası/Araçlar/Bölüm 1 verisini sıfırla (üzerine yaz)", false, 100)]
+    public static void ResetChapter1()
     {
         if (!EditorUtility.DisplayDialog("Bant Ustası",
                 "Bölüm 1'in görev dosyaları baştan üretilecek. Inspector'dan yaptığın metin değişiklikleri silinir.",
@@ -24,8 +24,8 @@ public static class LevelDataBuilder
         BuildChapter1(overwrite: true);
     }
 
-    [MenuItem("Bant Ustası/İlerleme kaydını sil", false, 21)]
-    static void ResetProgress()
+    [MenuItem("Bant Ustası/Araçlar/İlerleme kaydını sil", false, 101)]
+    public static void ResetProgress()
     {
         if (!EditorUtility.DisplayDialog("Bant Ustası",
                 "Bu bilgisayardaki ilerleme, yıldızlar ve kayıtlı programlar silinecek (yalnızca Editor'deki kayıt).",
