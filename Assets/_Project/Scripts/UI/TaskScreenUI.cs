@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public enum DefneMood { Calm, Thinking, Happy }
+public enum DefneMood { Calm, Thinking, Happy, Cheer } // Cheer: en büyük kutlama (bölüm sonu)
 
 /// <summary>
 /// Görev ekranı (Docs/UI.md "Görev ekranı"): iş kartı, aşama göstergesi, blok listesi,
@@ -56,7 +56,7 @@ public class TaskScreenUI : MonoBehaviour
     void Start()
     {
         VisualElement root = GetComponent<UIDocument>().rootVisualElement;
-        uiRoot = root;
+        uiRoot = root.Q<VisualElement>("root") ?? root; // .root içinde olsun ki ".root ..." kuralları menüye de uygulansın
         palette = root.Q("palette");
         programArea = root.Q("program");
         programScroll = root.Q<ScrollView>("program-scroll");
@@ -381,8 +381,12 @@ public class TaskScreenUI : MonoBehaviour
         row.Add(tools);
         if (b.type != BlockType.Start)
         {
-            tools.Add(Tool("▲", () => Move(b, parent, -1)));
-            tools.Add(Tool("▼", () => Move(b, parent, +1)));
+            var up = Tool("▲", () => Move(b, parent, -1));
+            var down = Tool("▼", () => Move(b, parent, +1));
+            up.AddToClassList("tool-move");
+            down.AddToClassList("tool-move");
+            tools.Add(up);
+            tools.Add(down);
         }
         var del = Tool("", () => Delete(b, parent));
         del.AddToClassList("tool-delete");
@@ -792,7 +796,7 @@ public class TaskScreenUI : MonoBehaviour
     {
         results.RemoveFromClassList("visible");
         if (chapter != null && !string.IsNullOrEmpty(chapter.completeMessage))
-            Say(chapter.completeMessage, DefneMood.Happy);
+            Say(chapter.completeMessage, DefneMood.Cheer);
         ShowNextButton();
     }
 
@@ -828,6 +832,7 @@ public class TaskScreenUI : MonoBehaviour
         defneText.text = text;
         defne.EnableInClassList("thinking", mood == DefneMood.Thinking);
         defne.EnableInClassList("happy", mood == DefneMood.Happy);
+        defne.EnableInClassList("cheer", mood == DefneMood.Cheer);
     }
 
     void ClearMarks()

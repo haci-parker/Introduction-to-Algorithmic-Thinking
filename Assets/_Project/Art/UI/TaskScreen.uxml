@@ -27,8 +27,11 @@
                     <ui:ScrollView name="flowchart-steps" class="flowchart-steps" />
                 </ui:VisualElement>
                 <ui:VisualElement name="defne" class="defne">
-                    <ui:Label name="defne-name" class="defne-name" text="Defne" />
-                    <ui:Label name="defne-text" class="defne-text" />
+                    <ui:VisualElement name="defne-portrait" class="defne-portrait" />
+                    <ui:VisualElement class="defne-body">
+                        <ui:Label name="defne-name" class="defne-name" text="Defne" />
+                        <ui:Label name="defne-text" class="defne-text" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

@@ -23,6 +23,7 @@ public class Factory : MonoBehaviour
     [SerializeField] float spacing = 1.1f;
     [SerializeField] float moveSpeed = 5f;
     [SerializeField] float machineDelay = 0.4f;
+    [SerializeField] float sendArcHeight = 2.2f;   // kutuya giderken makinelerin üstünden aşsın diye kavis yüksekliği
 
     [Header("Kalıp presi")]
     [Tooltip("Masanın üstünde aşağı inip kalkan pres başlığı. Boşsa yalnızca bekleme yapılır.")]
@@ -195,7 +196,7 @@ public class Factory : MonoBehaviour
         List<Toy> list = bins[bin];
         Vector3 target = BinPoint(bin).position + Vector3.up * 0.3f * list.Count;
         list.Add(toy);
-        yield return MoveTo(toy.transform, target);
+        yield return JumpTo(toy.transform, target, sendArcHeight);
     }
 
     // ---- Yardımcılar ----
@@ -233,6 +234,22 @@ public class Factory : MonoBehaviour
             yield return null;
         }
         step(1f);
+    }
+
+    // Kavisli atlama: düz çizgide makinelerin içinden geçmesin, üstünden aşsın.
+    IEnumerator JumpTo(Transform t, Vector3 target, float height)
+    {
+        if (t == null) yield break;
+        Vector3 start = t.position;
+        float seconds = Mathf.Max(0.35f, Vector3.Distance(start, target) / moveSpeed);
+        yield return Tween(seconds, k =>
+        {
+            if (t == null) return;
+            float e = k * k * (3f - 2f * k); // yumuşak başla, yumuşak dur
+            Vector3 p = Vector3.Lerp(start, target, e);
+            p.y += Mathf.Sin(e * Mathf.PI) * height;
+            t.position = p;
+        });
     }
 
     IEnumerator MoveTo(Transform t, Vector3 target)
