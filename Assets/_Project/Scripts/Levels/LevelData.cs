@@ -31,6 +31,11 @@ public class LevelData : ScriptableObject
 
     [Header("Defne")]
     [TextArea(2, 4)] public string intro;
+    [Tooltip("Girişte paneller belirdikten sonra Defne'nin söylediği talimat. Giriş oynamazsa intro'nun arkasına eklenir.")]
+    [TextArea(2, 4)] public string introAction;
+
+    /// <summary>Giriş animasyonu yokken söylenecek tam metin.</summary>
+    public string FullIntro => string.IsNullOrEmpty(introAction) ? intro : intro + " " + introAction;
     [TextArea(2, 4)] public string success;
     [Tooltip("3 kademe: (1) soru, (2) bloğu işaretleme, (3) çözümün ilk adımı")]
     [TextArea(2, 4)] public string[] hints = new string[0];

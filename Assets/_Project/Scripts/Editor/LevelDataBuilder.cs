@@ -87,7 +87,8 @@ public static class LevelDataBuilder
             new BinGoal(BinId.C, ToyType.Ball, ToyColor.White));
         l.palette = new List<BlockType> { BlockType.Start, BlockType.Take, BlockType.Mold, BlockType.Send };
         l.starterProgramJson = "";
-        l.intro = "Merhaba! Makineler bizim sıramızı bekliyor. Soldan blokları seç, programı yaz, sonra Çalıştır'a bas.";
+        l.intro = "İşe buradan başlıyoruz: Kalıp ve Boya Odası. Bugün burada oyuncak üreteceğiz.";
+        l.introAction = "Blokları sırayla dizip programı yaz, sonra Çalıştır'a bas.";
         l.success = "Aşama 1 tamam! Şimdi boya makinesi açılıyor.";
         l.hints = new[]
         {

@@ -17,13 +17,34 @@
     padding: 14px 18px 6px 18px;
 }
 
+/* Görev kartı = Defne'nin elinden çıkan not: köşede küçük portresi */
 .card {
+    flex-direction: row;
+    align-items: flex-start;
     width: 46%;
     background-color: rgb(253, 246, 228);
     border-radius: 10px;
     border-width: 2px;
     border-color: rgb(214, 190, 150);
     padding: 10px 16px 12px 16px;
+}
+
+.card-portrait {
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    margin: 0 12px 0 -2px;
+    border-radius: 27px;
+    border-width: 2px;
+    border-color: rgb(214, 190, 150);
+    background-color: rgb(244, 232, 205);
+    background-image: url("Defne/defne_calm.png");
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.card-body {
+    flex-grow: 1;
+    flex-shrink: 1;
 }
 
 .card-title {
@@ -392,6 +413,88 @@
 .defne.cheer .defne-portrait { background-image: url("Defne/defne_cheer.png"); border-color: rgb(242, 193, 78); }
 .defne.cheer { border-color: rgb(242, 193, 78); background-color: rgb(255, 244, 205); }
 
+/* Boşta balon küçülür, yalnızca portre kalır; tıklayınca son söz yeniden açılır */
+.defne {
+    transition-property: opacity, scale, translate;
+    transition-duration: 0.45s;
+    transition-timing-function: ease-in-out-cubic;
+}
+
+/* Giriş: paneller önce gizli, sonra sırayla hafif yukarı kayarak belirir */
+.top-bar, .left-panel, .bottom-bar, .flowchart {
+    transition-property: opacity, translate;
+    transition-duration: 0.35s;
+    transition-timing-function: ease-out;
+}
+
+.root .intro-hidden {
+    opacity: 0;
+    translate: 0 18px;
+}
+
+/* Devam: Kicky Soccer'ın turuncu "Levels" düğmesi görseli */
+.defne-continue {
+    display: none;
+    align-self: flex-end;
+    width: 140px;
+    height: 54px;
+    margin-top: 6px;
+    padding-bottom: 3px;
+    font-size: 21px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1.5px;
+    -unity-text-outline-color: rgb(150, 70, 10);
+    text-shadow: 0 2px 0 rgb(150, 70, 10);
+    background-image: url("btn_continue_orange.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* Düğme görünümü temizlensin; basınca küçülür, bırakınca yaylanarak büyür.
+   Tıklama balona kabarcıklanır, devam işini balon yapar. */
+.root .defne-continue, .root .defne-continue:hover, .root .defne-continue:active {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    transition-property: scale;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out-back;
+}
+
+.root .defne-continue:hover {
+    scale: 1.06 1.06;
+}
+
+.root .defne-continue:hover:active {
+    scale: 0.88 0.88;
+    transition-duration: 0.06s;
+    transition-timing-function: ease-out;
+}
+
+.defne.intro.done-typing .defne-continue {
+    display: flex;
+}
+
+.defne.collapsed {
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.defne.collapsed .defne-body {
+    display: none;
+}
+
+.defne.collapsed .defne-portrait {
+    margin-right: 0;
+    width: 76px;
+    height: 76px;
+    border-radius: 38px;
+}
+
+.defne.collapsed:hover .defne-portrait {
+    scale: 1.06 1.06;
+}
+
 .defne-body {
     flex-shrink: 1;
     flex-grow: 1;
@@ -671,6 +774,7 @@
 .root .card-title,
 .root .stamp,
 .root .btn-run,
+.root .defne-continue,
 .root .btn-next,
 .root .results-title {
     -unity-font-definition: url("../../Fonts/LuckiestGuy-Regular SDF.asset");

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -63,6 +64,13 @@ public class TaskScreenUI : MonoBehaviour
         programScroll.mode = ScrollViewMode.Vertical;
         programScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
         defne = root.Q("defne");
+        defne.RegisterCallback<ClickEvent>(_ =>
+        {
+            if (IsTyping) { FinishTyping(); return; }          // yazıyı hemen tamamla
+            if (introActive) { introContinue = true; return; } // girişte: devam
+            defneCollapse?.Pause();
+            defne.ToggleInClassList("collapsed");
+        });
         stagesBar = root.Q("stages");
         card = root.Q("card");
         flowchart = root.Q("flowchart");
@@ -116,6 +124,76 @@ public class TaskScreenUI : MonoBehaviour
             return;
         }
         LoadStage(FirstUnfinished());
+        if (!introPlayed) StartCoroutine(PlayIntro());
+    }
+
+    // ================= Giriş =================
+    // Task sahnesi oturumda ilk açıldığında: kamera hafifçe yaklaşır, Defne ekranın ortasında
+    // harf harf konuşur, öğrenci basınca balon köşesine kayar ve paneller sırayla belirir.
+    // Aşama geçişlerinde ve "Tekrar dene"de oynamaz (sıkıcı olmasın).
+
+    static bool introPlayed;
+    bool introActive, introContinue;
+
+    // İlk kareler (yükleme) takılabilir: adımı 1/30 sn ile sınırla ki animasyon atlamasın.
+    IEnumerator ZoomIn(Camera cam, float seconds)
+    {
+        float target = cam.orthographicSize, from = target * 1.25f;
+        cam.orthographicSize = from;
+        for (float t = 0f; t < 1f; t += Mathf.Min(Time.unscaledDeltaTime, 1f / 30f) / seconds)
+        {
+            float e = 1f - Mathf.Pow(1f - t, 3f); // ease-out
+            cam.orthographicSize = Mathf.Lerp(from, target, e);
+            yield return null;
+        }
+        cam.orthographicSize = target;
+    }
+
+    IEnumerator PlayIntro()
+    {
+        introActive = true;
+        introContinue = false;
+        var root = GetComponent<UIDocument>().rootVisualElement;
+        var parts = new List<VisualElement> { root.Q("top-bar"), root.Q("left-panel"), root.Q("bottom-bar"), flowchart };
+        parts.RemoveAll(p => p == null);
+        foreach (var p in parts) p.AddToClassList("intro-hidden");
+        defne.AddToClassList("intro-hidden");
+        defne.AddToClassList("intro");
+
+        // 1) Kamera hemen uzaktan başlar ve yaklaşır (boş bekleme yok).
+        //    Defne yaklaşma bitmeden ortada belirir.
+        Camera cam = Camera.main;
+        float zoomTime = 1.0f;
+        if (cam != null && cam.orthographic) StartCoroutine(ZoomIn(cam, zoomTime));
+
+        Say(Level.intro, DefneMood.Calm);
+        yield return null; // yerleşim otursun
+        Rect d = defne.worldBound, r = uiRoot.worldBound;
+        defne.style.transitionDuration = new List<TimeValue> { new(0f) }; // ortaya anında
+        defne.style.translate = new Translate(r.center.x - d.center.x, r.center.y - d.center.y);
+        defne.style.scale = new Scale(new Vector3(1.15f, 1.15f, 1f));
+        yield return new WaitForSeconds(zoomTime * 0.6f);
+        defne.style.transitionDuration = StyleKeyword.Null;
+        Say(Level.intro, DefneMood.Calm); // yazma, balon görününce baştan başlasın
+        defne.RemoveFromClassList("intro-hidden");
+
+        while (!introContinue) yield return null;
+
+        // 3) Balon köşesine kayar, paneller sırayla belirir
+        defne.RemoveFromClassList("intro");
+        defne.style.translate = new Translate(0, 0);
+        defne.style.scale = new Scale(Vector3.one);
+        yield return new WaitForSeconds(0.45f);
+        foreach (var p in parts)
+        {
+            p.RemoveFromClassList("intro-hidden");
+            yield return new WaitForSeconds(0.15f);
+        }
+        introActive = false;
+        introPlayed = true;
+        // Paneller artık görünüyor: talimat şimdi anlamlı.
+        if (!string.IsNullOrEmpty(Level.introAction)) Say(Level.introAction, DefneMood.Calm);
+        else ScheduleCollapse();
     }
 
     int FirstUnfinished()
@@ -183,7 +261,7 @@ public class TaskScreenUI : MonoBehaviour
         RebuildProgram();
         programScroll.scrollOffset = Vector2.zero; // yeni görev en üstten görünsün
         factory.Load(Level.belt);
-        Say(Level.intro, DefneMood.Calm);
+        Say(Level.FullIntro, DefneMood.Calm);
         UpdateButtons();
     }
 
@@ -827,12 +905,59 @@ public class TaskScreenUI : MonoBehaviour
     public static string TrUpper(string s) =>
         string.IsNullOrEmpty(s) ? s : s.Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant();
 
+    IVisualElementScheduledItem defneCollapse, typing;
+    string sayFull = "";
+    int sayShown;
+    DefneMood sayMood;
+    const long TypeTickMs = 28; // ~35 harf/sn: 6. sınıf okuma hızına yakın
+
+    bool IsTyping => typing != null && sayShown < sayFull.Length;
+
+    // Defne yalnızca söyleyecek bir şeyi olunca konuşur: balon açılır, metin harf harf yazılır,
+    // okuma süresi kadar kalır, sonra küçülüp yalnızca portre kalır. Portreye basınca son söz yeniden açılır.
+    // Hata (Düşünceli) mesajları öğrenci düzeltirken lazım olabilir, onlar daha uzun kalır.
     void Say(string text, DefneMood mood)
     {
-        defneText.text = text;
+        sayFull = text ?? "";
+        sayShown = 0;
+        sayMood = mood;
+        defne.RemoveFromClassList("collapsed");
+        defne.RemoveFromClassList("done-typing");
+        defneCollapse?.Pause();
+        typing?.Pause();
         defne.EnableInClassList("thinking", mood == DefneMood.Thinking);
         defne.EnableInClassList("happy", mood == DefneMood.Happy);
         defne.EnableInClassList("cheer", mood == DefneMood.Cheer);
+        ShowTyped();
+        typing = defne.schedule.Execute(() =>
+        {
+            sayShown++;
+            if (sayShown >= sayFull.Length) FinishTyping(); else ShowTyped();
+        }).Every(TypeTickMs);
+    }
+
+    // Yazılmamış kısım saydam olarak durur: balonun boyu yazarken zıplamaz.
+    void ShowTyped() =>
+        defneText.text = sayShown >= sayFull.Length
+            ? sayFull
+            : sayFull.Substring(0, sayShown) + "<color=#00000000>" + sayFull.Substring(sayShown) + "</color>";
+
+    void FinishTyping()
+    {
+        typing?.Pause();
+        typing = null;
+        sayShown = sayFull.Length;
+        ShowTyped();
+        defne.AddToClassList("done-typing");
+        if (!introActive) ScheduleCollapse();
+    }
+
+    void ScheduleCollapse()
+    {
+        defneCollapse?.Pause();
+        long ms = 5000 + sayFull.Length * 70L;
+        if (sayMood == DefneMood.Thinking) ms *= 2;
+        defneCollapse = defne.schedule.Execute(() => defne.AddToClassList("collapsed")).StartingIn(ms);
     }
 
     void ClearMarks()

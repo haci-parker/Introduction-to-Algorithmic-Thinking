@@ -47,8 +47,8 @@ MonoBehaviour:
   stepLimit: 500
   palette: 00000000010000000200000004000000
   starterProgramJson: 
-  intro: "Merhaba! Makineler bizim s\u0131ram\u0131z\u0131 bekliyor. Soldan bloklar\u0131
-    se\xE7, program\u0131 yaz, sonra \xC7al\u0131\u015Ft\u0131r'a bas."
+  intro: "İşe buradan başlıyoruz: Kalıp ve Boya Odası. Bugün burada oyuncak üreteceğiz."
+  introAction: "Blokları sırayla dizip programı yaz, sonra Çalıştır'a bas."
   success: "A\u015Fama 1 tamam! \u015Eimdi boya makinesi a\xE7\u0131l\u0131yor."
   hints:
   - "Ham plastik bantta duruyor. Kal\u0131ba d\xF6kmeden \xF6nce onu nereye getirmemiz
