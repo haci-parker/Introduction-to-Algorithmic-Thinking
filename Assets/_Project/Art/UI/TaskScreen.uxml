@@ -11,15 +11,18 @@
                 </ui:VisualElement>
                 <ui:Label name="stamp" class="stamp" text="TAMAMLANDI" />
             </ui:VisualElement>
-            <ui:VisualElement name="stages" class="stages" />
+            <ui:VisualElement class="top-right" picking-mode="Ignore">
+                <ui:VisualElement name="stages" class="stages" />
+                <ui:Button name="rubric-open" text="Puanlama" class="btn btn-rubric" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement class="middle" picking-mode="Ignore">
             <ui:VisualElement name="left-panel" class="left-panel">
-                <ui:Label text="Bloklar" class="panel-title" />
+                <ui:Label name="palette-title" text="Bloklar" class="panel-title" />
                 <ui:VisualElement name="palette" class="palette" />
                 <ui:Label text="Program" class="panel-title" />
-                <ui:Label name="program-note" class="program-note" text="Kilitli bloklar silinmez. Yerlerini ve ayarlarını değiştirebilirsin." />
+                <ui:Label name="program-note" class="program-note" text="Bu görevde yeni blok eklenmez, bloklar silinmez. Blokların yerini ve ayarlarını değiştirerek tarifi düzelt." />
                 <ui:ScrollView name="program-scroll" class="program-scroll">
                     <ui:VisualElement name="program" class="program" />
                 </ui:ScrollView>

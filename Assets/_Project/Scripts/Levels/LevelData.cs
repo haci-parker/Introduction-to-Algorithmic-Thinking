@@ -23,6 +23,8 @@ public class LevelData : ScriptableObject
     public TaskGoal goal = new();
     public bool repeatForEachToy;     // Bölüm 2: program her oyuncak için baştan çalışır
     public int stepLimit = 500;
+    [Tooltip("Rubrik 'Düzenli program': doğru çözümün blok sayısı (Başla dahil). Fazlası 'gereksiz blok' sayılır. 0: bakılmaz.")]
+    public int targetBlockCount;
 
     [Header("Bloklar")]
     public List<BlockType> palette = new();

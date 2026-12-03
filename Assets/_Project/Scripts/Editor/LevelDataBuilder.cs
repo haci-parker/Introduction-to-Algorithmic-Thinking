@@ -24,6 +24,13 @@ public static class LevelDataBuilder
         BuildChapter1(overwrite: true);
     }
 
+    [MenuItem("Bant Ustası/Araçlar/Eksik bölüm verilerini tamamla", false, 99)]
+    public static void FillMissing()
+    {
+        BuildChapter1();
+        Debug.Log("Bölüm 1 verisi tamamlandı (var olan metinlere dokunulmadı).");
+    }
+
     [MenuItem("Bant Ustası/Araçlar/İlerleme kaydını sil", false, 101)]
     public static void ResetProgress()
     {
@@ -65,10 +72,92 @@ public static class LevelDataBuilder
             chapter.completeMessage =
                 "Kalıp ve Boya Odası yeniden çalışıyor! Dedem görse çok sevinirdi.";
         }
+        // Test sonradan eklendi: eski dosyada yoksa doldur (metin düzenlemelerine dokunmaz).
+        if (create || overwrite || chapter.quiz == null || chapter.quiz.Count == 0) Quiz1(chapter);
         if (create) AssetDatabase.CreateAsset(chapter, Chapter1Path);
         EditorUtility.SetDirty(chapter);
         AssetDatabase.SaveAssets();
         return chapter;
+    }
+
+    // ---- Test: Defne'nin "Makine Notlarım" kâğıdı ----
+
+    static void Quiz1(ChapterData c)
+    {
+        c.quizHandOver = "Bugün çok şey öğrendik! Unutmamak için bir kâğıda not aldım. " +
+                         "Doğru cevapları işaretler misin? Makineleri kullanırken bu kâğıda bakacağım.";
+        c.quiz = new List<QuizQuestion>
+        {
+            new()
+            {
+                prompt = "Tost yaparken adımları sıraya koyduk. Sırayla yapılan bu adımlara ne diyorduk?",
+                figure = QuizQuestion.Figure.Steps,
+                figureLines = new List<string> { "Ekmeği aç", "Peyniri koy", "Makinede pişir" },
+                options = new List<string> { "Algoritma", "Makine", "Oyuncak" },
+                correct = 0,
+                explanations = new List<string>
+                {
+                    "Evet! Bir işi yapmak için sıralanmış adımlara algoritma diyoruz.",
+                    "Makine işi yapan şey. Adımların sıralı listesine algoritma diyoruz.",
+                    "Oyuncak fabrikanın ürettiği şey. Sıralı adımlara algoritma diyoruz.",
+                },
+            },
+            new()
+            {
+                prompt = "Fabrikamıza ne giriyor, fabrikadan ne çıkıyor?",
+                options = new List<string>
+                {
+                    "Oyuncak girer, ham plastik çıkar",
+                    "Ham plastik girer, oyuncak çıkar",
+                    "Boya girer, kutu çıkar",
+                },
+                correct = 1,
+                explanations = new List<string>
+                {
+                    "Tam tersi! Bant ham plastik getirir, makinelerden geçince oyuncak olur.",
+                    "Doğru! Girdi ham plastik, çıktı oyuncak.",
+                    "Boyayı makine kullanır. Girdi ham plastik, çıktı oyuncak.",
+                },
+            },
+            new()
+            {
+                prompt = "Bu program çalışınca ne olur?",
+                figure = QuizQuestion.Figure.Program,
+                figureLines = new List<string> { "Start", "Take", "Paint:Red", "Mold:Car", "Send:A" },
+                options = new List<string>
+                {
+                    "Kırmızı araba A kutusuna gider",
+                    "Boyasız araba A kutusuna gider",
+                    "Boya makinesi durur, çünkü ham plastik boyanamaz",
+                },
+                correct = 2,
+                explanations = new List<string>
+                {
+                    "Sıra yanlış olunca öyle olmuyor. Boya kalıptan önce gelmiş, ham plastik boyanamaz.",
+                    "Program oraya kadar gelemiyor. Boya adımında durur, çünkü ham plastik boyanamaz.",
+                    "Evet! Önce kalıba dökmek gerek. Adımların sırası önemli.",
+                },
+            },
+            new()
+            {
+                prompt = "Bu akış şemasına uyan program hangisi?",
+                figure = QuizQuestion.Figure.Flowchart,
+                figureLines = new List<string> { "Başla", "Malzemeyi al", "Kalıba dök: ördek", "Boya: mavi", "Gönder → B" },
+                options = new List<string>
+                {
+                    "Al → Boya: mavi → Kalıba dök: ördek → Gönder → B",
+                    "Al → Kalıba dök: ördek → Boya: mavi → Gönder → B",
+                    "Al → Kalıba dök: ördek → Gönder → B → Boya: mavi",
+                },
+                correct = 1,
+                explanations = new List<string>
+                {
+                    "Şemada önce kalıba dökme var, sonra boya. Bu programda boya önce gelmiş.",
+                    "Doğru! Şemadaki adımlar aynı sırayla.",
+                    "Bu programda ördek boyanmadan gönderiliyor. Şemada boya, gönderden önce.",
+                },
+            },
+        };
     }
 
     // ---- Görevler ----
@@ -142,20 +231,22 @@ public static class LevelDataBuilder
             new BinGoal(BinId.C, ToyType.Ball, ToyColor.Green));
         l.palette = new List<BlockType> { BlockType.Start, BlockType.Take, BlockType.Mold, BlockType.Paint, BlockType.Send };
 
-        // Hata 1: ikinci oyuncakta boya kalıptan önce. Hata 2: son oyuncağın Gönder'i eksik.
+        // Hata 1: ikinci oyuncakta boya kalıptan önce (sıra). Hata 2: son oyuncak yanlış kutuya gidiyor (ayar).
+        // Usta Görevi'nde yeni blok eklenmez; iki hata da var olan blokların yeri ya da ayarıyla düzelir.
         var buggy = new BlockProgram(
             Block.Start(),
             Block.Take(), Block.Mold(ToyType.Car), Block.Paint(ToyColor.Red), Block.Send(BinId.A),
             Block.Take(), Block.Paint(ToyColor.Blue), Block.Mold(ToyType.Duck), Block.Send(BinId.B),
-            Block.Take(), Block.Mold(ToyType.Ball), Block.Paint(ToyColor.Green));
+            Block.Take(), Block.Mold(ToyType.Ball), Block.Paint(ToyColor.Green), Block.Send(BinId.A));
         l.starterProgramJson = buggy.ToJson();
+        l.targetBlockCount = 13; // Başla + 3 × (Al, Kalıba dök, Boya, Gönder)
 
         l.intro = "Bu tarifi dedem yazmış ama iki yeri karışmış. Akış şemasıyla karşılaştır. Takılırsan İpucu'na basabilirsin.";
         l.success = "Tarif düzeldi! Sen gerçek bir ustasın.";
         l.hints = new[]
         {
             "Programı Adım adım çalıştır. Makine hangi adımda duruyor?",
-            "Parlayan blok bir yerde eksik. Akış şemasının son adımlarına bak.",
+            "Parlayan bloklardan birinin ayarı yanlış. Hangi oyuncak hangi kutuya gidiyor? Akış şemasıyla karşılaştır.",
             "İkinci oyuncakta 'Boya' ile 'Kalıba dök' yer değiştirmeli.",
         };
         l.hintBlock = BlockType.Send;

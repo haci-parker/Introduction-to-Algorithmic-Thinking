@@ -51,7 +51,10 @@ public partial class TaskScreenUI : MonoBehaviour
     VisualElement palette, programArea, defne, stagesBar, card;
     VisualElement flowchart, results, resultsStars, resultsRows;
     ScrollView programScroll, flowSteps;
-    Label programNote; // Usta Görevi: "kilitli bloklar silinmez" notu
+    Label programNote, paletteTitle;
+
+    /// <summary>Tarif görevinde (Usta Görevi) yeni blok eklenmez: yalnızca yer ve ayar değişir.</summary>
+    bool CanAddBlocks => Level == null || !Level.HasRecipe; // Usta Görevi: "kilitli bloklar silinmez" notu
     Label cardTitle, cardText, stamp, defneText, resultsTitle, resultsAttempts;
     Button runBtn, stepBtn, speedBtn, resetBtn, hintBtn, nextBtn, flowBtn;
 
@@ -60,6 +63,7 @@ public partial class TaskScreenUI : MonoBehaviour
         VisualElement root = GetComponent<UIDocument>().rootVisualElement;
         uiRoot = root.Q<VisualElement>("root") ?? root; // .root içinde olsun ki ".root ..." kuralları menüye de uygulansın
         palette = root.Q("palette");
+        paletteTitle = root.Q<Label>("palette-title");
         programArea = root.Q("program");
         programScroll = root.Q<ScrollView>("program-scroll");
         programNote = root.Q<Label>("program-note");
@@ -103,13 +107,18 @@ public partial class TaskScreenUI : MonoBehaviour
         speedBtn.clicked += OnSpeed;
         resetBtn.clicked += OnReset;
         hintBtn.clicked += OnHint;
-        nextBtn.clicked += () => LoadStage(stageIndex + 1);
+        nextBtn.clicked += () =>
+        {
+            if (stageIndex + 1 < stages.Count) LoadStage(stageIndex + 1);
+            else if (HasQuiz) OpenQuiz(); // Usta'dan sonra: Test
+        };
         flowBtn.clicked += () =>
         {
             flowchart.ToggleInClassList("visible");
             flowBtn.EnableInClassList("active", flowchart.ClassListContains("visible"));
         };
         root.Q<Button>("results-retry").clicked += RetryMaster;
+        root.Q<Button>("rubric-open").clicked += () => RubricPanel.Show(uiRoot);
         root.Q<Button>("results-continue").clicked += CloseResults;
         // Program alanının boş yerine tıklamak: ekleme yeri programın sonu olur.
         programScroll.RegisterCallback<ClickEvent>(e =>
@@ -252,7 +261,7 @@ public partial class TaskScreenUI : MonoBehaviour
         cardText.text = Level.cardText;
         card.EnableInClassList("master", Level.isMaster);
         stamp.EnableInClassList("visible", Progress.completed);
-        if (Progress.completed && stageIndex + 1 < stages.Count) ShowNextButton();
+        if (Progress.completed && HasNextStep) ShowNextButton();
         else SetCornerNext(false); // yeni etkinlik: ipucu büyüyerek geri gelsin
         results.RemoveFromClassList("visible");
 
@@ -269,6 +278,9 @@ public partial class TaskScreenUI : MonoBehaviour
         SelectEnd();
         BuildStages();
         BuildPalette(Progress.completed ? null : previousPalette);
+        // Tarif görevi (Usta): yeni blok eklenmez, Bloklar listesi gizlenir.
+        palette.EnableInClassList("hidden", !CanAddBlocks);
+        paletteTitle?.EnableInClassList("hidden", !CanAddBlocks);
         BuildFlowchart();
         RebuildProgram();
         programScroll.scrollOffset = Vector2.zero; // yeni görev en üstten görünsün
@@ -285,7 +297,7 @@ public partial class TaskScreenUI : MonoBehaviour
             int index = i;
             var l = new Label(stages[i].stageName);
             l.AddToClassList("stage");
-            if (i == stageIndex) l.AddToClassList("current");
+            if (i == stageIndex && quizOverlay == null) l.AddToClassList("current");
             else if (SaveSystem.IsCompleted(stages[i].id)) l.AddToClassList("done");
             if (!IsUnlocked(i)) l.AddToClassList("locked");
             else if (i != stageIndex)
@@ -295,6 +307,22 @@ public partial class TaskScreenUI : MonoBehaviour
                 l.RegisterCallback<ClickEvent>(_ => { if (!running) LoadStage(index); });
             }
             stagesBar.Add(l);
+        }
+
+        // Görevlerden sonra Test: bütün görevler bitince açılır, istenildiği kadar açılabilir.
+        if (HasQuiz)
+        {
+            var t = new Label("Test");
+            t.AddToClassList("stage");
+            if (quizOverlay != null) t.AddToClassList("current");
+            else if (SaveSystem.Get(chapter.QuizId).testCorrect >= 0) t.AddToClassList("done");
+            if (!QuizUnlocked) t.AddToClassList("locked");
+            else if (quizOverlay == null)
+            {
+                t.AddToClassList("clickable");
+                t.RegisterCallback<ClickEvent>(_ => { if (!running) OpenQuiz(); });
+            }
+            stagesBar.Add(t);
         }
     }
 
@@ -347,7 +375,7 @@ public partial class TaskScreenUI : MonoBehaviour
 
     void AddBlock(BlockType type)
     {
-        if (running) return;
+        if (running || !CanAddBlocks) return;
         ClearMarks();
         palette.Query(className: "palette-block").ForEach(b => b.RemoveFromClassList("new"));
 
@@ -554,7 +582,7 @@ public partial class TaskScreenUI : MonoBehaviour
     }
 
     const string LockedBlockLine =
-        "Bu blok tarifin bir parçası, silemeyiz. Ama yerini sürükleyerek değiştirebilir, ▼ ile ayarını seçebilirsin.";
+        "Bu blok tarifin bir parçası, silemeyiz. Yerini sürükleyerek değiştirebilir, ▼ ile ayarını seçebilirsin.";
 
     /// <summary>Kilitli blok ya da içinde kilitli blok olan blok silinmez.</summary>
     static bool CanDelete(Block b)
@@ -762,10 +790,16 @@ public partial class TaskScreenUI : MonoBehaviour
         int i = Mathf.Min(hintLevel, Level.hints.Length - 1);
         Say(Level.hints[i], DefneMood.Calm);
         if (i == 1)
+        {
             palette.Query(className: "palette-block").ForEach(b =>
             {
                 if (b.userData is BlockType t && t == Level.hintBlock) b.AddToClassList("hinted");
             });
+            // Tarif görevinde liste yok: programdaki o türden bloklar parlar.
+            if (!CanAddBlocks)
+                foreach (var kv in views)
+                    if (kv.Key.type == Level.hintBlock) kv.Value.AddToClassList("hinted");
+        }
         hintLevel++;
         if (!Progress.completed) Progress.maxHintLevel = Mathf.Max(Progress.maxHintLevel, hintLevel);
         SaveNow();
@@ -826,7 +860,12 @@ public partial class TaskScreenUI : MonoBehaviour
             {
                 Progress.completed = true;
                 if (Level.isMaster)
+                {
                     Progress.stars = Mathf.Max(Progress.stars, StarRules.Count(Progress.attempts, Progress.usedStepMode, Progress.maxHintLevel));
+                    // Rubrik puanı yalnızca hesaplanıp kaydedilir; öğrenci testten sonra görür.
+                    Progress.rubricRaw = Mathf.Max(Progress.rubricRaw, Rubric.Raw(1f, true, program.CountBlocks(), Level.targetBlockCount,
+                                                    Progress.maxHintLevel, Progress.attempts, Progress.usedStepMode));
+                }
             }
             SaveNow();
             stamp.AddToClassList("visible");
@@ -843,10 +882,15 @@ public partial class TaskScreenUI : MonoBehaviour
 
     // ================= Usta Görevi sonucu =================
 
+    // Bu görevden sonra gidilecek yer: sonraki görev ya da (son görevden sonra) Test.
+    bool HasNextStep => stageIndex + 1 < stages.Count || (HasQuiz && stageIndex == stages.Count - 1);
+
     void ShowNextButton()
     {
-        if (stageIndex + 1 >= stages.Count) return;
-        nextBtn.text = TrUpper(stages[stageIndex + 1].isMaster ? "Usta Görevi →" : "Sonraki aşama →");
+        if (!HasNextStep) return;
+        nextBtn.text = stageIndex + 1 < stages.Count
+            ? TrUpper(stages[stageIndex + 1].isMaster ? "Usta Görevi →" : "Sonraki aşama →")
+            : TrUpper("Test →");
         SetCornerNext(true);
     }
 
@@ -935,7 +979,10 @@ public partial class TaskScreenUI : MonoBehaviour
     void CloseResults()
     {
         results.RemoveFromClassList("visible");
-        if (chapter != null && !string.IsNullOrEmpty(chapter.completeMessage))
+        // Usta'dan sonra sıra Test'te (görevler arası geçiş gibi, sağ alttaki düğmeyle).
+        if (HasQuiz && SaveSystem.Get(chapter.QuizId).testCorrect < 0)
+            Say("Usta Görevi tamam! Sırada son bir iş var: Test. Hazır olunca sağ alttaki düğmeye bas.", DefneMood.Happy);
+        else if (chapter != null && !string.IsNullOrEmpty(chapter.completeMessage))
             Say(chapter.completeMessage, DefneMood.Cheer);
         ShowNextButton();
     }
@@ -1026,6 +1073,7 @@ public partial class TaskScreenUI : MonoBehaviour
     {
         programArea.Query(className: "error").ForEach(e => e.RemoveFromClassList("error"));
         palette.Query(className: "hinted").ForEach(e => e.RemoveFromClassList("hinted"));
+        programArea.Query(className: "hinted").ForEach(e => e.RemoveFromClassList("hinted"));
     }
 
     void Shake(VisualElement el)

@@ -53,6 +53,8 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 - **`LevelData`** (ScriptableObject, `Data/Levels`): kimlik, aşama adı, Usta mı, iş kartı, bant, hedef (`TaskGoal`), `repeatForEachToy`, adım sınırı, açık bloklar, hazır program (`starterProgramJson`, hata ayıklama görevleri için), Defne'nin giriş / başarı cümleleri, 3 kademeli ipucu + parlayan blok, akış şeması adımları. Bütün metinler burada.
 - **`ChapterData`** (ScriptableObject, `Data/Chapters`): bölüm adı, oda, konu, kazanımlar, video dosyası, görevler (aşamalar + en sonda Usta), yansıtma sorusu, bölüm bitiş cümlesi.
 - **`LevelDataBuilder`** (Editor): Bölüm 1 verisini üretir (Aşama 1, Aşama 2, Usta Görevi 1 "Bozuk Tarif"). Sahne kurucu çağırır ama **var olan dosyaların üzerine yazmaz**; Inspector'dan yapılan metin düzenlemeleri korunur. Menü: **Bölüm 1 verisini sıfırla (üzerine yaz)**, **İlerleme kaydını sil**.
+- **`Rubric`** (`Core`): Usta Görevi rubriğinin ölçüt metinleri, seviyeleri ve puanı (50 → 15). Görev ilk bitince `LevelProgress.rubricRaw` kaydedilir (en iyisi kalır); öğrenciye testten sonra gösterilir.
+- **`RubricPanel`** (`UI`): "Puanlama" paneli; `RubricPanel.Show(root)` ile her ekrandan açılır. Görev ekranında üst sağdaki "Puanlama" düğmesi.
 - **`SaveSystem`** (`Core`): `ProgressData` → görev başına `LevelProgress` (tamamlandı, yıldız, deneme, en yüksek ipucu kademesi, adım adım kullanıldı mı, son program JSON'u). PlayerPrefs'te JSON (WebGL'de IndexedDB). `StarRules`: ★ tamamla · ★ en fazla 5 deneme ya da adım adım · ★ en fazla 1. kademe ipucu.
 - **Görev akışı:** Ekran açılınca ilk tamamlanmamış görev yüklenir; kayıtlı program varsa o açılır, yoksa görevin başlangıç programı. Bir görev öncekiler bitince açılır; aşama göstergesinde bitmiş görevlere tıklanıp dönülebilir. Program düzenlemeleri 0,8 sn gecikmeyle, çalıştırma / ipucu / görev değişiminde hemen kaydedilir.
 - **Usta Görevi ekranı:** Turuncu kart ve başlık, "Akış şeması" düğmesi ve sağ üstte açık başlayan panel, deneme sayacı (Çalıştır ve Adım adım sayılır). Bitince sonuç ekranı: yıldızlar (`StarElement`, Painter2D ile çizilir) tek tek düşer, ölçüt satırları ve deneme sayısı; "Tekrar dene" hatalı tarifi geri getirip sayaçları sıfırlar, "Devam" bölüm bitiş cümlesini söyletir.
@@ -82,7 +84,7 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 
 ## Bilinen notlar
 - `PC_RPAsset`: MSAA 4x, gölge 2048, tek cascade, mesafe 20. `Mobile_RPAsset`: MSAA 2x, gölge 1024, render scale 0.8. Mobile'da Bloom/DoF henüz kapanmıyor (tek Volume).
-- Usta Görevi 1 tasarımda "iki hatalı program"; tek programda iki hata olarak yapıldı (boya kalıptan önce, son Gönder eksik).
+- Usta Görevi 1 tasarımda "iki hatalı program"; tek programda iki hata olarak yapıldı (boya kalıptan önce, son oyuncak yanlış kutuya). Usta Görevi'nde (hazır tarifi olan görevler) yeni blok eklenmez ve tarif blokları silinmez; Bloklar listesi gizlenir, hatalar yalnızca blokların yeri ve ayarıyla düzelir.
 - Akış şeması paneli açıkken C kutusunun bir kısmını kapatıyor; panel kapatılabiliyor.
 - Görsel açık işler: dokular (ahşap zemin), makineler için ikinci renk (lacivert), oyun alanının kadrajda ortalanması.
 - Pencere: denizlik üstü duvar boşluğundan 0.06 yüksekte (z-fighting önlemi), kayıtlar duvara gömülü, güneşin bias'ı düşük.

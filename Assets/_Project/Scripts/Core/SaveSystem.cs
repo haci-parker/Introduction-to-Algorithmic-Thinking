@@ -12,6 +12,8 @@ public class LevelProgress
     public int attempts;         // Çalıştır / Adım adım sayısı (tamamlanana kadar)
     public int maxHintLevel;     // kullanılan en yüksek ipucu kademesi (0 = hiç)
     public bool usedStepMode;
+    public int testCorrect = -1;   // bölüm testi: ilk seçimde doğru sayısı (-1: yapılmadı)
+    public float rubricRaw = -1f;  // Usta Görevi rubriği, 50 üzerinden (-1: hesaplanmadı). Öğrenciye testten sonra gösterilir.
     public string programJson;   // öğrencinin son programı
 }
 

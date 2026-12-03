@@ -140,6 +140,16 @@
     border-color: rgb(230, 214, 186);
 }
 
+.root .palette.hidden,
+.root .panel-title.hidden {
+    display: none;
+}
+
+/* İpucu (2. kademe), tarif görevinde programdaki bloklar parlar */
+.block.hinted {
+    --block-stroke: rgb(255, 214, 64);
+}
+
 .palette-block {
     margin: 3px 4px 12px 4px;
     padding: 12px 14px 8px 14px;
@@ -900,4 +910,476 @@
     scale: 0.9 0.9;
     transition-duration: 0.06s;
     transition-timing-function: ease-out;
+}
+
+/* ---- Puanlama (rubrik) paneli: RubricPanel ---- */
+.top-right {
+    flex-direction: row;
+    align-items: center;
+}
+
+.root .btn-rubric {
+    height: 40px;
+    padding: 0 16px;
+    margin: 0 0 0 12px;
+    font-size: 17px;
+}
+
+.rubric-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(40, 28, 18, 0.55);
+}
+
+.rubric-box {
+    width: 1040px;
+    padding: 24px 30px;
+    background-color: rgb(253, 246, 228);
+    border-radius: 18px;
+    border-width: 3px;
+    border-color: rgb(226, 160, 40);
+}
+
+.rubric-title {
+    font-size: 32px;
+    color: rgb(150, 90, 20);
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("../../Fonts/LuckiestGuy-Regular SDF.asset");
+    letter-spacing: 1px;
+}
+
+.rubric-intro {
+    font-size: 18px;
+    color: rgb(90, 70, 50);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 4px 0 10px 0;
+}
+
+.rubric-section {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin: 12px 0 6px 0;
+    padding-bottom: 4px;
+    border-bottom-width: 2px;
+    border-color: rgb(226, 200, 160);
+}
+
+.rubric-section-title {
+    font-size: 21px;
+    -unity-font-style: bold;
+    color: rgb(58, 44, 32);
+}
+
+.rubric-section-points {
+    font-size: 19px;
+    -unity-font-style: bold;
+    color: rgb(150, 90, 20);
+}
+
+.rubric-table {
+    border-radius: 10px;
+    overflow: hidden;
+    border-width: 2px;
+    border-color: rgb(226, 200, 160);
+}
+
+.rubric-row {
+    flex-direction: row;
+    border-top-width: 1px;
+    border-color: rgb(236, 220, 190);
+}
+
+.rubric-row.header {
+    border-top-width: 0;
+    background-color: rgb(242, 228, 200);
+}
+
+.rubric-cell {
+    flex-grow: 1;
+    flex-basis: 0;
+    padding: 8px 10px;
+    font-size: 16px;
+    color: rgb(58, 44, 32);
+    white-space: normal;
+}
+
+.rubric-cell.first {
+    flex-grow: 0.8;
+    -unity-font-style: bold;
+}
+
+.rubric-row.header .rubric-cell {
+    -unity-font-style: bold;
+    font-size: 16px;
+}
+
+.rubric-row.header .usta { color: rgb(46, 125, 70); }
+.rubric-row.header .kalfa { color: rgb(180, 120, 20); }
+.rubric-row.header .cirak { color: rgb(160, 80, 50); }
+
+.rubric-line {
+    font-size: 17px;
+    color: rgb(58, 44, 32);
+    white-space: normal;
+}
+
+.rubric-note {
+    font-size: 15px;
+    color: rgb(130, 105, 80);
+    white-space: normal;
+    margin-top: 6px;
+}
+
+.root .rubric-close {
+    align-self: center;
+    margin: 14px 0 0 0;
+}
+
+/* ---- Test: Defne'nin "Makine Notlarım" kâğıdı (TaskScreenUI.Quiz) ---- */
+.quiz-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(40, 28, 18, 0.6);
+}
+
+.quiz-defne {
+    width: 300px;
+    margin-right: 26px;
+    align-items: center;
+    padding: 18px;
+    border-radius: 16px;
+    background-color: rgb(253, 246, 228);
+    border-width: 3px;
+    border-color: rgb(214, 190, 150);
+}
+
+.quiz-defne-portrait {
+    width: 150px;
+    height: 150px;
+    border-radius: 75px;
+    border-width: 4px;
+    border-color: rgb(214, 190, 150);
+    background-color: rgb(244, 232, 205);
+    background-image: url("Defne/defne_calm.png");
+    -unity-background-scale-mode: scale-and-crop;
+    margin-bottom: 12px;
+}
+
+.quiz-defne-portrait.thinking { background-image: url("Defne/defne_thinking.png"); border-color: rgb(140, 120, 180); }
+.quiz-defne-portrait.happy { background-image: url("Defne/defne_happy.png"); border-color: rgb(242, 193, 78); }
+.quiz-defne-portrait.cheer { background-image: url("Defne/defne_cheer.png"); border-color: rgb(242, 193, 78); }
+
+.quiz-defne-text {
+    font-size: 19px;
+    color: rgb(58, 44, 32);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+/* Kâğıt: krem, çizgili defter hissi, hafif gölge */
+.quiz-paper {
+    width: 860px;
+    height: 88%;
+    padding: 22px 30px 18px 46px;
+    background-color: rgb(255, 252, 240);
+    border-radius: 6px;
+    border-left-width: 4px;
+    border-left-color: rgb(226, 120, 110);
+    border-bottom-width: 6px;
+    border-bottom-color: rgba(0, 0, 0, 0.18);
+}
+
+.quiz-title {
+    font-size: 34px;
+    color: rgb(52, 70, 110);
+    -unity-font-definition: url("../../Fonts/LuckiestGuy-Regular SDF.asset");
+    letter-spacing: 1px;
+}
+
+.quiz-sub {
+    font-size: 16px;
+    color: rgb(130, 105, 80);
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(190, 210, 235);
+}
+
+.quiz-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.quiz-question {
+    padding: 10px 0 12px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(210, 225, 240);
+}
+
+.quiz-prompt {
+    font-size: 21px;
+    -unity-font-style: bold;
+    color: rgb(40, 40, 60);
+    white-space: normal;
+    margin-bottom: 6px;
+}
+
+.quiz-figure {
+    margin: 2px 0 8px 20px;
+}
+
+.quiz-figure.steps {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.quiz-step {
+    font-size: 17px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background-color: rgb(244, 232, 205);
+    color: rgb(58, 44, 32);
+}
+
+.quiz-step-arrow {
+    font-size: 18px;
+    margin: 0 6px;
+    color: rgb(150, 105, 55);
+}
+
+.quiz-figure.program {
+    align-items: flex-start;
+}
+
+.quiz-block {
+    min-width: 230px;
+    padding: 7px 14px 5px 14px;
+}
+
+.quiz-block.puzzle-hat {
+    padding-top: 12px;
+}
+
+.quiz-block-text {
+    color: rgb(255, 255, 255);
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+
+.quiz-figure.flow {
+    align-items: flex-start;
+    padding-left: 10px;
+}
+
+.quiz-figure.flow .flow-step {
+    align-self: flex-start;
+    font-size: 15px;
+}
+
+.quiz-figure.flow .flow-arrow {
+    align-self: flex-start;
+    margin-left: 40px;
+    height: 8px;
+}
+
+.quiz-option {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 10px;
+    margin: 2px 0;
+    border-radius: 10px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    transition-property: background-color, scale;
+    transition-duration: 0.12s;
+}
+
+.quiz-option:hover {
+    background-color: rgb(244, 236, 215);
+}
+
+.quiz-option.locked:hover {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.quiz-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    border-width: 3px;
+    border-color: rgb(52, 70, 110);
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.quiz-option.chosen .quiz-mark {
+    background-color: rgb(52, 70, 110);
+}
+
+.quiz-letter {
+    font-size: 19px;
+    -unity-font-style: bold;
+    color: rgb(52, 70, 110);
+    margin-right: 6px;
+}
+
+.quiz-option-text {
+    font-size: 19px;
+    color: rgb(40, 40, 60);
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+/* Kâğıt verildikten sonra: doğru şık yeşil, yanlış seçim kırmızı */
+.quiz-option.right {
+    border-color: rgb(46, 125, 70);
+    background-color: rgb(226, 242, 226);
+}
+
+.quiz-option.right .quiz-mark {
+    border-color: rgb(46, 125, 70);
+}
+
+.quiz-option.right.chosen .quiz-mark {
+    background-color: rgb(46, 125, 70);
+}
+
+.quiz-option.wrong {
+    border-color: rgb(190, 70, 60);
+    background-color: rgb(250, 228, 222);
+}
+
+.quiz-option.wrong .quiz-mark {
+    border-color: rgb(190, 70, 60);
+    background-color: rgb(190, 70, 60);
+}
+
+.quiz-explain {
+    display: none;
+    font-size: 17px;
+    color: rgb(160, 70, 50);
+    white-space: normal;
+    margin: 6px 0 0 34px;
+    -unity-font-style: italic;
+}
+
+.quiz-explain.ok {
+    color: rgb(46, 125, 70);
+}
+
+.quiz-explain.visible {
+    display: flex;
+}
+
+.quiz-buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding-top: 12px;
+}
+
+.root .quiz-submit,
+.root .quiz-submit:hover,
+.root .quiz-submit:active {
+    /* Çalıştır'daki yeşil düğme görseli */
+    height: 64px;
+    min-width: 190px;
+    padding: 0 28px 4px 28px;
+    margin: 0;
+    font-size: 24px;
+    color: rgb(255, 255, 255);
+    text-shadow: 0 2px 0 rgb(40, 100, 20);
+    -unity-text-outline-width: 1.5px;
+    -unity-text-outline-color: rgb(30, 80, 15);
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("btn_run_green.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    border-width: 0;
+    -unity-font-definition: url("../../Fonts/LuckiestGuy-Regular SDF.asset");
+    -unity-font-style: normal;
+}
+
+.root .quiz-submit:hover {
+    -unity-background-image-tint-color: rgb(235, 255, 225);
+    scale: 1.04 1.04;
+}
+
+.root .quiz-submit.disabled {
+    opacity: 0.45;
+    scale: 1 1;
+}
+
+/* Bölüm puanı */
+.score-box {
+    align-items: stretch;
+    padding: 20px 40px;
+}
+
+.score-title {
+    font-size: 30px;
+    color: rgb(150, 90, 20);
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("../../Fonts/LuckiestGuy-Regular SDF.asset");
+    margin-bottom: 10px;
+}
+
+.score-stars {
+    flex-direction: row;
+    justify-content: center;
+    margin-bottom: 14px;
+}
+
+.score-row {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 6px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(210, 225, 240);
+}
+
+.score-row.total {
+    border-bottom-width: 0;
+    border-top-width: 3px;
+    border-top-color: rgb(52, 70, 110);
+    margin-top: 6px;
+}
+
+.score-name {
+    font-size: 22px;
+    color: rgb(40, 40, 60);
+}
+
+.score-points {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: rgb(52, 70, 110);
+}
+
+.score-row.total .score-name,
+.score-row.total .score-points {
+    font-size: 26px;
+    -unity-font-style: bold;
+}
+
+.score-note {
+    font-size: 16px;
+    color: rgb(130, 105, 80);
+    white-space: normal;
+    margin-top: 14px;
+    -unity-text-align: middle-center;
 }

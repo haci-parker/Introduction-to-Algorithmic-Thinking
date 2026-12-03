@@ -88,7 +88,7 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 - **Video:** Algoritma, girdi-çıktı (ham plastik girer, oyuncak çıkar), büyük işi küçük adımlara bölmek, sıranın önemi, akış şeması. Günlük örnek: tost yapmak.
 - **Görev 1-1, Aşama 1:** Üç ham plastik, üç iş. Her biri kalıba dökülüp doğru kutuya gönderilir: Başla → Al → Kalıba dök → Gönder (× 3). Boş masaya kalıp dökülemez, ham plastik gönderilemez.
 - **Görev 1-1, Aşama 2:** Dört ham plastik, tam üretim: kalıba dök, boya, gönder; biri boyasız gidecek. Öğrenci büyük işi adımlara böler.
-- **Usta Görevi 1, Bozuk Tarif:** Uzun bir akış şeması ve ona göre yazılmış iki hatalı program (boya kalıptan önce gelmiş, bir Gönder eksik). Şemayla karşılaştırıp düzelt. Akış şeması paneli açılıp kapanabilir.
+- **Usta Görevi 1, Bozuk Tarif:** Uzun bir akış şeması ve ona göre yazılmış iki hatalı program (boya kalıptan önce gelmiş, son oyuncak yanlış kutuya gidiyor). Yeni blok eklenmez, bloklar silinmez; öğrenci yalnızca blokların yerini ve ayarını değiştirir. Şemayla karşılaştırıp düzelt. Akış şeması paneli açılıp kapanabilir.
 - **Yansıtma:** "Sabah okula hazırlanırken yaptığın adımları yaz. Hangi iki adımın yeri değişirse sorun çıkar?"
 
 ### Bölüm 2 · Kalite Odası: Koşullar
@@ -136,6 +136,9 @@ Bütün odalar bir arada; sıra, koşul, döngü ve değişken. Bitince kamyon k
 | Bağımsızlık | İpucusuz | 1. ya da 2. kademe ipucu | 3. kademe ipucu | 10 |
 | Hata ayıklama süreci | En fazla 3 denemede ya da adım adım modla | 4-6 denemede | 6'dan fazla deneme | 5 |
 
+- **Puanın gösterilmesi:** Usta Görevi rubrik puanı görev bitince hesaplanır ama öğrenciye bölümün testinden sonra gösterilir. Rubrik her an görülebilir: fabrika, video ve test ekranlarında "Puanlama" düğmesi aynı paneli açar.
+- **"Düzenli program" (yapı kullanımı) Bölüm 1'de:** Doğru program, çözümün blok sayısını (`targetBlockCount`) aşmıyorsa Usta, aşıyorsa Kalfa, görev bitmediyse Çırak.
+- **Bölüm testi (Bölüm 1'de yapıldı):** Görevlerden sonra aşama çubuğunda "Test" olarak durur; Usta Görevi bitince sağ alttaki "TEST →" düğmesiyle geçilir. Defne'nin "Makine Notlarım" kâğıdı: 4 çoktan seçmeli soru, her biri 2,5 puan. Tekrar açılabilir; puan ilk çözüşten gelir, sonrakiler alıştırma.
 - **Test:** 8 soru (her bölümden 2): çoktan seçmeli, çıktı tahmini, blok sıralama, akış şeması okuma, hata bulma.
 - **Mühendis Karnesi:** Puanlar, rozetler ve 6 haneli doğrulama kodu. Öğrenci ekran görüntüsünü Classroom'a yükler.
 - **İsteğe bağlı (kesin değil):** Yansıtma cevaplarına LLM ile tek cümlelik geri bildirim. LLM puan vermez. API anahtarı oyunda durmaz (araya küçük bir sunucu), kişisel veri gönderilmez, servis çalışmazsa oyun takılmaz.

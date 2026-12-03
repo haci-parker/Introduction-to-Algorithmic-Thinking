@@ -19,4 +19,10 @@ public class ChapterData : ScriptableObject
     public List<LevelData> levels = new();
     [TextArea(2, 4)] public string reflectionQuestion;
     [TextArea(2, 4)] public string completeMessage;   // Usta Görevi bitince Defne
+
+    [Header("Test: Defne'nin \"Makine Notlarım\" kâğıdı")]
+    [TextArea(2, 4)] public string quizHandOver;      // kâğıdı verirken Defne
+    public List<QuizQuestion> quiz = new();
+
+    public string QuizId => id + "-test";             // kayıt anahtarı
 }
