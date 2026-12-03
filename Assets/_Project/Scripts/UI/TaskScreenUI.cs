@@ -888,9 +888,11 @@ public partial class TaskScreenUI : MonoBehaviour
     void ShowNextButton()
     {
         if (!HasNextStep) return;
-        nextBtn.text = stageIndex + 1 < stages.Count
-            ? TrUpper(stages[stageIndex + 1].isMaster ? "Usta Görevi →" : "Sonraki aşama →")
-            : TrUpper("Test →");
+        bool toTest = stageIndex + 1 >= stages.Count;
+        nextBtn.text = toTest
+            ? TrUpper("Test")
+            : TrUpper(stages[stageIndex + 1].isMaster ? "Usta Görevi →" : "Sonraki aşama →");
+        nextBtn.EnableInClassList("btn-run", toTest); // Test'e geçiş: Çalıştır'daki yeşil düğme
         SetCornerNext(true);
     }
 

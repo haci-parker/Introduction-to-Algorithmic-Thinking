@@ -937,7 +937,7 @@
 }
 
 .rubric-box {
-    width: 1040px;
+    width: 860px;
     padding: 24px 30px;
     background-color: rgb(253, 246, 228);
     border-radius: 18px;
@@ -945,7 +945,7 @@
     border-color: rgb(226, 160, 40);
 }
 
-.rubric-title {
+.root .rubric-title {
     font-size: 32px;
     color: rgb(150, 90, 20);
     -unity-text-align: middle-center;

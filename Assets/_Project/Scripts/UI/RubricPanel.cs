@@ -27,29 +27,27 @@ public static class RubricPanel
         overlay.RegisterCallback<ClickEvent>(e => { if (e.target == overlay) Close(); });
 
         box.Add(Text("PUANLAMA", "rubric-title"));
-        box.Add(Text("Her bölümde puanın böyle hesaplanır. Puanını bölümün testinden sonra göreceksin.", "rubric-intro"));
+        box.Add(Text("Puanın testten sonra görünür.", "rubric-intro"));
 
         // ---- Usta Görevi ----
         box.Add(Section("Usta Görevi", Rubric.MasterPoints + " puan"));
         var table = new VisualElement();
         table.AddToClassList("rubric-table");
-        table.Add(Row(true, "Ölçüt", "Usta (tam puan)", "Kalfa (yarım puan)", "Çırak (çeyrek puan)"));
+        table.Add(Row(true, "", "Usta (tam)", "Kalfa (yarım)", "Çırak (çeyrek)"));
         foreach (Rubric.Criterion c in Rubric.All)
-            table.Add(Row(false, c.name + "\n" + c.points + " puan", c.usta, c.kalfa, c.cirak));
+            table.Add(Row(false, c.name + " (" + c.points + ")", c.usta, c.kalfa, c.cirak));
         box.Add(table);
-        box.Add(Text("Bu dört ölçüt toplam " + Rubric.MasterRaw + " puandır; Usta Görevi puanına (" +
-                     Rubric.MasterPoints + ") çevrilir.", "rubric-note"));
 
         // ---- Test ----
         box.Add(Section("Test", Rubric.TestPoints + " puan"));
-        box.Add(Text(Rubric.TestQuestions + " soru, her biri " + Num(Rubric.TestPoints / (float)Rubric.TestQuestions) +
-                     " puan. Puanın testi ilk çözüşünden gelir; sonra istediğin kadar tekrar çözebilirsin.", "rubric-line"));
+        box.Add(Text(Rubric.TestQuestions + " soru × " + Num(Rubric.TestPoints / (float)Rubric.TestQuestions) +
+                     " puan. İlk çözüşün sayılır.", "rubric-line"));
 
         // ---- Yansıtma ----
         box.Add(Section("Yansıtma", "+" + Num(Rubric.ReflectionBonus) + " bonus"));
-        box.Add(Text("Defne'nin sorusuna en az 10 kelimelik bir cevap yazarsan bonus puan kazanırsın.", "rubric-line"));
+        box.Add(Text("En az 10 kelime yaz.", "rubric-line"));
 
-        box.Add(Text("Yıldızlar puana katılmaz; görevi nasıl yaptığını gösterir.", "rubric-note"));
+        box.Add(Text("Yıldızlar puana katılmaz.", "rubric-note"));
 
         var close = new Button(Close) { text = "Kapat" };
         close.AddToClassList("btn");

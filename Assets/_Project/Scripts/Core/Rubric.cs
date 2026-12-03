@@ -26,33 +26,33 @@ public static class Rubric
     public static readonly Criterion Accuracy = new()
     {
         name = "Doğruluk", points = 20,
-        usta = "Bütün oyuncaklar doğru kutuda, doğru renkte",
-        kalfa = "Oyuncakların çoğu (en az %70) doğru",
-        cirak = "Oyuncakların çoğu yanlış",
+        usta = "Hepsi doğru",
+        kalfa = "Çoğu doğru",
+        cirak = "Çoğu yanlış",
     };
 
     public static readonly Criterion Structure = new()
     {
         name = "Düzenli program", points = 15,
-        usta = "Bölümün yapısını yerinde kullandın, gereksiz blok yok",
-        kalfa = "Yapıyı kullandın ama gereksiz bloklar var",
-        cirak = "Bölümün yapısını kullanmadın",
+        usta = "Gereksiz blok yok",
+        kalfa = "Gereksiz blok var",
+        cirak = "Yapı kullanılmadı",
     };
 
     public static readonly Criterion Independence = new()
     {
         name = "Kendi başına", points = 10,
-        usta = "Hiç ipucu almadın",
-        kalfa = "1. ya da 2. ipucunu aldın",
-        cirak = "3. ipucunu (çözümün ilk adımını) aldın",
+        usta = "İpucusuz",
+        kalfa = "1-2 ipucu",
+        cirak = "3 ipucu",
     };
 
     public static readonly Criterion Debugging = new()
     {
         name = "Hata ayıklama", points = 5,
-        usta = "En fazla 3 denemede ya da adım adım izleyerek buldun",
-        kalfa = "4-6 denemede buldun",
-        cirak = "6'dan fazla deneme yaptın",
+        usta = "En fazla 3 deneme ya da adım adım",
+        kalfa = "4-6 deneme",
+        cirak = "7 ve üstü deneme",
     };
 
     public static readonly Criterion[] All = { Accuracy, Structure, Independence, Debugging };
