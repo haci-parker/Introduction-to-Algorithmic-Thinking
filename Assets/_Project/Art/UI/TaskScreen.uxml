@@ -19,6 +19,7 @@
                 <ui:Label text="Bloklar" class="panel-title" />
                 <ui:VisualElement name="palette" class="palette" />
                 <ui:Label text="Program" class="panel-title" />
+                <ui:Label name="program-note" class="program-note" text="Kilitli bloklar silinmez. Yerlerini ve ayarlarını değiştirebilirsin." />
                 <ui:ScrollView name="program-scroll" class="program-scroll">
                     <ui:VisualElement name="program" class="program" />
                 </ui:ScrollView>
@@ -48,7 +49,7 @@
             <ui:VisualElement class="flex-spacer" picking-mode="Ignore" />
             <ui:Button name="flow" text="Akış şeması" class="btn btn-flow" />
             <ui:Button name="next-stage" text="SONRAKİ AŞAMA →" class="btn btn-next" />
-            <ui:Button name="hint" text="İpucu" class="btn btn-hint" />
+            <ui:Button name="hint" text="İPUCU" class="btn btn-hint" />
         </ui:VisualElement>
 
         <ui:VisualElement name="results" class="results">

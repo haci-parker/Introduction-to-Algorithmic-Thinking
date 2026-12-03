@@ -55,7 +55,7 @@ Her ekranın üstünde ince bir ilerleme çubuğu: **Kazanım · Video · Görev
 
 ### Usta Görevi farkları
 - Üst bantta "Usta Görevi" rozeti ve farklı renkli kart.
-- Yıldız ölçütleri baştan yazılır: tamamla · en fazla 3 denemede · ipucusuz.
+- Yıldız ölçütleri baştan yazılır: tamamla · en fazla 5 denemede ya da adım adım · ipucusuz ya da yalnızca ilk ipucuyla.
 - Defne daha sessiz; kendiliğinden ipucu vermez, yalnızca sorulursa yardım eder.
 - Bölüm 1'de açılıp kapanan bir **akış şeması paneli**.
 - Bitince sonuç ekranı: yıldızlar tek tek düşer, deneme sayısı görünür.

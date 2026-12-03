@@ -125,7 +125,7 @@ Bütün odalar bir arada; sıra, koşul, döngü ve değişken. Bitince kamyon k
 ## Değerlendirme
 - **Oyun yolu değil sonucu kontrol eder:** Program bitince fabrikanın son hali (her oyuncak doğru kutuda, doğru renkte, bantta ve masada bir şey kalmamış, kutular doğru sayıda kapalı) hedefle karşılaştırılır. Bir problemin birden fazla doğru çözümü olabilir; **blok sayısı ölçüt değil.**
 - **Aşamalar:** Puansız, yıldızsız. Bitince yalnızca Defne'nin kutlaması.
-- **Usta Görevi yıldızları:** ★ işi tamamla · ★★ en fazla 3 denemede · ★★★ ipucu kullanmadan.
+- **Usta Görevi yıldızları:** ★ işi tamamla · ★★ en fazla 5 denemede ya da adım adım modla · ★★★ ipucusuz ya da yalnızca 1. kademe ipucuyla. Yıldızlar bilerek bonkör; rubrik puanı ayrı hesaplanır. Yıldızlar hiçbir şeyin kilidi değil; karnede ve Hub'da gösterilir.
 - **Puanlama (100):** 4 Usta Görevi 60 (her biri 15), test 40. Yansıtma en fazla **+10 bonus** (bölüm başına 2,5; en az 10 kelime yazan alır).
 - **Usta Görevi rubriği (50 üzerinden, 15'e ölçeklenir):**
 

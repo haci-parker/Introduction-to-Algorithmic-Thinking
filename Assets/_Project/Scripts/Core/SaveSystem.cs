@@ -78,13 +78,14 @@ public static class SaveSystem
 /// <summary>Usta Görevi yıldızları (Docs/GameDesign.md "Değerlendirme").</summary>
 public static class StarRules
 {
-    public const int MaxAttemptsForSecondStar = 3;
+    public const int MaxAttemptsForSecondStar = 5;
+    public const int MaxHintLevelForThirdStar = 1; // ilk ipucu yön gösterir, çözümü vermez
 
     public static bool FirstStar(bool completed) => completed;
-    public static bool SecondStar(int attempts) => attempts <= MaxAttemptsForSecondStar;
-    public static bool ThirdStar(int maxHintLevel) => maxHintLevel == 0;
+    public static bool SecondStar(int attempts, bool usedStepMode) => attempts <= MaxAttemptsForSecondStar || usedStepMode;
+    public static bool ThirdStar(int maxHintLevel) => maxHintLevel <= MaxHintLevelForThirdStar;
 
-    /// <summary>★ işi tamamla · ★ en fazla 3 denemede · ★ ipucu kullanmadan.</summary>
-    public static int Count(int attempts, int maxHintLevel) =>
-        1 + (SecondStar(attempts) ? 1 : 0) + (ThirdStar(maxHintLevel) ? 1 : 0);
+    /// <summary>★ işi tamamla · ★ en fazla 5 denemede ya da adım adım modla · ★ ipucusuz ya da yalnızca 1. ipucuyla.</summary>
+    public static int Count(int attempts, bool usedStepMode, int maxHintLevel) =>
+        1 + (SecondStar(attempts, usedStepMode) ? 1 : 0) + (ThirdStar(maxHintLevel) ? 1 : 0);
 }

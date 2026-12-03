@@ -46,8 +46,14 @@ public class LevelData : ScriptableObject
 
     public RunOptions Options => new() { repeatForEachToy = repeatForEachToy, stepLimit = stepLimit };
 
-    public BlockProgram CreateStarterProgram() =>
-        string.IsNullOrEmpty(starterProgramJson)
-            ? new BlockProgram(Block.Start())
-            : BlockProgram.FromJson(starterProgramJson);
+    public bool HasRecipe => !string.IsNullOrEmpty(starterProgramJson);
+
+    /// <summary>Başlangıç programı. Hazır tarifin blokları kilitli gelir: silinmez, yalnızca taşınır ve ayarı değişir.</summary>
+    public BlockProgram CreateStarterProgram()
+    {
+        if (!HasRecipe) return new BlockProgram(Block.Start());
+        BlockProgram p = BlockProgram.FromJson(starterProgramJson);
+        p.LockAll();
+        return p;
+    }
 }

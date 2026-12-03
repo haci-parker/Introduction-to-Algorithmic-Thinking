@@ -24,6 +24,27 @@ public class BlockProgram
         return n;
     }
 
+    /// <summary>Ağaçtaki her bloğu sırayla gezer.</summary>
+    public IEnumerable<Block> All()
+    {
+        var result = new List<Block>();
+        void Walk(List<Block> list) { foreach (Block b in list) { result.Add(b); Walk(b.body); Walk(b.elseBody); } }
+        Walk(blocks);
+        return result;
+    }
+
+    public bool HasLocked => CountLocked() > 0;
+
+    public int CountLocked()
+    {
+        int n = 0;
+        foreach (Block b in All()) if (b.locked) n++;
+        return n;
+    }
+
+    /// <summary>Hazır tarifin bütün bloklarını kilitler (silinmez).</summary>
+    public void LockAll() { foreach (Block b in All()) b.locked = true; }
+
     // ---- JSON ----
 
     [Serializable]

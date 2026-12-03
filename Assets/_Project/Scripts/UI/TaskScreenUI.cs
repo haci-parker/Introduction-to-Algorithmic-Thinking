@@ -19,7 +19,7 @@ public enum DefneMood { Calm, Thinking, Happy, Cheer } // Cheer: en büyük kutl
 /// bitince yıldızlar sonuç ekranında tek tek düşer.
 /// </summary>
 [RequireComponent(typeof(UIDocument))]
-public class TaskScreenUI : MonoBehaviour
+public partial class TaskScreenUI : MonoBehaviour
 {
     [SerializeField] Factory factory;
     [SerializeField] Interpreter interpreter;
@@ -51,6 +51,7 @@ public class TaskScreenUI : MonoBehaviour
     VisualElement palette, programArea, defne, stagesBar, card;
     VisualElement flowchart, results, resultsStars, resultsRows;
     ScrollView programScroll, flowSteps;
+    Label programNote; // Usta Görevi: "kilitli bloklar silinmez" notu
     Label cardTitle, cardText, stamp, defneText, resultsTitle, resultsAttempts;
     Button runBtn, stepBtn, speedBtn, resetBtn, hintBtn, nextBtn, flowBtn;
 
@@ -61,8 +62,13 @@ public class TaskScreenUI : MonoBehaviour
         palette = root.Q("palette");
         programArea = root.Q("program");
         programScroll = root.Q<ScrollView>("program-scroll");
+        programNote = root.Q<Label>("program-note");
         programScroll.mode = ScrollViewMode.Vertical;
         programScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+        // Esnek kaydırma içeriği sınırın dışına çekebiliyor; sürüklerken imleci yakaladığımız için
+        // geri yaylanamayıp bloklar aşağıda kalıyordu. Sınırlara kilitle.
+        programScroll.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+        RegisterDragHandlers();
         defne = root.Q("defne");
         defne.RegisterCallback<ClickEvent>(_ =>
         {
@@ -246,14 +252,20 @@ public class TaskScreenUI : MonoBehaviour
         cardText.text = Level.cardText;
         card.EnableInClassList("master", Level.isMaster);
         stamp.EnableInClassList("visible", Progress.completed);
-        nextBtn.RemoveFromClassList("visible");
-        if (Progress.completed) ShowNextButton();
+        if (Progress.completed && stageIndex + 1 < stages.Count) ShowNextButton();
+        else SetCornerNext(false); // yeni etkinlik: ipucu büyüyerek geri gelsin
         results.RemoveFromClassList("visible");
 
         // Kayıtlı program varsa onu aç; yoksa görevin başlangıç programı (Usta: hatalı tarif).
         program = !string.IsNullOrEmpty(Progress.programJson)
             ? BlockProgram.FromJson(Progress.programJson)
             : Level.CreateStarterProgram();
+        // Tarif blokları silinemez; kayıtta hepsi yoksa (kilitten önceki eski kayıt) tarifi baştan yükle.
+        if (Level.HasRecipe)
+        {
+            BlockProgram recipe = Level.CreateStarterProgram();
+            if (program.CountLocked() < recipe.CountLocked()) program = recipe;
+        }
         SelectEnd();
         BuildStages();
         BuildPalette(Progress.completed ? null : previousPalette);
@@ -317,9 +329,11 @@ public class TaskScreenUI : MonoBehaviour
         foreach (BlockType type in Level.palette)
         {
             BlockType t = type;
-            var b = new Button(() => AddBlock(t));
+            // Tıklayınca seçili yere eklenir; sürükleyince bırakılan yere (TaskScreenUI.Drag.cs).
+            var b = new VisualElement();
             b.AddToClassList("palette-block");
-            // Yazı ayrı Label'da: Button'ın kendi yazısı yapboz dolgusunun altında kalırdı.
+            MakePressable(b, () => new DragInfo { type = t }, () => AddBlock(t));
+            // Yazı ayrı Label'da, yapboz dolgusunun üstünde.
             var text = new Label(PaletteText(t)) { pickingMode = PickingMode.Ignore };
             text.AddToClassList("palette-block-text");
             b.Add(text);
@@ -335,7 +349,7 @@ public class TaskScreenUI : MonoBehaviour
     {
         if (running) return;
         ClearMarks();
-        palette.Query<Button>().ForEach(b => b.RemoveFromClassList("new"));
+        palette.Query(className: "palette-block").ForEach(b => b.RemoveFromClassList("new"));
 
         if (type == BlockType.Start)
         {
@@ -414,13 +428,16 @@ public class TaskScreenUI : MonoBehaviour
         ScheduleSave();
         programArea.Clear();
         views.Clear();
+        listViews.Clear();
         runningView = null;
         BuildList(program.blocks, programArea);
+        programNote?.EnableInClassList("visible", program.HasLocked);
         RefreshSelection();
     }
 
     void BuildList(List<Block> list, VisualElement container)
     {
+        listViews[list] = container;
         foreach (Block b in list) container.Add(BuildBlock(b, list));
     }
 
@@ -466,16 +483,25 @@ public class TaskScreenUI : MonoBehaviour
             tools.Add(up);
             tools.Add(down);
         }
-        var del = Tool("", () => Delete(b, parent));
-        del.AddToClassList("tool-delete");
-        tools.Add(del);
-
-        row.RegisterCallback<ClickEvent>(e =>
+        if (CanDelete(b))
         {
-            if (running || e.target is Button) return;
-            SelectBlock(b, parent);
-            e.StopPropagation();
-        });
+            var del = Tool("", () => Delete(b, parent));
+            del.AddToClassList("tool-delete");
+            tools.Add(del);
+        }
+        else
+        {
+            // Tarif bloğu: silinmez. Kilide basınca Defne neden olduğunu söyler.
+            var lockTool = Tool("", () => Say(LockedBlockLine, DefneMood.Calm));
+            lockTool.AddToClassList("tool-lock");
+            LockIcon.Attach(lockTool);
+            tools.Add(lockTool);
+        }
+
+        // Tıklamak seçer; sürüklemek taşır (Başla sabit, sürüklenmez).
+        MakePressable(row,
+            b.type == BlockType.Start ? null : () => new DragInfo { type = b.type, block = b, from = parent, source = el },
+            () => SelectBlock(b, parent));
 
         if (b.HasBody)
         {
@@ -527,8 +553,21 @@ public class TaskScreenUI : MonoBehaviour
         RebuildProgram();
     }
 
+    const string LockedBlockLine =
+        "Bu blok tarifin bir parçası, silemeyiz. Ama yerini sürükleyerek değiştirebilir, ▼ ile ayarını seçebilirsin.";
+
+    /// <summary>Kilitli blok ya da içinde kilitli blok olan blok silinmez.</summary>
+    static bool CanDelete(Block b)
+    {
+        if (b.locked) return false;
+        foreach (Block c in b.body) if (!CanDelete(c)) return false;
+        foreach (Block c in b.elseBody) if (!CanDelete(c)) return false;
+        return true;
+    }
+
     void Delete(Block b, List<Block> parent)
     {
+        if (!CanDelete(b)) { Say(LockedBlockLine, DefneMood.Calm); return; }
         int i = parent.IndexOf(b);
         parent.Remove(b);
         if (selectedBlock == b || IsInside(b, insertList))
@@ -682,7 +721,7 @@ public class TaskScreenUI : MonoBehaviour
     {
         ClearMarks();
         stamp.RemoveFromClassList("visible");
-        nextBtn.RemoveFromClassList("visible");
+        SetCornerNext(false);
         factory.Load(Level.belt);
 
         // Deneme sayısı (Usta Görevi yıldızı ve rubrik için). Tamamlanınca sayılmaz.
@@ -723,7 +762,7 @@ public class TaskScreenUI : MonoBehaviour
         int i = Mathf.Min(hintLevel, Level.hints.Length - 1);
         Say(Level.hints[i], DefneMood.Calm);
         if (i == 1)
-            palette.Query<Button>().ForEach(b =>
+            palette.Query(className: "palette-block").ForEach(b =>
             {
                 if (b.userData is BlockType t && t == Level.hintBlock) b.AddToClassList("hinted");
             });
@@ -787,7 +826,7 @@ public class TaskScreenUI : MonoBehaviour
             {
                 Progress.completed = true;
                 if (Level.isMaster)
-                    Progress.stars = Mathf.Max(Progress.stars, StarRules.Count(Progress.attempts, Progress.maxHintLevel));
+                    Progress.stars = Mathf.Max(Progress.stars, StarRules.Count(Progress.attempts, Progress.usedStepMode, Progress.maxHintLevel));
             }
             SaveNow();
             stamp.AddToClassList("visible");
@@ -808,7 +847,30 @@ public class TaskScreenUI : MonoBehaviour
     {
         if (stageIndex + 1 >= stages.Count) return;
         nextBtn.text = TrUpper(stages[stageIndex + 1].isMaster ? "Usta Görevi →" : "Sonraki aşama →");
-        nextBtn.AddToClassList("visible");
+        SetCornerNext(true);
+    }
+
+    // Sağ alt köşe: ya İPUCU ya SONRAKİ AŞAMA. Biri küçülüp kaybolur, öteki büyüyerek gelir.
+    const int CornerShrinkMs = 200;
+    bool cornerNext;
+    IVisualElementScheduledItem cornerSwap;
+
+    void SetCornerNext(bool next)
+    {
+        if (next == cornerNext) return;
+        cornerNext = next;
+        Button show = next ? nextBtn : hintBtn, hide = next ? hintBtn : nextBtn;
+        cornerSwap?.Pause();
+        bool hideShown = hide == nextBtn ? hide.ClassListContains("visible") : !hide.ClassListContains("gone");
+        hide.AddToClassList("corner-out");
+        show.AddToClassList("corner-out");
+        cornerSwap = uiRoot.schedule.Execute(() =>
+        {
+            nextBtn.EnableInClassList("visible", next);
+            hintBtn.EnableInClassList("gone", next);
+            // Bir kare görünür olsun, sonra küçük hâlinden büyüsün.
+            cornerSwap = show.schedule.Execute(() => show.RemoveFromClassList("corner-out")).StartingIn(30);
+        }).StartingIn(hideShown ? CornerShrinkMs : 0);
     }
 
     void ShowResults()
@@ -819,10 +881,10 @@ public class TaskScreenUI : MonoBehaviour
 
         resultsRows.Clear();
         AddResultRow(true, "İşi tamamladın");
-        AddResultRow(StarRules.SecondStar(p.attempts), "En fazla " + StarRules.MaxAttemptsForSecondStar + " denemede bitirdin");
-        AddResultRow(StarRules.ThirdStar(p.maxHintLevel), "İpucu kullanmadın");
+        AddResultRow(StarRules.SecondStar(p.attempts, p.usedStepMode), "En fazla " + StarRules.MaxAttemptsForSecondStar + " denemede bitirdin ya da adım adım izledin");
+        AddResultRow(StarRules.ThirdStar(p.maxHintLevel), "İpucu almadın ya da yalnızca ilk ipucunu aldın");
 
-        int earned = StarRules.Count(p.attempts, p.maxHintLevel);
+        int earned = StarRules.Count(p.attempts, p.usedStepMode, p.maxHintLevel);
         resultsStars.Clear();
         var stars = new List<StarElement>();
         for (int i = 0; i < 3; i++)

@@ -29,6 +29,7 @@ public class Block
     public BinId bin;
     public int count;
     public Condition condition;
+    public bool locked;   // görevin verdiği hazır blok (Usta Görevi tarifi): silinmez, taşınır ve ayarı değişir
 
     [NonSerialized] public List<Block> body = new();
     [NonSerialized] public List<Block> elseBody = new();
