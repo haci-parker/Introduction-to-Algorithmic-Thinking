@@ -632,7 +632,7 @@ public partial class TaskScreenUI : MonoBehaviour
                 break;
             case BlockType.Paint:
                 foreach (var c in new[] { ToyColor.Red, ToyColor.Green, ToyColor.Blue })
-                    options.Add((TrNames.Of(c), "color-" + c.ToString().ToLowerInvariant(), () => b.color = c));
+                    options.Add((TrNames.WithSymbol(c), "color-" + c.ToString().ToLowerInvariant(), () => b.color = c));
                 break;
             case BlockType.Send:
                 foreach (var bin in new[] { BinId.A, BinId.B, BinId.C })
@@ -705,7 +705,7 @@ public partial class TaskScreenUI : MonoBehaviour
     static string ParamText(Block b) => b.type switch
     {
         BlockType.Mold => TrNames.Of(b.toyType),
-        BlockType.Paint => TrNames.Of(b.color),
+        BlockType.Paint => TrNames.WithSymbol(b.color), // renk körlüğü: "kırmızı (üçgen)"
         BlockType.Send => b.bin.ToString(),
         BlockType.Repeat => b.count + " kez",
         _ => null

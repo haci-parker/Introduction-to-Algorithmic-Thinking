@@ -92,6 +92,15 @@ public static class TrNames
         ToyColor.Red => "kırmızı", ToyColor.Green => "yeşil", ToyColor.Blue => "mavi", _ => "boyasız"
     };
 
+    /// <summary>Renk körlüğü sembolü: kırmızı üçgen, yeşil daire, mavi kare (oyuncakların üstündekiyle aynı).</summary>
+    public static string Symbol(ToyColor c) => c switch
+    {
+        ToyColor.Red => "üçgen", ToyColor.Green => "daire", ToyColor.Blue => "kare", _ => null
+    };
+
+    /// <summary>Arayüzde renk + sembol: "kırmızı (üçgen)".</summary>
+    public static string WithSymbol(ToyColor c) => Symbol(c) is string s ? Of(c) + " (" + s + ")" : Of(c);
+
     public static string Of(ToyCondition c) => c switch
     {
         ToyCondition.Stained => "lekeli", ToyCondition.Broken => "bozuk", _ => "sağlam"
