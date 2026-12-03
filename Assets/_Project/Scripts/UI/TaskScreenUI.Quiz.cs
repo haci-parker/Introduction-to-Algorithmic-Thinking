@@ -312,6 +312,10 @@ public partial class TaskScreenUI
 
     // ---------- Bölüm puanı (ilk kez burada görünür) ----------
 
+    /// <summary>Konfeti bu puanın (25 üzerinden) üstünde patlar: %60, yani "geçti" çizgisi.</summary>
+    const float ConfettiThreshold = 15f;
+    Coroutine scoreReveal;
+
     void ShowChapterScore()
     {
         quizSubmit.clicked -= ShowChapterScore;
@@ -323,29 +327,34 @@ public partial class TaskScreenUI
         int correct = Mathf.Max(0, SaveSystem.Get(chapter.QuizId).testCorrect);
         float testPts = Rubric.TestPoints * correct / (float)Mathf.Max(1, chapter.quiz.Count);
         float total = masterPts + testPts;
+        int earnedStars = mp != null ? mp.stars : 0;
 
         var box = new VisualElement();
         box.AddToClassList("score-box");
         box.Add(SmallLabel(TrUpper(chapter.chapterName + " puanın"), "score-title"));
 
-        if (mp != null && mp.stars > 0)
+        var starsRow = new VisualElement();
+        starsRow.AddToClassList("score-stars");
+        var stars = new List<StarElement>();
+        for (int i = 0; i < 3; i++)
         {
-            var stars = new VisualElement();
-            stars.AddToClassList("score-stars");
-            for (int i = 0; i < 3; i++)
-            {
-                var s = new StarElement { Filled = i < mp.stars };
-                s.AddToClassList("small");
-                stars.Add(s);
-            }
-            box.Add(stars);
+            var s = new StarElement();
+            s.AddToClassList("score-star");
+            s.AddToClassList("hidden");
+            starsRow.Add(s);
+            stars.Add(s);
         }
+        box.Add(starsRow);
 
-        box.Add(ScoreRow("Usta Görevi", masterPts, Rubric.MasterPoints));
-        box.Add(ScoreRow("Test (ilk çözüşte " + correct + " / " + chapter.quiz.Count + " doğru)", testPts, Rubric.TestPoints));
-        var sum = ScoreRow("Toplam", total, Rubric.MasterPoints + Rubric.TestPoints);
-        sum.AddToClassList("total");
-        box.Add(sum);
+        var rows = new[]
+        {
+            ScoreRow("Usta Görevi", Rubric.MasterPoints),
+            ScoreRow("Test (ilk çözüşte " + correct + " / " + chapter.quiz.Count + " doğru)", Rubric.TestPoints),
+            ScoreRow("Toplam", Rubric.MasterPoints + Rubric.TestPoints),
+        };
+        rows[2].row.AddToClassList("total");
+        foreach (var r in rows) { r.row.AddToClassList("pending"); box.Add(r.row); }
+
         if (SaveSystem.Get(chapter.QuizId).attempts > 1)
             box.Add(SmallLabel("Bu çözüşte " + lastQuizCorrect + " / " + chapter.quiz.Count + " doğru. Tekrar çözüşler puanı değiştirmez.",
                                "score-note"));
@@ -353,26 +362,111 @@ public partial class TaskScreenUI
                            "score-note"));
         quizPaperContent.Add(box);
 
-        quizDefneText.text = "İşte bu bölümün puanı! Nasıl hesaplandığını \"Puanlama\"ya basıp görebilirsin.";
-        SetQuizMood(DefneMood.Happy);
-
+        quizDefneText.text = "Bakalım bu bölümden kaç puan topladık...";
+        SetQuizMood(DefneMood.Thinking);
         quizSubmit.text = TrUpper("Tamam");
+        quizSubmit.AddToClassList("waiting"); // sayım bitene kadar gizli
+        quizSubmit.SetEnabled(false);
+
+        scoreReveal = StartCoroutine(RevealScore(stars, earnedStars, rows, new[] { masterPts, testPts, total }, total));
+    }
+
+    /// <summary>
+    /// Puanın sırayla gelişi: yıldızlar tek tek (büyüyüp küçülerek), sonra Usta Görevi, Test ve
+    /// Toplam puanı sıfırdan birer birer sayılır. Toplam ConfettiThreshold'un üstündeyse
+    /// iki yandan konfeti patlar.
+    /// </summary>
+    System.Collections.IEnumerator RevealScore(List<StarElement> stars, int earned, ScoreRowView[] rows, float[] values, float total)
+    {
+        yield return new WaitForSeconds(0.4f);
+
+        // Yıldızlar: kazanılanlar dolu, tek tek "pat" diye; kalanlar boş olarak sessizce.
+        for (int i = 0; i < stars.Count; i++)
+        {
+            StarElement s = stars[i];
+            s.Filled = i < earned;
+            s.RemoveFromClassList("hidden");
+            if (i < earned)
+            {
+                s.AddToClassList("pop");
+                yield return new WaitForSeconds(0.18f);
+                s.RemoveFromClassList("pop");
+                yield return new WaitForSeconds(0.22f);
+            }
+            else
+            {
+                s.AddToClassList("empty");
+                yield return new WaitForSeconds(0.1f);
+            }
+        }
+        yield return new WaitForSeconds(0.3f);
+
+        // Puanlar: satır belirir, sayı sıfırdan birer birer artar, her adımda hafif büyüyüp küçülür, sonunda büyük "pat".
+        // Yarımlı puanda (13,5) son adım tam değeri yazar.
+        for (int r = 0; r < rows.Length; r++)
+        {
+            ScoreRowView row = rows[r];
+            row.row.RemoveFromClassList("pending");
+            yield return new WaitForSeconds(0.25f);
+
+            float target = values[r];
+            int steps = Mathf.FloorToInt(target + 0.001f);      // 1'lik adımlar
+            float stepTime = Mathf.Clamp(1.2f / Mathf.Max(1, steps), 0.06f, 0.14f);
+            for (int k = 1; k <= steps; k++)
+            {
+                row.points.text = k + " / " + row.max;
+                row.points.AddToClassList("bump");
+                yield return new WaitForSeconds(stepTime * 0.5f);
+                row.points.RemoveFromClassList("bump");
+                yield return new WaitForSeconds(stepTime * 0.5f);
+            }
+            row.points.text = Num(target) + " / " + row.max;
+            row.points.AddToClassList("pop");
+            yield return new WaitForSeconds(0.2f);
+            row.points.RemoveFromClassList("pop");
+            yield return new WaitForSeconds(0.35f);
+        }
+
+        if (total >= ConfettiThreshold)
+        {
+            Confetti.Burst(uiRoot, fromLeft: true);
+            Confetti.Burst(uiRoot, fromLeft: false);
+            quizDefneText.text = "Harika bir puan! " + chapter.roomName + " senin sayende yeniden çalışıyor!";
+            SetQuizMood(DefneMood.Cheer);
+        }
+        else
+        {
+            quizDefneText.text = "Güzel bir başlangıç! Testi tekrar çözerek ya da Usta Görevi'ni yeniden deneyerek alıştırma yapabilirsin.";
+            SetQuizMood(DefneMood.Happy);
+        }
+
+        quizSubmit.RemoveFromClassList("waiting");
+        quizSubmit.SetEnabled(true);
         quizSubmit.clicked += CloseQuiz;
     }
 
-    VisualElement ScoreRow(string name, float points, int max)
+    class ScoreRowView
     {
-        var row = new VisualElement();
-        row.AddToClassList("score-row");
-        row.Add(SmallLabel(name, "score-name"));
-        row.Add(SmallLabel(Num(points) + " / " + max, "score-points"));
-        return row;
+        public VisualElement row;
+        public Label points;
+        public int max;
+    }
+
+    ScoreRowView ScoreRow(string name, int max)
+    {
+        var v = new ScoreRowView { row = new VisualElement(), max = max };
+        v.row.AddToClassList("score-row");
+        v.row.Add(SmallLabel(name, "score-name"));
+        v.points = SmallLabel("0 / " + max, "score-points");
+        v.row.Add(v.points);
+        return v;
     }
 
     static string Num(float v) => v % 1f == 0f ? v.ToString("0") : v.ToString("0.0").Replace('.', ',');
 
     void CloseQuiz()
     {
+        if (scoreReveal != null) { StopCoroutine(scoreReveal); scoreReveal = null; }
         bool finished = quizSubmitted;
         quizOverlay?.RemoveFromHierarchy();
         quizOverlay = null;

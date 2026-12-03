@@ -1383,3 +1383,57 @@
     margin-top: 14px;
     -unity-text-align: middle-center;
 }
+
+/* ---- Puan gelişi: yıldızlar tek tek, sayılar birer birer (RevealScore) ---- */
+.root .score-star {
+    width: 64px;
+    height: 64px;
+    margin: 0 8px;
+    transition-property: scale, opacity;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out-back;
+}
+
+.root .score-star.hidden {
+    scale: 0.2 0.2;
+    opacity: 0;
+}
+
+.root .score-star.pop {
+    scale: 1.35 1.35;
+}
+
+.root .score-star.empty {
+    opacity: 0.45;
+}
+
+.score-row {
+    transition-property: opacity, translate;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-out;
+}
+
+.score-row.pending {
+    opacity: 0;
+    translate: 0 10px;
+}
+
+.score-points {
+    transition-property: scale;
+    transition-duration: 0.06s;
+    transition-timing-function: ease-out;
+}
+
+.score-points.bump {
+    scale: 1.15 1.15;
+}
+
+.score-points.pop {
+    scale: 1.4 1.4;
+    transition-duration: 0.15s;
+    transition-timing-function: ease-out-back;
+}
+
+.root .quiz-submit.waiting {
+    opacity: 0;
+}
