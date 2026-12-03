@@ -52,7 +52,7 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 - **Ham plastik:** Beyazımsı, yumuşak köşeli blok. Kalıba dökülünce oyuncak olur.
 - **Tür:** Araba, Ördek, Top.
 - **Renk:** Kırmızı, Yeşil, Mavi (kalıptan çıkınca beyaz). Renk körlüğü için her rengin sembolü var: kırmızı **üçgen**, yeşil **daire**, mavi **kare**. Kırmızı koyu, yeşil açık ve turkuaza yakın.
-- **Durum (Bölüm 2'den itibaren):** Sağlam, Lekeli (tekrar boyanır), Bozuk (geri dönüşüme, C kutusu).
+- **Durum (Bölüm 2'den itibaren):** Sağlam, Bozuk (C kutusuna). Lekeli durumu kodda duruyor ama görevlerde kullanılmıyor.
 - Renk oyunda bir veri (koşullarda kullanılıyor); sahnede ve arayüzde başka baskın kırmızı/yeşil/mavi kullanma.
 
 ## Fabrika
@@ -92,12 +92,25 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 - **Yansıtma:** "Sabah okula hazırlanırken yaptığın adımları yaz. Hangi iki adımın yeri değişirse sorun çıkar?"
 
 ### Bölüm 2 · Kalite Odası: Koşullar
+- **Hikâye:** Kalıp ve Boya Odası'ndan çıkan oyuncaklar artık bantla Kalite Odası'na geliyor. Dedenin kalite makinesi her oyuncağa bakıp rengini, türünü ve bozuk olup olmadığını görebiliyor ama neye göre karar vereceğini bilmiyor; programı silinmiş. Oyuncaklar karışık sırayla geliyor, bu yüzden makinenin "eğer … ise" diye karar vermesi gerekiyor. Bölüm sonunda oda canlanıyor (lamba yanar, kalite damgası çalışır).
 - **Video:** Eğer / değilse, değilse eğer, VE / VEYA, koşulların sırası. Günlük örnek: "Yağmur yağıyorsa şemsiye al."
-- Bu bölümden itibaren oyuncakların sırası bilinmez; program her oyuncak için baştan çalışır (otomatik "her oyuncak için" döngüsü, döngüler 3. bölümde açıkça öğretilir).
+- Bu bölümden itibaren oyuncakların sırası bilinmez; program her oyuncak için baştan çalışır (otomatik "her oyuncak için" döngüsü, döngüler 3. bölümde açıkça öğretilir). Oyuncaklar bantta hazır gelir (kalıp ve boya yapılmış).
+- Yapı Bölüm 1 ile aynı: Aşama 1 → Aşama 2 → Usta Görevi → test (Defne'nin notları) → Puanlama. Yansıtma yok.
 - **Görev 2-1, Aşama 1:** Kırmızı A, yeşil B, mavi C ("değilse eğer" zinciri).
+  - Defne giriş: "Burası Kalite Odası! Oyuncaklar karışık sırayla geliyor. Makine her oyuncağa bakıp nereye gideceğine karar vermeli."
+  - Görev başı: "Eğer … ise bloğuyla makineye soru sordur, cevaba göre kutuyu seç."
+  - Başarı: "Makine artık renkleri ayırt ediyor! Şimdi iki soruyu birlikte soralım."
+  - İpuçları: (1) "Makine her oyuncak için ne sormalı? Önce rengine bak." (2) "Parlayan blok 'Değilse eğer'. İkinci rengi onunla sor." (3) "Eğer kırmızı → A, değilse eğer yeşil → B, değilse → C."
 - **Görev 2-1, Aşama 2:** "Kırmızı VE araba" A'ya, diğerleri B'ye; ardından aynı oyuncaklarla "kırmızı VEYA araba". Fark kutulardaki sonuçta görülür.
-- **Usta Görevi 2, Kalite Hattı:** Bozuklar C'ye; lekeliler boyanıp devam eder; kırmızı arabalar A'ya; kalanlar B'ye. Koşulların sırası yanlışsa bozuk oyuncak boyanıp gönderilir.
-- **Yansıtma:** "Günlük hayatında 'eğer … ise' diye karar verdiğin bir anı anlat."
+  - Defne giriş: "Bu sefer makine iki şeye birden bakacak: rengine ve türüne."
+  - Başarı: "Gördün mü? VE ile A kutusuna az oyuncak gitti, VEYA ile çok. Tek kelime her şeyi değiştirdi!"
+  - İpuçları: (1) "VE: iki koşul da doğru olmalı. VEYA: biri doğru olsa yeter." (2) "Kırmızı top A'ya gitmeli mi? VE'de hayır, VEYA'da evet." (3) "Eğer kırmızı VE araba → A, değilse → B."
+- **Usta Görevi 2, Kalite Hattı (hata ayıklama, Bölüm 1 Usta Görevi gibi):** Kural: bozuklar C'ye, kırmızı arabalar A'ya, kalanlar B'ye. Dedenin hazır programında koşulların sırası karışmış: önce "kırmızı VE araba" soruluyor, bu yüzden bozuk kırmızı araba A'ya gidiyor. Yeni blok eklenmez, silinmez; öğrenci yalnızca yer ve ayar değiştirir. Akış şeması paneli var.
+  - Defne giriş: "Dedemin kalite programı burada ama bozuk bir araba müşteriye gidiyordu! Hangi soru önce sorulmalı?"
+  - Başarı: "Bozuk oyuncaklar artık kaçamıyor! Kalite Odası çalışıyor!"
+  - İpuçları: (1) "Adım adım çalıştır. Bozuk kırmızı araba hangi soruda yakalanıyor?" (2) "Bozuk oyuncak önce yakalanmazsa başka bir soruya 'evet' der." (3) "'Eğer bozuk' sorusu en başa gelmeli."
+- **Test (Defne'nin notları):** Eğer/değilse, VE/VEYA farkı, koşulların sırası, akış şemasında karar (eşkenar dörtgen) üzerine 4 soru.
+- **Oda canlanınca (Defne):** "Kalite Odası da çalışıyor! Artık hiçbir bozuk oyuncak kasabaya gitmeyecek."
 
 ### Bölüm 3 · Seri Üretim Odası: Döngüler
 - **Video:** Aynı adımların tekrarı, sayılı döngü, koşullu döngü, döngünün içinde koşul. Günlük örnek: merdiven çıkmak.
