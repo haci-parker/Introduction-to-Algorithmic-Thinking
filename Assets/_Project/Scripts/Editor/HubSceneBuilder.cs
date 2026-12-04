@@ -34,9 +34,9 @@ public static class HubSceneBuilder
     // Oda yerleşimi (dünya). Kamera +X +Z yönüne bakar: +X+Z köşesi ekranın üstü (arka).
     // Bölüm sırası maketin çevresinde döner: sol → üst → sağ → ön (kamyonun çıktığı oda).
     static readonly Vector3[] RoomCenters = { new(-2, 0, 2), new(2, 0, 2), new(2, 0, -2), new(-2, 0, -2) };
-    // Oda adı etiketleri odaların dışında, kaidenin çimenli kenarında (duvarlar ±4, kaide ±6, etiketler 5'te).
-    // Hiza: 2 ve 4 x = z çizgisinde (ekranda aynı dikey), 1 ve 3 x + z = -3,5'te (ekranda aynı yatay).
-    static readonly Vector3[] LabelPoints = { new(-5f, 0f, 1.5f), new(5f, 0f, 5f), new(1.5f, 0f, -5f), new(-5f, 0f, -5f) };
+    // Oda adı etiketleri binanın dört dış köşesinde, her oda kendi köşesinde. Arka köşe (2) yüksek duvarların
+    // üstünde, öbürleri alçak duvar boyunda. Hiza: 2 ve 4 ekranda aynı dikey, 1 ve 3 aynı yatay (aynı yükseklik).
+    static readonly Vector3[] LabelPoints = { new(-4f, LowWallH, 4f), new(4f, WallH, 4f), new(4f, LowWallH, -4f), new(-4f, LowWallH, -4f) };
     const float RoomSize = 4f, BaseSize = 12f, WallH = 1.6f, LowWallH = 0.3f, WallT = 0.14f, FloorTop = 0.2f;
 
     [MenuItem("Bant Ustası/Hub sahnesini kur", false, 0)]
@@ -192,7 +192,7 @@ public static class HubSceneBuilder
         Transform label = Point("LabelPoint", parent, LabelPoints[i] + Vector3.up * FloorTop);
         label.name = $"Room{i + 1}Label";
 
-        GameObject frame = SelectFrame(t, m["Select"]);
+        GameObject frame = SelectFrame(t, m["Select"], hx, hz, RoomCenters[i].x < 0, RoomCenters[i].z < 0);
 
         // Tıklama: odanın tamamını kaplayan tek kutu (eşyaların kendi çarpıştırıcıları yok).
         foreach (Collider c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
@@ -475,7 +475,7 @@ public static class HubSceneBuilder
             { "WindowOff", Mat("WindowOff", Hex(0x9C958A)) },
             { "BulbOn", Glow("BulbOn", Hex(0xFFD65C), 2.2f) },
             { "WindowOn", Glow("WindowOn", Hex(0xFFE39A), 1.2f) },
-            { "Select", Glow("Select", Hex(0x34466E), 0.8f) },
+            { "Select", Glow("Select", Hex(0xFFD45C), 1.8f) },
         };
         return d;
     }
@@ -509,25 +509,40 @@ public static class HubSceneBuilder
         return mat;
     }
 
-    // Seçili odanın çerçevesi (outline): odanın biraz dışında ince bir kutu kenarı. Alt halka alçak duvarların
-    // üstünde, üst halka yüksek duvarların üstünde, köşelerde dikmeler. Seçim etiketinin laciverti.
-    static GameObject SelectFrame(Transform room, Material mat)
+    // Seçili odanın kenar çizgisi (outline): odanın dört duvarının üst kenarında parlak ince şerit, odanın kendi
+    // şeklini izler (yüksek dış duvarlar, alçak bölmeler); yükseklik değişen köşelerde dikey şerit. Bloom hafifçe parlatır.
+    static GameObject SelectFrame(Transform room, Material mat, float hx, float hz, bool curbX, bool curbZ)
     {
         var f = new GameObject("SelectFrame").transform;
         f.SetParent(room, false);
-        const float T = 0.07f;
-        float e = RoomSize / 2f + 0.03f;
-        float yb = FloorTop + LowWallH + 0.04f, yt = FloorTop + WallH + 0.05f;
-        foreach (float y in new[] { yb, yt })
+        const float T = 0.06f;              // şeridin kalınlığı
+        float w = WallT + 0.05f;            // duvardan biraz geniş
+        float h = RoomSize / 2f;
+        const float CurbH = 0.2f;
+        // Her kenarın duvar merkezi ve üst yüksekliği. Eksi kenarlar: bina kenarında bordür, içeride komşunun alçak bölmesi.
+        float xP = h - WallT / 2f, xM = curbX ? -h + WallT / 2f : -h - WallT / 2f;
+        float zP = h - WallT / 2f, zM = curbZ ? -h + WallT / 2f : -h - WallT / 2f;
+        float yXP = hx, yZP = hz, yXM = curbX ? CurbH : LowWallH, yZM = curbZ ? CurbH : LowWallH;
+
+        void Edge(string n, Vector3 c, Vector3 size) => Box(n, f, c, size, mat);
+        float lenZ = zP - zM + w, lenX = xP - xM + w;
+        Edge("EdgeX+", new Vector3(xP, FloorTop + yXP + T / 2f, (zP + zM) / 2f), new Vector3(w, T, lenZ));
+        Edge("EdgeX-", new Vector3(xM, FloorTop + yXM + T / 2f, (zP + zM) / 2f), new Vector3(w, T, lenZ));
+        Edge("EdgeZ+", new Vector3((xP + xM) / 2f, FloorTop + yZP + T / 2f, zP), new Vector3(lenX, T, w));
+        Edge("EdgeZ-", new Vector3((xP + xM) / 2f, FloorTop + yZM + T / 2f, zM), new Vector3(lenX, T, w));
+
+        // Köşede iki kenarın yüksekliği farklıysa aradaki dikey şerit (yüksek duvarın ucu boyunca).
+        void Corner(float x, float z, float ya, float yb)
         {
-            Box("EdgeX+", f, new Vector3(e, y, 0f), new Vector3(T, T, 2f * e + T), mat);
-            Box("EdgeX-", f, new Vector3(-e, y, 0f), new Vector3(T, T, 2f * e + T), mat);
-            Box("EdgeZ+", f, new Vector3(0f, y, e), new Vector3(2f * e + T, T, T), mat);
-            Box("EdgeZ-", f, new Vector3(0f, y, -e), new Vector3(2f * e + T, T, T), mat);
+            if (Mathf.Abs(ya - yb) < 0.01f) return;
+            float lo = Mathf.Min(ya, yb), hi = Mathf.Max(ya, yb);
+            Edge("Post", new Vector3(x, FloorTop + (lo + hi) / 2f + T / 2f, z), new Vector3(w, hi - lo + T, w));
         }
-        foreach (float x in new[] { -e, e })
-            foreach (float z in new[] { -e, e })
-                Box("Post", f, new Vector3(x, (yb + yt) / 2f, z), new Vector3(T, yt - yb, T), mat);
+        Corner(xP, zP, yXP, yZP);
+        Corner(xP, zM, yXP, yZM);
+        Corner(xM, zP, yXM, yZP);
+        Corner(xM, zM, yXM, yZM);
+
         foreach (Renderer r in f.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         f.gameObject.SetActive(false);
         return f.gameObject;

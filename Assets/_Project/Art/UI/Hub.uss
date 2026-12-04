@@ -252,7 +252,7 @@
     padding: 4px 18px 4px 4px;
     translate: -50% -50%;
 }
-.hub-chip.selected { border-color: rgb(52, 70, 110); }
+.hub-chip.selected { border-color: rgb(226, 160, 40); border-width: 4px; }
 .root .hub-chip-no {
     width: 34px;
     height: 34px;
