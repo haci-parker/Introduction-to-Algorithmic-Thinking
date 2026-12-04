@@ -316,6 +316,14 @@
     font-size: 13px;
 }
 
+/* Soru henüz seçilmedi: boş, açık renkli yuva (döngüdeki boş oval gibi) */
+.cond .chip.cond-empty, .cond .chip.cond-empty:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+    color: rgb(255, 255, 255);
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.95);
+}
+
 /* Koşul hesaplanınca: ✓ evet / ✗ hayır */
 .cond-result {
     margin-left: 6px;

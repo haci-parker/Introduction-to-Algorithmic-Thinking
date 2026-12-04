@@ -193,7 +193,7 @@ public class Interpreter : MonoBehaviour
             case BlockType.If:
             case BlockType.IfElse:
             {
-                if (b.condition == null) { Fail(b, "Eğer bloğunun koşulu boş."); yield break; }
+                if (b.condition == null || b.condition.HasEmpty) { Fail(b, "Eğer bloğunda soru seçilmemiş. ▼ işaretine tıklayıp bir soru seç."); yield break; }
                 if (b.condition.NeedsToy && factory.OnTable == null)
                 {
                     Fail(b, "Masada bakılacak oyuncak yok. Önce malzemeyi al.");

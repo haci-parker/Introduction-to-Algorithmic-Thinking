@@ -73,7 +73,7 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 | Kalıba dök: araba / ördek / top | 1 |
 | Boya: kırmızı / yeşil / mavi | 1 |
 | Gönder → A / B / C | 1 |
-| Eğer … ise / değilse, değilse eğer | 2 |
+| Eğer … ise / değilse, değilse eğer (soru boş gelir: "soru seç ▼"; varsayılan soru çözümü ele vermesin diye) | 2 |
 | VE / VEYA / DEĞİL | 2 |
 | Koşul seçenekleri: renk, tür, durum | 2 |
 | N kez tekrarla | 3 |
@@ -178,6 +178,7 @@ Bütün odalar bir arada; sıra, koşul, döngü ve değişken. Bitince kamyon k
 
 ## Değerlendirme
 - **Oyun yolu değil sonucu kontrol eder:** Program bitince fabrikanın son hali (her oyuncak doğru kutuda, doğru renkte, bantta ve masada bir şey kalmamış, kutular doğru sayıda kapalı) hedefle karşılaştırılır. Bir problemin birden fazla doğru çözümü olabilir; **blok sayısı ölçüt değil.**
+- **Genel puan:** Son bölümün (Bölüm 4) testinde bölüm puanı gelince "Genel puanım" düğmesi çıkar. Her bölümün Usta Görevi ve Test puanı sırayla satır satır yazılır; her satırdan sonra alttaki Toplam birer birer artar ve x / 100 olur. %60 ve üstünde konfeti.
 - **Aşamalar:** Puansız, yıldızsız. Bitince yalnızca Defne'nin kutlaması.
 - **Usta Görevi yıldızları:** ★ işi tamamla · ★★ en fazla 5 denemede ya da adım adım modla · ★★★ ipucusuz ya da yalnızca 1. kademe ipucuyla. Yıldızlar bilerek bonkör; rubrik puanı ayrı hesaplanır. Yıldızlar hiçbir şeyin kilidi değil; karnede ve Hub'da gösterilir.
 - **Puanlama (100):** 4 Usta Görevi 60 (her biri 15), 4 bölüm testi 40 (her biri 10). Yansıtma en fazla **+10 bonus** (bölüm başına 2,5; en az 10 kelime yazan alır).

@@ -638,8 +638,9 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Stamp => Block.Stamp(),
         BlockType.Repeat => Level.UsesVariable ? new Block(BlockType.Repeat) { count = 0 } : Block.Repeat(3), // Bölüm 4: boşluklu döngü
         BlockType.SetCounter => Block.SetCounter(0),
-        BlockType.If => Block.If(Condition.Of(Level.ConditionChoices[0]), new Block[0]),
-        BlockType.IfElse => Block.If(Condition.Of(Level.ConditionChoices[0]), new Block[0], new Block[0]),
+        // Soru boş gelir: varsayılan bir soru (ör. "bozuk mu?") çözümü ele vermesin, öğrenci kendisi seçsin.
+        BlockType.If => Block.If(Condition.Of(ConditionTest.Empty()), new Block[0]),
+        BlockType.IfElse => Block.If(Condition.Of(ConditionTest.Empty()), new Block[0], new Block[0]),
         _ => new Block(t),
     };
 
@@ -1006,7 +1007,7 @@ public partial class TaskScreenUI : MonoBehaviour
 
     void AddConditionChips(VisualElement row, Block b)
     {
-        b.condition ??= Condition.Of(Level.ConditionChoices[0]);
+        b.condition ??= Condition.Of(ConditionTest.Empty());
         var cond = new VisualElement();
         cond.AddToClassList("cond");
         row.Add(cond);
@@ -1045,6 +1046,7 @@ public partial class TaskScreenUI : MonoBehaviour
         bool hadSecond = b.condition.op is LogicOp.And or LogicOp.Or;
         b.condition.op = op;
         if (hadSecond) return;
+        if (b.condition.first.IsEmpty) { b.condition.second = ConditionTest.Empty(); return; }
         // İkinci soru: ilkinden farklı türde bir seçenek varsa o (kırmızı VE araba), yoksa ilkinden farklı herhangi biri.
         List<ConditionTest> choices = Level.ConditionChoices;
         ConditionTest pick = choices.FirstOrDefault(c => c.kind != b.condition.first.kind);
@@ -1069,6 +1071,7 @@ public partial class TaskScreenUI : MonoBehaviour
         }) { text = cur.Question + "  ▼" };
         chip.AddToClassList("chip");
         chip.AddToClassList("cond-chip");
+        if (cur.IsEmpty) chip.AddToClassList("cond-empty");
         string cls = TestClass(cur);
         if (cls != null) chip.AddToClassList(cls);
         return chip;

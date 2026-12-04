@@ -1,6 +1,6 @@
 using System;
 
-public enum TestKind { ColorIs, TypeIs, ConditionIs, Counter }
+public enum TestKind { ColorIs, TypeIs, ConditionIs, Counter, Empty } // Empty: soru henüz seçilmedi (JSON sayı sakladığı için sona eklendi)
 public enum CompareOp { Equal, Less, Greater }
 public enum LogicOp { None, And, Or, Not }
 
@@ -19,8 +19,11 @@ public struct ConditionTest
     public static ConditionTest Type(ToyType t) => new() { kind = TestKind.TypeIs, toyType = t };
     public static ConditionTest State(ToyCondition c) => new() { kind = TestKind.ConditionIs, toyCondition = c };
     public static ConditionTest Counter(CompareOp op, int n) => new() { kind = TestKind.Counter, compare = op, number = n };
+    public static ConditionTest Empty() => new() { kind = TestKind.Empty };
 
-    public bool NeedsToy => kind != TestKind.Counter;
+    public bool IsEmpty => kind == TestKind.Empty;
+
+    public bool NeedsToy => kind is not (TestKind.Counter or TestKind.Empty);
 
     public bool Evaluate(Toy toy, int counter) => kind switch
     {
@@ -37,9 +40,12 @@ public struct ConditionTest
     };
 
     /// <summary>Soru biçimi (koşul çipinde): "kırmızı mı?", "top mu?", "bozuk mu?".</summary>
-    public string Question => kind == TestKind.Counter
-        ? "sayaç " + OpSymbol + " " + TrNames.AskNumber(number)
-        : TrNames.Ask(Label);
+    public string Question => kind switch
+    {
+        TestKind.Counter => "sayaç " + OpSymbol + " " + TrNames.AskNumber(number),
+        TestKind.Empty => "soru seç",
+        _ => TrNames.Ask(Label)
+    };
 
     string OpSymbol => compare switch { CompareOp.Less => "<", CompareOp.Greater => ">", _ => "=" };
 
@@ -77,6 +83,9 @@ public class Condition
     public static Condition And(ConditionTest a, ConditionTest b) => new() { first = a, op = LogicOp.And, second = b };
     public static Condition Or(ConditionTest a, ConditionTest b) => new() { first = a, op = LogicOp.Or, second = b };
     public static Condition Not(ConditionTest t) => new() { first = t, op = LogicOp.Not };
+
+    /// <summary>Öğrenci soruyu (ya da VE / VEYA'daki ikinci soruyu) seçmedi.</summary>
+    public bool HasEmpty => first.IsEmpty || (op is LogicOp.And or LogicOp.Or && second.IsEmpty);
 
     public bool NeedsToy => first.NeedsToy || (op is LogicOp.And or LogicOp.Or && second.NeedsToy);
 
