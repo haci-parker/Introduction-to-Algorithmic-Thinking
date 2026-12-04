@@ -78,7 +78,7 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 | Koşul seçenekleri: renk, tür, durum | 2 |
 | N kez tekrarla | 3 |
 | Bant boşalana kadar tekrarla | 3 |
-| Sayaç: artır / sıfırla, sayı karşılaştırma (sayaç = 3 vb.) | 4 |
+| Sayaç: "sayaç = ___ olsun" (sayıyı öğrenci yazar, yalnızca rakam), "Sayacı artır", sayı karşılaştırma (sayaç = 3 vb.) | 4 |
 | Kutuyu kapat | 4 |
 
 "Bitir" bloğu yok; program son blokta biter. Başla olmadan program çalışmaz, Defne uyarır.
@@ -138,16 +138,16 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 
 ### Bölüm 4 · Paket ve Sevkiyat Odası: Değişkenler
 - **Hikâye:** Son oda. Kasabaya gidecek kamyon kapıda bekliyor; oyuncaklar 3'lü kutulara konup kamyona yüklenecek. Dedenin paketleme makinesi kutuya kaç oyuncak koyduğunu aklında tutamıyor; programı silinmiş. Defne: "Makinenin aklında bir sayı tutması lazım. Buna sayaç diyelim." Bölüm sonunda kamyon kutularla kasabaya gider (kursun finali).
-- **Tek sayaç:** Bütün bölümde tek bir sayaç var (isimli değişken yok). Sayaç, makinenin aklında tuttuğu bir sayı: "Sayacı artır" 1 ekler, "Sayacı sıfırla" 0 yapar. İki sayaç (kutudaki oyuncak + kapanan kutu) 6. sınıf için ağır bulunduğu için kullanılmadı.
+- **Tek sayaç:** Bütün bölümde tek bir değişken var, adı "sayaç". Scratch'teki gibi değer verilir: "sayaç = ___ olsun" bloğunda sayıyı öğrenci kutucuğa yazar (yalnızca rakam; harf, eksi, özel karakter girilmez; en çok 3 hane; boş bırakılırsa 0). "Sayacı artır" 1 ekler. Eski "Sayacı sıfırla" bloğunun yerini "sayaç = 0 olsun" aldı. İki sayaç (kutudaki oyuncak + kapanan kutu) 6. sınıf için ağır bulunduğu için kullanılmadı.
 - **Ekipman:** Önceki odaların hepsi. Yeni:
   - **Paket kutusu** (A'nın yerinde açık karton): "Kutuyu kapat" bloğuyla kapağı kapanır, kapanan kutu kenara dizilir, yerine boş kutu gelir.
   - **Sayaç göstergesi:** Sayacın değeri her an görünür (fabrikada büyük bir sayı tabelası ve program panelinde "Sayaç: 2" rozeti). Adım adım modda her artışta sayı zıplar.
   - **Kamyon:** Usta Görevi bitince kapanan kutular kamyona yüklenir, kamyon yola çıkar.
-- **Yeni bloklar:** Sayacı artır · Sayacı sıfırla · Kutuyu kapat. Koşul menüsüne "sayaç = 3 mü?" eklenir (sayı çipten seçilir).
+- **Yeni bloklar:** sayaç = ___ olsun · Sayacı artır · Kutuyu kapat. Koşul menüsüne "sayaç = 3 mü?" eklenir (sayı çipten seçilir).
 - **Video:** Değişken bir kutu gibidir, içinde bir sayı saklar. Değer verme, artırma, sıfırlama; değişkene göre karar verme (sayı karşılaştırma). Günlük örnek: oyunda skor tutmak.
-- **Görev 4-1, Aşama 1 · Saymak:** 5 hazır oyuncak A'ya gidecek; her oyuncakta sayaç 1 artar, bant bitince sayaç 5'i göstermeli. Çözüm: Başla → Bant boşalana kadar { Al, Gönder → A, Sayacı artır }. Adım adım modda sayacın değişimi izlenir.
-- **Görev 4-1, Aşama 2 · 3'lü kutular:** 6 oyuncak, 3'lü 2 kutu. Çözüm: Başla → Bant boşalana kadar { Al, Gönder → A, Sayacı artır, eğer sayaç = 3 mü? ise { Kutuyu kapat, Sayacı sıfırla } }.
-- **Usta Görevi 4, Sevkiyat:** 8 oyuncak, 2'si bozuk (bant sabit sırada; 2. oyuncak bozuk, böylece birinci hata her denemede görünür). Bozuklar C'ye, sağlamlar A'daki 3'lü kutulara. Dedenin programı: Başla → Sayacı sıfırla → Bant boşalana kadar { Al, Sayacı artır, eğer bozuk mu? ise Gönder → C değilse Gönder → A, eğer sayaç = 3 mü? ise Kutuyu kapat }. İki hata: "Sayacı artır" bozuklar için de çalışıyor (kutu 3 dolmadan kapanıyor) ve "Sayacı sıfırla" yalnızca başta çalışıyor (ikinci kutu hiç kapanmıyor). Düzeltme: artır değilse kısmına (Gönder → A'nın arkasına), sıfırla Kutuyu kapat'ın arkasına taşınır. Yeni blok eklenmez. Bitince kamyon kutularla yola çıkar.
+- **Görev 4-1, Aşama 1 · Saymak:** 5 hazır oyuncak A'ya gidecek; her oyuncakta sayaç 1 artar, bant bitince sayaç 5'i göstermeli. Çözüm: Başla → sayaç = 0 olsun → Bant boşalana kadar { Al, Gönder → A, Sayacı artır }. Adım adım modda sayacın değişimi izlenir.
+- **Görev 4-1, Aşama 2 · 3'lü kutular:** 6 oyuncak, 3'lü 2 kutu. Çözüm: Başla → Bant boşalana kadar { Al, Gönder → A, Sayacı artır, eğer sayaç = 3 mü? ise { Kutuyu kapat, sayaç = 0 olsun } }.
+- **Usta Görevi 4, Sevkiyat:** 8 oyuncak, 2'si bozuk (bant sabit sırada; 2. oyuncak bozuk, böylece birinci hata her denemede görünür). Bozuklar C'ye, sağlamlar A'daki 3'lü kutulara. Dedenin programı: Başla → sayaç = 0 olsun → Bant boşalana kadar { Al, Sayacı artır, eğer bozuk mu? ise Gönder → C değilse Gönder → A, eğer sayaç = 3 mü? ise Kutuyu kapat }. İki hata: "Sayacı artır" bozuklar için de çalışıyor (kutu 3 dolmadan kapanıyor) ve "sayaç = 0 olsun" yalnızca başta çalışıyor (ikinci kutu hiç kapanmıyor). Düzeltme: artır değilse kısmına (Gönder → A'nın arkasına), "sayaç = 0 olsun" Kutuyu kapat'ın arkasına taşınır. Yeni blok eklenmez. Bitince kamyon kutularla yola çıkar.
 - **Test:** 4 soru, 4 şık.
 - **Yansıtma:** Şimdilik yok (hocaya sorulacak). Aday soru: "Günlük hayatta aklında tuttuğun bir sayı düşün (skor, adım sayısı...)."
 - **Oda canlanınca (Defne):** Kursun final cümlesi; kamyon kasabaya gider.

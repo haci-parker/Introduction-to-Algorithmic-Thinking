@@ -17,6 +17,7 @@ public enum BlockType
     Stamp,           // Damga vur (Bölüm 2, kalite onayı). Sıra korunur: yeni türler hep sona eklenir.
     IfElse,          // Eğer condition ise { body } değilse { elseBody } (Scratch'teki iki ağızlı blok)
     CloseBox,        // Kutuyu kapat (Bölüm 4): A'daki paket kutusu kapanır, yerine boş kutu gelir
+    SetCounter,      // sayaç = count olsun (Bölüm 4, Scratch'teki "değişkeni ... yap"). Sayıyı öğrenci yazar.
 }
 
 /// <summary>
@@ -54,6 +55,10 @@ public class Block
     public static Block Increment() => new(BlockType.Increment);
     public static Block ResetCounter() => new(BlockType.ResetCounter);
     public static Block CloseBox() => new(BlockType.CloseBox);
+    public static Block SetCounter(int n) => new(BlockType.SetCounter) { count = n };
+
+    /// <summary>"sayaç = ___ olsun" kutucuğuna yazılabilecek en büyük sayı (3 hane).</summary>
+    public const int MaxCounterValue = 999;
 
     public static Block Repeat(int n, params Block[] body) =>
         new(BlockType.Repeat) { count = n, body = new List<Block>(body) };
@@ -85,6 +90,7 @@ public class Block
         BlockType.Increment => "Sayacı artır",
         BlockType.ResetCounter => "Sayacı sıfırla",
         BlockType.CloseBox => "Kutuyu kapat",
+        BlockType.SetCounter => "sayaç = " + count + " olsun",
         _ => type.ToString()
     };
 }

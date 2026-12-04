@@ -922,6 +922,10 @@ public static class LevelDataBuilder
         EnsureFolder(LevelDir);
         EnsureFolder(ChapterDir);
 
+        // Eski sürüm ("Sayacı sıfırla" bloklu) varsa yeni "sayaç = ___ olsun" sürümüyle baştan üret.
+        var oldA2 = AssetDatabase.LoadAssetAtPath<LevelData>(LevelDir + "/4-1-A2.asset");
+        if (oldA2 != null && oldA2.palette.Contains(BlockType.ResetCounter)) overwrite = true;
+
         LevelData a1 = Level("4-1-A1", overwrite, Ch4Stage1);
         LevelData a2 = Level("4-1-A2", overwrite, Ch4Stage2);
         LevelData master = Level("4-U", overwrite, Master4);
@@ -938,7 +942,7 @@ public static class LevelDataBuilder
             chapter.outcomes = new List<string>
             {
                 "Değişkenin bir değeri aklında tuttuğunu açıklar.",
-                "Değişkenin değerini artırır ve sıfırlar.",
+                "Değişkene değer verir ve değerini artırır.",
                 "Değişkenin değerine göre karar verir.",
                 "Değişkeni döngü ve koşulla birlikte kullanır.",
             };
@@ -987,21 +991,21 @@ public static class LevelDataBuilder
         l.rounds = new List<BeltRound>();
         l.shuffleBelt = false;
         l.palette = new List<BlockType>
-            { BlockType.Start, BlockType.Take, BlockType.Send, BlockType.RepeatUntilEmpty, BlockType.Increment };
+            { BlockType.Start, BlockType.SetCounter, BlockType.Take, BlockType.Send, BlockType.RepeatUntilEmpty, BlockType.Increment };
         l.conditionOptions = new List<ConditionTest>();
         l.allowLogic = false;
         l.starterProgramJson = "";
-        l.targetBlockCount = 5; // Başla + Bant boşalana kadar { Al, Gönder → A, Sayacı artır }
+        l.targetBlockCount = 6; // Başla, sayaç = 0 olsun, Bant boşalana kadar { Al, Gönder → A, Sayacı artır }
         l.intro = "Son oda: Paket ve Sevkiyat Odası! Kapıda kamyon bekliyor. Oyuncaklar 3'lü kutulara konacak " +
                   "ama dedemin paketleme makinesi kutuya kaç oyuncak koyduğunu aklında tutamıyor.";
-        l.introAction = "Makinenin aklında bir sayı tutması lazım. Buna sayaç diyelim! Kutunun üstündeki tabelada görünüyor. " +
-                        "'Sayacı artır' sayıya 1 ekler.";
+        l.introAction = "Makinenin aklında bir sayı tutması lazım. Buna değişken denir, bizimkinin adı sayaç! Kutunun üstündeki tabelada görünüyor. " +
+                        "'sayaç = ___ olsun' bloğunda sayıyı sen yazarsın, 'Sayacı artır' sayıya 1 ekler.";
         l.success = "Sayaç 5! Makine her oyuncağı saydı. Sayaç bir değişken: içinde bir sayı saklıyor ve bu sayı değişebiliyor.";
         l.hints = new[]
         {
             "Her oyuncak kutuya girince sayaç kaç artmalı? Adım adım çalıştırıp tabelayı izle.",
             "Parlayan blok 'Sayacı artır'. Onu döngünün içine, Gönder'in arkasına koy.",
-            "Başla → Bant boşalana kadar tekrarla { Al → Gönder → A → Sayacı artır }.",
+            "Başla → sayaç = 0 olsun → Bant boşalana kadar tekrarla { Al → Gönder → A → Sayacı artır }.",
         };
         l.hintBlock = BlockType.Increment;
         l.flowchart = new List<string>();
@@ -1028,28 +1032,28 @@ public static class LevelDataBuilder
         l.palette = new List<BlockType>
         {
             BlockType.Start, BlockType.Take, BlockType.Send, BlockType.RepeatUntilEmpty,
-            BlockType.Increment, BlockType.ResetCounter, BlockType.If, BlockType.CloseBox,
+            BlockType.SetCounter, BlockType.Increment, BlockType.If, BlockType.CloseBox,
         };
         l.conditionOptions = CounterChoices();
         l.allowLogic = false;
         l.starterProgramJson = "";
-        l.targetBlockCount = 8; // Başla, döngü, Al, Gönder, Artır, Eğer, Kapat, Sıfırla
+        l.targetBlockCount = 8; // Başla, döngü, Al, Gönder, Artır, Eğer, Kapat, sayaç = 0 olsun
         l.intro = "Şimdi 3'lü kutular! Makine sayaca bakıp karar verecek: 'sayaç = 3 mü?'";
-        l.introAction = "Kutu kapanınca yeni boş kutu gelir. Yeni kutuyu saymaya baştan başlamak için 'Sayacı sıfırla'.";
+        l.introAction = "Kutu kapanınca yeni boş kutu gelir. Yeni kutuyu baştan saymak için sayaca yeniden 0 ver: 'sayaç = 0 olsun'.";
         l.success = "İki kutu, üçer oyuncak! Sayaç her kutuda 0'dan başladı. Şimdi Usta Görevi: Sevkiyat!";
         l.hints = new[]
         {
             "Birinci kutu kapanınca sayaç kaç olmalı? Yeni kutu için sayaç 0'dan başlamazsa ne olur?",
-            "Parlayan blok 'Sayacı sıfırla'. 'Eğer sayaç = 3 mü?' bloğunun içine, 'Kutuyu kapat'ın arkasına koy.",
-            "Başla → Bant boşalana kadar { Al → Gönder → A → Sayacı artır → Eğer sayaç = 3 mü? ise { Kutuyu kapat → Sayacı sıfırla } }.",
+            "Parlayan blok 'sayaç = ___ olsun'. Kutucuğa 0 yaz, 'Eğer sayaç = 3 mü?' bloğunun içine, 'Kutuyu kapat'ın arkasına koy.",
+            "Başla → Bant boşalana kadar { Al → Gönder → A → Sayacı artır → Eğer sayaç = 3 mü? ise { Kutuyu kapat → sayaç = 0 olsun } }.",
         };
-        l.hintBlock = BlockType.ResetCounter;
+        l.hintBlock = BlockType.SetCounter;
         l.flowchart = new List<string>();
     }
 
     // Usta Görevi 4, Sevkiyat: 8 oyuncak (2'si bozuk). Bozuklar C'ye, sağlamlar A'daki 3'lü kutulara.
     // Hata 1: "Sayacı artır" bozuklar için de çalışıyor (kutu 3 dolmadan kapanır).
-    // Hata 2: "Sayacı sıfırla" yalnızca başta bir kez çalışıyor (ikinci kutu hiç kapanmaz).
+    // Hata 2: "sayaç = 0 olsun" yalnızca başta bir kez çalışıyor (ikinci kutu hiç kapanmaz).
     // Bant sabit sırada: ikinci oyuncak bozuk, böylece 1. hata her seferinde görünür.
     static void Master4(LevelData l)
     {
@@ -1073,7 +1077,7 @@ public static class LevelDataBuilder
         l.palette = new List<BlockType>
         {
             BlockType.Start, BlockType.Take, BlockType.RepeatUntilEmpty, BlockType.IfElse, BlockType.If, BlockType.Send,
-            BlockType.Increment, BlockType.ResetCounter, BlockType.CloseBox,
+            BlockType.Increment, BlockType.SetCounter, BlockType.CloseBox,
         };
         var options = new List<ConditionTest> { ConditionTest.State(ToyCondition.Broken) };
         options.AddRange(CounterChoices());
@@ -1082,7 +1086,7 @@ public static class LevelDataBuilder
 
         var buggy = new BlockProgram(
             Block.Start(),
-            Block.ResetCounter(),
+            Block.SetCounter(0),
             Block.RepeatUntilEmpty(
                 Block.Take(),
                 Block.Increment(),
@@ -1095,14 +1099,14 @@ public static class LevelDataBuilder
         l.targetBlockCount = 10;
 
         l.intro = "Dedemin sevkiyat programı burada ama kutular hep yanlış kapanıyordu! " +
-                  "Akış şemasıyla karşılaştır: sayaç ne zaman artmalı, ne zaman sıfırlanmalı?";
+                  "Akış şemasıyla karşılaştır: sayaç ne zaman artmalı, ne zaman yeniden 0 olmalı?";
         l.introAction = "";
         l.success = "İki kutu da tam üç oyuncakla kapandı! Kamyon yükleniyor...";
         l.hints = new[]
         {
             "Adım adım çalıştır ve tabelayı izle. Bozuk oyuncak C'ye giderken sayaç artıyor mu? Artmalı mı?",
-            "Parlayan blok 'Sayacı artır': yalnızca sağlam oyuncakta çalışmalı. 'Sayacı sıfırla' da yanlış yerde: her kutu kapanınca çalışmalı.",
-            "'Sayacı artır'ı değilse kısmına, 'Gönder → A'nın arkasına taşı. 'Sayacı sıfırla'yı 'Kutuyu kapat'ın arkasına taşı.",
+            "Parlayan blok 'Sayacı artır': yalnızca sağlam oyuncakta çalışmalı. 'sayaç = 0 olsun' da yanlış yerde: her kutu kapanınca çalışmalı.",
+            "'Sayacı artır'ı değilse kısmına, 'Gönder → A'nın arkasına taşı. 'sayaç = 0 olsun'u 'Kutuyu kapat'ın arkasına taşı.",
         };
         l.hintBlock = BlockType.Increment;
         l.flowchart = new List<string>
@@ -1111,7 +1115,7 @@ public static class LevelDataBuilder
             "Oyuncağı al",
             "?Bozuk mu?|C'ye gönder",
             "A'ya gönder, sayacı artır",
-            "?Sayaç = 3 mü?|Kutuyu kapat, sayacı sıfırla",
+            "?Sayaç = 3 mü?|Kutuyu kapat, sayaç = 0 olsun",
             "Bant boşalana kadar başa dön",
             "Bitti",
         };
@@ -1138,7 +1142,7 @@ public static class LevelDataBuilder
             },
             new()
             {
-                prompt = "Program: Başla → Sayacı sıfırla → Tekrarla: 4 kez { Sayacı artır }. Program bitince sayaç kaç olur?",
+                prompt = "Program: Başla → sayaç = 0 olsun → Tekrarla: 4 kez { Sayacı artır }. Program bitince sayaç kaç olur?",
                 options = new List<string> { "0", "1", "4", "5" },
                 correct = 2,
                 explanations = new List<string>
@@ -1146,7 +1150,7 @@ public static class LevelDataBuilder
                     "Sayaç 0'dan başlar ama döngü onu 4 kez artırır: 4.",
                     "Döngü bir kez değil 4 kez döner, her turda 1 ekler: 4.",
                     "Doğru! 0'dan başlar, 4 kez 1 eklenir: 4.",
-                    "Sıfırla sayacı 0 yapar, sonra 4 kez artar: 4, 5 değil.",
+                    "Sayaç önce 0 olur, sonra 4 kez artar: 4, 5 değil.",
                 },
             },
             new()
@@ -1154,29 +1158,28 @@ public static class LevelDataBuilder
                 prompt = "Sayaç 3 olunca kutu kapanıyor. Birinci kutu doğru kapanıyor ama ikinci kutu hiç kapanmıyor. Ne unutulmuş?",
                 options = new List<string>
                 {
-                    "Kutu kapanınca sayacı sıfırlamak", "Sayacı artırmak", "Kutuyu kapatmak", "Oyuncağı almak",
+                    "Kutu kapanınca 'sayaç = 0 olsun' demek", "Sayacı artırmak", "Kutuyu kapatmak", "Oyuncağı almak",
                 },
                 correct = 0,
                 explanations = new List<string>
                 {
-                    "Evet! Sıfırlanmazsa sayaç 4, 5, 6 diye gider; bir daha hiç 3 olmaz.",
-                    "Sayaç artıyor, yoksa birinci kutu da kapanmazdı. Sorun: kutu kapanınca sayaç sıfırlanmıyor.",
-                    "Birinci kutu kapandığına göre Kutuyu kapat bloğu var. Sorun: sayaç sıfırlanmıyor.",
-                    "Oyuncaklar kutuya giriyor, alınıyorlar demek. Sorun: sayaç sıfırlanmıyor.",
+                    "Evet! Sayaç yeniden 0 olmazsa 4, 5, 6 diye gider; bir daha hiç 3 olmaz.",
+                    "Sayaç artıyor, yoksa birinci kutu da kapanmazdı. Sorun: kutu kapanınca sayaç yeniden 0 olmuyor.",
+                    "Birinci kutu kapandığına göre Kutuyu kapat bloğu var. Sorun: sayaç yeniden 0 olmuyor.",
+                    "Oyuncaklar kutuya giriyor, alınıyorlar demek. Sorun: sayaç yeniden 0 olmuyor.",
                 },
             },
             new()
             {
-                prompt = "Sayaç 0. Program sırayla şunları yapıyor: Sayacı artır → Sayacı artır → Sayacı sıfırla → Sayacı artır. " +
-                         "Sayaç kaç olur?",
-                options = new List<string> { "0", "1", "2", "3" },
-                correct = 1,
+                prompt = "Program sırayla şunları yapıyor: sayaç = 5 olsun → Sayacı artır → Sayacı artır. Sayaç kaç olur?",
+                options = new List<string> { "2", "5", "6", "7" },
+                correct = 3,
                 explanations = new List<string>
                 {
-                    "Sıfırla'dan sonra bir kez daha artıyor: 1.",
-                    "Doğru! 1, 2, sonra sıfırla ile 0, son adımda 1.",
-                    "İki kez artınca 2 olur ama sonra Sıfırla onu 0 yapar, son adımda 1.",
-                    "Sıfırla aradaki artışları siler: 0'dan bir kez daha artar, 1.",
+                    "Sayaç 0'dan değil 5'ten başlıyor: 5, sonra 6, sonra 7.",
+                    "5 başlangıç değeri; iki kez artınca 7 olur.",
+                    "Sayaç iki kez artıyor, bir kez değil: 5 → 6 → 7.",
+                    "Doğru! Önce 5 olur, iki kez 1 eklenince 7.",
                 },
             },
         };

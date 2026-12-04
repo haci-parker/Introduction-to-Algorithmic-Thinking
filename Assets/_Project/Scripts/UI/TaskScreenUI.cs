@@ -609,6 +609,7 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Send => Block.Send(BinId.A),
         BlockType.Stamp => Block.Stamp(),
         BlockType.Repeat => Block.Repeat(3),
+        BlockType.SetCounter => Block.SetCounter(0),
         BlockType.If => Block.If(Condition.Of(Level.ConditionChoices[0]), new Block[0]),
         BlockType.IfElse => Block.If(Condition.Of(Level.ConditionChoices[0]), new Block[0], new Block[0]),
         _ => new Block(t),
@@ -691,6 +692,7 @@ public partial class TaskScreenUI : MonoBehaviour
             row.AddToClassList("if-row");
             AddConditionChips(row, b);
         }
+        if (b.type == BlockType.SetCounter) AddNumberField(row, b);
 
         string param = ParamText(b);
         if (param != null)
@@ -886,6 +888,48 @@ public partial class TaskScreenUI : MonoBehaviour
         uiRoot.Add(backdrop);
     }
 
+    // ================= Sayı kutucuğu (sayaç = ___ olsun) =================
+    // Öğrenci sayıyı kendisi yazar. Yalnızca rakam girilir (eksi, virgül, harf, özel karakter yok), en çok 3 hane.
+    // Boş bırakılırsa kutucuktan çıkınca 0 olur.
+
+    void AddNumberField(VisualElement row, Block b)
+    {
+        var field = new TextField { value = b.count.ToString(), maxLength = 3, isDelayed = false };
+        field.AddToClassList("number-field");
+        field.SetEnabled(!running);
+        field.RegisterValueChangedCallback(e =>
+        {
+            if (running) { field.SetValueWithoutNotify(b.count.ToString()); return; }
+            string digits = OnlyDigits(e.newValue);
+            if (digits != e.newValue) field.SetValueWithoutNotify(digits); // yapıştırılan / yazılan geçersiz karakterler silinir
+            if (digits.Length > 0 && int.TryParse(digits, out int n))
+            {
+                b.count = Mathf.Clamp(n, 0, Block.MaxCounterValue);
+                ClearMarks();
+                ScheduleSave(); // programı baştan çizme: yazarken imleç kaybolmasın
+            }
+        });
+        field.RegisterCallback<FocusOutEvent>(_ =>
+        {
+            if (OnlyDigits(field.value).Length == 0) b.count = 0;
+            field.SetValueWithoutNotify(b.count.ToString()); // "007" → "7", boş → "0"
+            ScheduleSave();
+        });
+        row.Add(field);
+
+        var olsun = new Label("olsun");
+        olsun.AddToClassList("block-label");
+        row.Add(olsun);
+    }
+
+    static string OnlyDigits(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return "";
+        var sb = new System.Text.StringBuilder(s.Length);
+        foreach (char c in s) if (c >= '0' && c <= '9') sb.Append(c); // char.IsDigit Arapça vb. rakamları da kabul eder
+        return sb.ToString();
+    }
+
     // ================= Koşul (Eğer bloğu) =================
     // Scratch'teki gibi: eğer ⟨ kırmızı mı? ⟩ ise. Koşul menüden seçilir;
     // görev izin veriyorsa ortadaki çiple VE / VEYA ve ikinci soru eklenir.
@@ -994,6 +1038,7 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Increment => "Sayacı artır",
         BlockType.ResetCounter => "Sayacı sıfırla",
         BlockType.CloseBox => "Kutuyu kapat",
+        BlockType.SetCounter => "sayaç = … olsun",
         _ => t.ToString()
     };
 
@@ -1004,6 +1049,7 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Send => "Gönder →",
         BlockType.Repeat => "Tekrarla:",
         BlockType.If or BlockType.IfElse => "eğer",
+        BlockType.SetCounter => "sayaç =",
         _ => b.Label
     };
 
@@ -1023,7 +1069,7 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Mold or BlockType.Stamp => "cat-mold", // damga, kalıp presiyle aynı makine
         BlockType.Paint => "cat-paint",
         BlockType.Send => "cat-send",
-        BlockType.Increment or BlockType.ResetCounter => "cat-var",
+        BlockType.Increment or BlockType.ResetCounter or BlockType.SetCounter => "cat-var",
         BlockType.CloseBox => "cat-send", // paket kutusu A'da
         _ => "cat-control"
     };
@@ -1131,6 +1177,7 @@ public partial class TaskScreenUI : MonoBehaviour
         runBtn.EnableInClassList("disabled", running && !stepping);
         stepBtn.EnableInClassList("disabled", running && !stepping);
         programScroll.EnableInClassList("locked", running);
+        programArea?.Query<TextField>(className: "number-field").ForEach(f => f.SetEnabled(!running)); // çalışırken sayı değişmesin
     }
 
     // ================= Yorumlayıcı olayları =================

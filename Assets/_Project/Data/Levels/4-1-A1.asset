@@ -74,8 +74,8 @@ MonoBehaviour:
   shuffleBelt: 0
   rounds: []
   stepLimit: 500
-  targetBlockCount: 5
-  palette: 0000000001000000040000000700000008000000
+  targetBlockCount: 6
+  palette: 000000000d00000001000000040000000700000008000000
   conditionOptions: []
   allowLogic: 0
   starterProgramJson: 
@@ -83,8 +83,9 @@ MonoBehaviour:
     3'l\xFC kutulara konacak ama dedemin paketleme makinesi kutuya ka\xE7 oyuncak
     koydu\u011Funu akl\u0131nda tutam\u0131yor."
   introAction: "Makinenin akl\u0131nda bir say\u0131 tutmas\u0131 laz\u0131m. Buna
-    saya\xE7 diyelim! Kutunun \xFCst\xFCndeki tabelada g\xF6r\xFCn\xFCyor. 'Sayac\u0131
-    art\u0131r' say\u0131ya 1 ekler."
+    de\u011Fi\u015Fken denir, bizimkinin ad\u0131 saya\xE7! Kutunun \xFCst\xFCndeki
+    tabelada g\xF6r\xFCn\xFCyor. 'saya\xE7 = ___ olsun' blo\u011Funda say\u0131y\u0131
+    sen yazars\u0131n, 'Sayac\u0131 art\u0131r' say\u0131ya 1 ekler."
   success: "Saya\xE7 5! Makine her oyunca\u011F\u0131 sayd\u0131. Saya\xE7 bir de\u011Fi\u015Fken:
     i\xE7inde bir say\u0131 sakl\u0131yor ve bu say\u0131 de\u011Fi\u015Febiliyor."
   hints:
@@ -92,7 +93,7 @@ MonoBehaviour:
     \xE7al\u0131\u015Ft\u0131r\u0131p tabelay\u0131 izle."
   - "Parlayan blok 'Sayac\u0131 art\u0131r'. Onu d\xF6ng\xFCn\xFCn i\xE7ine, G\xF6nder'in
     arkas\u0131na koy."
-  - "Ba\u015Fla \u2192 Bant bo\u015Falana kadar tekrarla { Al \u2192 G\xF6nder \u2192
-    A \u2192 Sayac\u0131 art\u0131r }."
+  - "Ba\u015Fla \u2192 saya\xE7 = 0 olsun \u2192 Bant bo\u015Falana kadar tekrarla
+    { Al \u2192 G\xF6nder \u2192 A \u2192 Sayac\u0131 art\u0131r }."
   hintBlock: 8
   flowchart: []

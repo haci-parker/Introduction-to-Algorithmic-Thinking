@@ -181,7 +181,8 @@ public class Interpreter : MonoBehaviour
                 break;
 
             case BlockType.ResetCounter:
-                Counter = 0;
+            case BlockType.SetCounter:
+                Counter = b.type == BlockType.SetCounter ? Mathf.Clamp(b.count, 0, Block.MaxCounterValue) : 0;
                 OnCounterChanged?.Invoke(Counter);
                 yield return null;
                 break;

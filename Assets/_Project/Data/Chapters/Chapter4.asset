@@ -18,7 +18,7 @@ MonoBehaviour:
   topic: "De\u011Fi\u015Fkenler"
   outcomes:
   - "De\u011Fi\u015Fkenin bir de\u011Feri akl\u0131nda tuttu\u011Funu a\xE7\u0131klar."
-  - "De\u011Fi\u015Fkenin de\u011Ferini art\u0131r\u0131r ve s\u0131f\u0131rlar."
+  - "De\u011Fi\u015Fkene de\u011Fer verir ve de\u011Ferini art\u0131r\u0131r."
   - "De\u011Fi\u015Fkenin de\u011Ferine g\xF6re karar verir."
   - "De\u011Fi\u015Fkeni d\xF6ng\xFC ve ko\u015Fulla birlikte kullan\u0131r."
   videoFile: bolum4.mp4
@@ -52,8 +52,8 @@ MonoBehaviour:
       diyoruz."
     - "Ak\u0131\u015F \u015Femas\u0131 program\u0131n \xE7izimidir. Bir de\u011Feri
       akl\u0131nda tutan \u015Feye de\u011Fi\u015Fken diyoruz."
-  - prompt: "Program: Ba\u015Fla \u2192 Sayac\u0131 s\u0131f\u0131rla \u2192 Tekrarla:
-      4 kez { Sayac\u0131 art\u0131r }. Program bitince saya\xE7 ka\xE7 olur?"
+  - prompt: "Program: Ba\u015Fla \u2192 saya\xE7 = 0 olsun \u2192 Tekrarla: 4 kez
+      { Sayac\u0131 art\u0131r }. Program bitince saya\xE7 ka\xE7 olur?"
     figure: 0
     figureLines: []
     options:
@@ -66,40 +66,38 @@ MonoBehaviour:
     - "Saya\xE7 0'dan ba\u015Flar ama d\xF6ng\xFC onu 4 kez art\u0131r\u0131r: 4."
     - "D\xF6ng\xFC bir kez de\u011Fil 4 kez d\xF6ner, her turda 1 ekler: 4."
     - "Do\u011Fru! 0'dan ba\u015Flar, 4 kez 1 eklenir: 4."
-    - "S\u0131f\u0131rla sayac\u0131 0 yapar, sonra 4 kez artar: 4, 5 de\u011Fil."
+    - "Saya\xE7 \xF6nce 0 olur, sonra 4 kez artar: 4, 5 de\u011Fil."
   - prompt: "Saya\xE7 3 olunca kutu kapan\u0131yor. Birinci kutu do\u011Fru kapan\u0131yor
       ama ikinci kutu hi\xE7 kapanm\u0131yor. Ne unutulmu\u015F?"
     figure: 0
     figureLines: []
     options:
-    - "Kutu kapan\u0131nca sayac\u0131 s\u0131f\u0131rlamak"
+    - "Kutu kapan\u0131nca 'saya\xE7 = 0 olsun' demek"
     - "Sayac\u0131 art\u0131rmak"
     - Kutuyu kapatmak
     - "Oyunca\u011F\u0131 almak"
     correct: 0
     explanations:
-    - "Evet! S\u0131f\u0131rlanmazsa saya\xE7 4, 5, 6 diye gider; bir daha hi\xE7
-      3 olmaz."
+    - "Evet! Saya\xE7 yeniden 0 olmazsa 4, 5, 6 diye gider; bir daha hi\xE7 3 olmaz."
     - "Saya\xE7 art\u0131yor, yoksa birinci kutu da kapanmazd\u0131. Sorun: kutu
-      kapan\u0131nca saya\xE7 s\u0131f\u0131rlanm\u0131yor."
+      kapan\u0131nca saya\xE7 yeniden 0 olmuyor."
     - "Birinci kutu kapand\u0131\u011F\u0131na g\xF6re Kutuyu kapat blo\u011Fu var.
-      Sorun: saya\xE7 s\u0131f\u0131rlanm\u0131yor."
-    - "Oyuncaklar kutuya giriyor, al\u0131n\u0131yorlar demek. Sorun: saya\xE7 s\u0131f\u0131rlanm\u0131yor."
-  - prompt: "Saya\xE7 0. Program s\u0131rayla \u015Funlar\u0131 yap\u0131yor: Sayac\u0131
-      art\u0131r \u2192 Sayac\u0131 art\u0131r \u2192 Sayac\u0131 s\u0131f\u0131rla
-      \u2192 Sayac\u0131 art\u0131r. Saya\xE7 ka\xE7 olur?"
+      Sorun: saya\xE7 yeniden 0 olmuyor."
+    - "Oyuncaklar kutuya giriyor, al\u0131n\u0131yorlar demek. Sorun: saya\xE7 yeniden
+      0 olmuyor."
+  - prompt: "Program s\u0131rayla \u015Funlar\u0131 yap\u0131yor: saya\xE7 = 5 olsun
+      \u2192 Sayac\u0131 art\u0131r \u2192 Sayac\u0131 art\u0131r. Saya\xE7 ka\xE7
+      olur?"
     figure: 0
     figureLines: []
     options:
-    - 0
-    - 1
     - 2
-    - 3
-    correct: 1
+    - 5
+    - 6
+    - 7
+    correct: 3
     explanations:
-    - "S\u0131f\u0131rla'dan sonra bir kez daha art\u0131yor: 1."
-    - "Do\u011Fru! 1, 2, sonra s\u0131f\u0131rla ile 0, son ad\u0131mda 1."
-    - "\u0130ki kez art\u0131nca 2 olur ama sonra S\u0131f\u0131rla onu 0 yapar,
-      son ad\u0131mda 1."
-    - "S\u0131f\u0131rla aradaki art\u0131\u015Flar\u0131 siler: 0'dan bir kez daha
-      artar, 1."
+    - "Saya\xE7 0'dan de\u011Fil 5'ten ba\u015Fl\u0131yor: 5, sonra 6, sonra 7."
+    - "5 ba\u015Flang\u0131\xE7 de\u011Feri; iki kez art\u0131nca 7 olur."
+    - "Saya\xE7 iki kez art\u0131yor, bir kez de\u011Fil: 5 \u2192 6 \u2192 7."
+    - "Do\u011Fru! \xD6nce 5 olur, iki kez 1 eklenince 7."

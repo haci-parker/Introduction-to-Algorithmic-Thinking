@@ -59,6 +59,8 @@ public partial class TaskScreenUI
         {
             if (running || e.button != 0) return;
             if (e.target is Button) return; // çip, ▲ ▼ ×: kendi işleri var
+            // Sayı kutucuğu (sayaç = ___ olsun): tıklayınca yazı imleci girsin, blok sürüklenmesin.
+            if (e.target is VisualElement t && (t is TextField || t.GetFirstAncestorOfType<TextField>() != null)) return;
             pressed = true;
             pressedEl = el;
             pressPos = e.position;

@@ -49,16 +49,17 @@ public class Chapter4Smoke : MonoBehaviour
         Condition broken = Condition.Of(ConditionTest.State(ToyCondition.Broken));
         var cases = new (string id, string name, BlockProgram p, bool expect)[]
         {
-            ("4-1-A1", "A1 doğru", new BlockProgram(Block.Start(), Block.RepeatUntilEmpty(Block.Take(), Block.Send(BinId.A), Block.Increment())), true),
+            ("4-1-A1", "A1 doğru", new BlockProgram(Block.Start(), Block.SetCounter(0), Block.RepeatUntilEmpty(Block.Take(), Block.Send(BinId.A), Block.Increment())), true),
+            ("4-1-A1", "A1 sayaç = 2 ile başlıyor", new BlockProgram(Block.Start(), Block.SetCounter(2), Block.RepeatUntilEmpty(Block.Take(), Block.Send(BinId.A), Block.Increment())), false),
             ("4-1-A1", "A1 artırsız", new BlockProgram(Block.Start(), Block.RepeatUntilEmpty(Block.Take(), Block.Send(BinId.A))), false),
             ("4-1-A2", "A2 doğru", new BlockProgram(Block.Start(), Block.RepeatUntilEmpty(Block.Take(), Block.Send(BinId.A), Block.Increment(),
-                Block.If(c3, new[] { Block.CloseBox(), Block.ResetCounter() }))), true),
+                Block.If(c3, new[] { Block.CloseBox(), Block.SetCounter(0) }))), true),
             ("4-1-A2", "A2 sıfırlamasız", new BlockProgram(Block.Start(), Block.RepeatUntilEmpty(Block.Take(), Block.Send(BinId.A), Block.Increment(),
                 Block.If(c3, new[] { Block.CloseBox() }))), false),
             ("4-U", "Usta dedenin programı", L("4-U").CreateStarterProgram(), false),
             ("4-U", "Usta düzeltilmiş", new BlockProgram(Block.Start(), Block.RepeatUntilEmpty(Block.Take(),
                 Block.If(broken, new[] { Block.Send(BinId.C) }, new[] { Block.Send(BinId.A), Block.Increment() }),
-                Block.If(c3, new[] { Block.CloseBox(), Block.ResetCounter() })), Block.ResetCounter()), true),
+                Block.If(c3, new[] { Block.CloseBox(), Block.SetCounter(0) })), Block.SetCounter(0)), true),
         };
 
         int pass = 0;

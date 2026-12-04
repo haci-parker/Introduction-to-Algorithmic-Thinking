@@ -84,7 +84,7 @@ MonoBehaviour:
   rounds: []
   stepLimit: 500
   targetBlockCount: 8
-  palette: 000000000100000004000000070000000800000009000000050000000c000000
+  palette: 000000000100000004000000070000000d00000008000000050000000c000000
   conditionOptions:
   - kind: 3
     color: 0
@@ -108,17 +108,17 @@ MonoBehaviour:
   starterProgramJson: 
   intro: "\u015Eimdi 3'l\xFC kutular! Makine sayaca bak\u0131p karar verecek: 'saya\xE7
     = 3 m\xFC?'"
-  introAction: "Kutu kapan\u0131nca yeni bo\u015F kutu gelir. Yeni kutuyu saymaya
-    ba\u015Ftan ba\u015Flamak i\xE7in 'Sayac\u0131 s\u0131f\u0131rla'."
+  introAction: "Kutu kapan\u0131nca yeni bo\u015F kutu gelir. Yeni kutuyu ba\u015Ftan
+    saymak i\xE7in sayaca yeniden 0 ver: 'saya\xE7 = 0 olsun'."
   success: "\u0130ki kutu, \xFC\xE7er oyuncak! Saya\xE7 her kutuda 0'dan ba\u015Flad\u0131.
     \u015Eimdi Usta G\xF6revi: Sevkiyat!"
   hints:
   - "Birinci kutu kapan\u0131nca saya\xE7 ka\xE7 olmal\u0131? Yeni kutu i\xE7in saya\xE7
     0'dan ba\u015Flamazsa ne olur?"
-  - "Parlayan blok 'Sayac\u0131 s\u0131f\u0131rla'. 'E\u011Fer saya\xE7 = 3 m\xFC?'
-    blo\u011Funun i\xE7ine, 'Kutuyu kapat'\u0131n arkas\u0131na koy."
+  - "Parlayan blok 'saya\xE7 = ___ olsun'. Kutucu\u011Fa 0 yaz, 'E\u011Fer saya\xE7
+    = 3 m\xFC?' blo\u011Funun i\xE7ine, 'Kutuyu kapat'\u0131n arkas\u0131na koy."
   - "Ba\u015Fla \u2192 Bant bo\u015Falana kadar { Al \u2192 G\xF6nder \u2192 A \u2192
     Sayac\u0131 art\u0131r \u2192 E\u011Fer saya\xE7 = 3 m\xFC? ise { Kutuyu kapat
-    \u2192 Sayac\u0131 s\u0131f\u0131rla } }."
-  hintBlock: 9
+    \u2192 saya\xE7 = 0 olsun } }."
+  hintBlock: 13
   flowchart: []

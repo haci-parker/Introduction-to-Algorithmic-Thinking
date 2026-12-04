@@ -67,8 +67,6 @@ public static class ResultChecker
             if (factory.OpenBoxCount > 0)
                 report.problems.Add($"A'daki kutuda {factory.OpenBoxCount} oyuncak kaldı, kutu kapanmadı.");
         }
-        if (goal.closedBoxes >= 0 && factory.ClosedBoxes.Count != goal.closedBoxes)
-            report.problems.Add($"{factory.ClosedBoxes.Count} kutu kapandı, {goal.closedBoxes} kutu kapanmalıydı.");
 
         foreach (BinId bin in Enum.GetValues(typeof(BinId)))
         {
@@ -100,6 +98,9 @@ public static class ResultChecker
             if (factory.BeltCount > 0) report.problems.Add($"Bantta {factory.BeltCount} malzeme kaldı.");
         }
 
+        // Kutu sayısı en sonda: bant hiç işlenmediyse önce "bantta malzeme kaldı" denir.
+        if (goal.closedBoxes >= 0 && factory.ClosedBoxes.Count != goal.closedBoxes)
+            report.problems.Add($"{factory.ClosedBoxes.Count} kutu kapandı, {goal.closedBoxes} kutu kapanmalıydı.");
         if (goal.counter >= 0 && counter != goal.counter)
             report.problems.Add($"Sayaç {counter} gösteriyor, {goal.counter} olmalıydı.");
 
