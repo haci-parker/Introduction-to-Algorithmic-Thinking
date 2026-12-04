@@ -273,11 +273,47 @@ public class HubScreen : MonoBehaviour
             m.lockHolder.Add(img);
 
             m.pinHolder = Holder(layer);
-            m.pin = new Label("Buradasın");
+            // Etiket ve altındaki ok bir kutuda (çocuğu olan Label yazısına göre boyutlanmaz).
+            var pinWrap = new VisualElement { pickingMode = PickingMode.Ignore };
+            pinWrap.AddToClassList("hub-pin-wrap");
+            m.pin = new Label("Buradasın") { pickingMode = PickingMode.Ignore };
             m.pin.AddToClassList("hub-pin");
-            m.pinHolder.Add(m.pin);
+            pinWrap.Add(m.pin);
+            pinWrap.Add(PinArrow(m.pin));
+            m.pinHolder.Add(pinWrap);
             markers.Add(m);
         }
+    }
+
+    // "Buradasın" etiketinin altındaki aşağı bakan üçgen (ok). Etiketin alt çizgisinin üstüne biner (USS'te
+    // negatif üst boşluk), rengini ve çerçevesini etiketten alır; üstteki dolgu alt çizgiyi o aralıkta örter.
+    static VisualElement PinArrow(VisualElement pin)
+    {
+        var arrow = new VisualElement { pickingMode = PickingMode.Ignore };
+        arrow.AddToClassList("hub-pin-arrow");
+        arrow.generateVisualContent += ctx =>
+        {
+            Rect r = arrow.contentRect;
+            if (r.width <= 0f || r.height <= 0f) return;
+            float bw = pin.resolvedStyle.borderBottomWidth;
+            var p = ctx.painter2D;
+            p.fillColor = pin.resolvedStyle.backgroundColor;
+            p.BeginPath();
+            p.MoveTo(new Vector2(0f, -0.5f));
+            p.LineTo(new Vector2(r.width, -0.5f));
+            p.LineTo(new Vector2(r.width / 2f, r.height - bw));
+            p.ClosePath();
+            p.Fill();
+            p.strokeColor = pin.resolvedStyle.borderBottomColor;
+            p.lineWidth = bw;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(new Vector2(0f, bw / 2f));
+            p.LineTo(new Vector2(r.width / 2f, r.height - bw));
+            p.LineTo(new Vector2(r.width, bw / 2f));
+            p.Stroke();
+        };
+        return arrow;
     }
 
     static VisualElement Holder(VisualElement layer)

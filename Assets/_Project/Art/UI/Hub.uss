@@ -273,9 +273,12 @@
     height: 72px;
     translate: -50% -50%;
 }
-.root .hub-pin {
+.hub-pin-wrap {
     position: absolute;
     translate: -50% -100%;
+    align-items: center;
+}
+.root .hub-pin {
     background-color: rgb(242, 193, 78);
     border-width: 3px;
     border-color: rgb(58, 44, 32);
@@ -284,4 +287,10 @@
     font-size: 23px;
     -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
     white-space: nowrap;
+}
+/* Buradasın'ın altındaki ok: etiketin alt kenarından aşağı bakan üçgen (HubScreen.PinArrow çizer). */
+.hub-pin-arrow {
+    width: 30px;
+    height: 20px;
+    margin-top: -3px; /* etiketin alt çizgisi kadar yukarı: dolgu çizgiyi örter */
 }
