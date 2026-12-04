@@ -64,6 +64,7 @@ Her ekranın üstünde ince bir ilerleme çubuğu: **Kazanım · Video · Görev
 - "Adım adım"a basınca program başlar ama ilk blokta durur; sıradaki blok çerçeveyle işaretlenir. Düğmenin adı "Sonraki adım" olur; her basışta bir blok çalışır ve durur.
 - İstenince "Çalıştır" ile kalan kısım normal hızda biter; "Sıfırla" ile baştan alınır. Hata olursa o blokta durur.
 - Bölüm 2: koşul bloğunun yanında kısa "evet / hayır" etiketi. Bölüm 3: "Tekrar 3 / 10". Bölüm 4: A'daki paket kutusunun üstünde "Sayaç: N" tabelası; her değişimde zıplar. Palette "sayaç = ◯" (gri, içinde boş oval) ve turuncu oval "sayaç" bloğu var; döngü "◯ kere tekrarla" olarak gelir, oval sayaç boşluğa sürüklenince boşluk vurgulanır.
+- Yeni "eğer" bloğunun sorusu boş gelir: yeşil koşul yuvasında açık renkli "soru seç ▼" çipi. Öğrenci soruyu menüden seçer; seçmeden çalıştırırsa Defne "▼ işaretine tıklayıp bir soru seç" der.
 - İlk açılışta Defne tanıtır: "Bu düğmeyle makineleri tek tek çalıştırabiliriz. Her basışta bir adım ilerleriz."
 
 ## Defne'nin tepki şiddeti
@@ -82,3 +83,7 @@ Büyük tepkiler nadir olduğu için değerli; her küçük başarıda zıplamaz
 - Blok yapışınca "klak", doğru kutuya düşen oyuncakta "pop", başarıda "ding", hatada komik "boing". Art arda doğru gönderimlerde ses perdesi biraz yükselir.
 - Yaylı, hafif abartılı hareketler (squash and stretch), ama hiçbir animasyon öğrenciyi 1 saniyeden fazla bekletmez.
 - Arka planda sakin lo-fi müzik; her oda canlandıkça bir enstrüman eklenir.
+
+
+## Genel puan ekranı
+Son bölümün (Bölüm 4) testi bitip bölüm puanı sayıldıktan sonra kâğıttaki düğme **"Genel puanım"** olur. Kâğıtta "GENEL PUANIN" başlığı altında satırlar sırayla belirir: Bölüm 1 · Usta Görevi (x / 15), Bölüm 1 · Test (x / 10), … Bölüm 4 · Test. Her satır gelince puanı "pat" eder ve en alttaki **Toplam** o satırın puanı kadar birer birer artar; sonunda x / 100 yazar. Toplam 60 ve üstündeyse iki yandan konfeti patlar, Defne sevinir. "Tamam" ile kâğıt kapanır.
