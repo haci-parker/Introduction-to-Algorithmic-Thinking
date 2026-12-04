@@ -63,7 +63,7 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 - **Boya makinesi:** Masadaki oyuncağı boyar.
 - **Pistonlar:** Oyuncağı A ve B kutularına iter. C kutusu bandın düz devamı.
 - **Kamera (Bölüm 2'den itibaren):** Oyuncağın rengine, türüne ve durumuna bakar.
-- **Kutu kapatma (Bölüm 4):** A kutusundaki kutuyu kapatır.
+- **Paket kutusu (Bölüm 4):** A'nın üstündeki açık karton. Program bitince kendiliğinden kapanır.
 
 ## Bloklar
 | Blok | Açıldığı bölüm |
@@ -78,8 +78,8 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 | Koşul seçenekleri: renk, tür, durum | 2 |
 | N kez tekrarla | 3 |
 | Bant boşalana kadar tekrarla | 3 |
-| Sayaç: "sayaç = ___ olsun" (sayıyı öğrenci yazar, yalnızca rakam), "Sayacı artır", sayı karşılaştırma (sayaç = 3 vb.) | 4 |
-| Kutuyu kapat | 4 |
+| "sayaç = ◯" (ovale sayıyı öğrenci yazar, yalnızca rakam) | 4 |
+| Oval "sayaç" bloğu; "◯ kere tekrarla" döngüsünün boşluğuna sürüklenir | 4 |
 
 "Bitir" bloğu yok; program son blokta biter. Başla olmadan program çalışmaz, Defne uyarır.
 
@@ -132,7 +132,23 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 - **Görev 3-1, Aşama 2 · Bant boşalana kadar:** İki sipariş: önce 4, sonra 7 ham plastik; hepsi kırmızı araba olup B'ye gidecek. Çözüm: Başla → Bant boşalana kadar tekrarla { Al, Kalıba dök: araba, Boya: kırmızı, Gönder → B }.
 - **Usta Görevi 3, Karışık Bant:** İki sipariş (5 ve 7 hazır oyuncak, sırası karışık), döngünün içinde koşul: bozuklar C'ye, kırmızılar A'ya, diğerleri B'ye. Dedenin programında iki hata var: "Al" döngünün dışında kalmış ve önce "kırmızı mı?" soruluyor (bozuk kırmızılar A'ya kaçıyor). Akış şemasıyla karşılaştırıp düzeltilir.
 - Defne döngünün programı kısalttığını bir gözlem olarak söyleyebilir; blok sayısı puanı etkilemez.
-- **Test:** 4 soru, 4 şık.
+- **Test:** 4 soru, 4 şık: değişken nedir; sayaç = 4 iken döngü kaç kez döner; değer döngüden sonra verilirse döngü kaç kez döner (0); sayaç = 2 ve iki döngüyle 6 oyuncaktan kaçı bantta kalır (2).
+- **Yansıtma:** "Tekrar tekrar yaptığın bir işi düşün. Kaç kez yapacağını önceden biliyor musun, yoksa bir şey olana kadar mı yapıyorsun?"
+- **Oda canlanınca (Defne):** "Seri Üretim Odası da çalışıyor! Sipariş ne kadar büyük olursa olsun makine yorulmaz."
+
+### Bölüm 4 · Paket ve Sevkiyat Odası: Değişkenler
+- **Hikâye:** Son oda. Kasabaya gidecek kamyon kapıda bekliyor; oyuncaklar 3'lü kutulara konup kamyona yüklenecek. Dedenin paketleme makinesi kutuya kaç oyuncak koyduğunu aklında tutamıyor; programı silinmiş. Defne: "Makinenin aklında bir sayı tutması lazım. Buna sayaç diyelim." Bölüm sonunda kamyon kutularla kasabaya gider (kursun finali).
+- **Tek sayaç:** Bütün bölümde tek bir değişken var, adı "sayaç". Scratch'teki gibi değer verilir: "sayaç = ◯" bloğunda sayıyı öğrenci ovale yazar (yalnızca rakam; harf, eksi, özel karakter girilmez; en çok 3 hane; boş bırakılırsa 0). Değişken, döngünün tekrar sayısı olarak kullanılır: döngü programa konunca "◯ kere tekrarla" olarak gelir, oval "sayaç" bloğu boşluğa sürüklenir (tıklayınca da ilk boş yuvaya girer; boşluktaki ovale tıklayınca çıkar). Boşluk boşken çalıştırılırsa Defne uyarır. Artırma, sıfırlama ve sayı karşılaştırma bu bölümde yok (6. sınıf için sade tutuldu).
+- **Ekipman:** Önceki odaların hepsi. Yeni:
+  - **Paket kutusu** (A'nın üstünde açık karton): A'ya gönderilen oyuncaklar kutuya dizilir. Program bitince kutu kendiliğinden kapanır, kenara dizilir. "Kutuyu kapat" bloğu yok.
+  - **Sayaç göstergesi:** Kutunun üstünde "Sayaç: N" tabelası; her değişimde zıplar.
+  - **Kamyon:** Usta Görevi bitince kapanan kutular kamyona yüklenir; kamyon yola çıkarken saydamlaşarak kaybolur.
+- **Yeni bloklar:** sayaç = ◯ · oval sayaç · ◯ kere tekrarla.
+- **Video:** Değişken bir kutu gibidir, içinde bir sayı saklar. Değer verme; değişkeni döngüde tekrar sayısı olarak kullanma; değer vermenin sırası. Günlük örnek: oyunda skor tutmak.
+- **Görev 4-1, Aşama 1 · Kutuya 4:** 6 oyuncak, kutuya 4 girecek, 2'si bantta kalır. Çözüm: Başla → sayaç = 4 → (sayaç) kere tekrarla { Al, Gönder → A }. sayaç = 3 yazılırsa "Kapanan bir kutuda 3 oyuncak var, 4 olmalıydı."
+- **Görev 4-1, Aşama 2 · Yarı yarıya:** 6 oyuncak; 3'ü A'daki kutuya, 3'ü B'ye. Bant boşalmalı. Çözüm: Başla → sayaç = 3 → (sayaç) kere tekrarla { Al, Gönder → A } → (sayaç) kere tekrarla { Al, Gönder → B }. Aynı değişken iki döngüde kullanılır.
+- **Usta Görevi 4, Sevkiyat:** 8 oyuncak; ilk 5'i A'daki kutuya, kalan 3'ü B'ye. Dedenin programı: Başla → (sayaç) kere tekrarla { Al, Gönder → A } → sayaç = 5 → Bant boşalana kadar { Al, Gönder → A }. İki hata: (1) değer döngüden sonra veriliyor, döngü çalışırken sayaç 0 olduğu için hiç dönmüyor; (2) ikinci döngü de A'ya gönderiyor, bütün 8 oyuncak kutuya giriyor ("Kapanan bir kutuda 8 oyuncak var, 5 olmalıydı."). Düzeltme: "sayaç = 5" döngünün önüne taşınır, ikinci döngüdeki Gönder B'ye çevrilir. Yeni blok eklenmez. Bitince kutu kapanır, kamyon kutuyla yola çıkar.
+- **Test:** 4 soru, 4 şık: değişken nedir; sayaç = 4 iken döngü kaç kez döner; değer döngüden sonra verilirse döngü kaç kez döner (0); sayaç = 2 ve iki döngüyle 6 oyuncaktan kaçı bantta kalır (2).
 - **Yansıtma:** "Tekrar tekrar yaptığın bir işi düşün. Kaç kez yapacağını önceden biliyor musun, yoksa bir şey olana kadar mı yapıyorsun?"
 - **Oda canlanınca (Defne):** "Seri Üretim Odası da çalışıyor! Sipariş ne kadar büyük olursa olsun makine yorulmaz."
 
@@ -148,7 +164,7 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 - **Görev 4-1, Aşama 1 · Saymak:** 5 hazır oyuncak A'ya gidecek; her oyuncakta sayaç 1 artar, bant bitince sayaç 5'i göstermeli. Çözüm: Başla → sayaç = 0 olsun → Bant boşalana kadar { Al, Gönder → A, Sayacı artır }. Adım adım modda sayacın değişimi izlenir.
 - **Görev 4-1, Aşama 2 · 3'lü kutular:** 6 oyuncak, 3'lü 2 kutu. Çözüm: Başla → Bant boşalana kadar { Al, Gönder → A, Sayacı artır, eğer sayaç = 3 mü? ise { Kutuyu kapat, sayaç = 0 olsun } }.
 - **Usta Görevi 4, Sevkiyat:** 8 oyuncak, 2'si bozuk (bant sabit sırada; 2. oyuncak bozuk, böylece birinci hata her denemede görünür). Bozuklar C'ye, sağlamlar A'daki 3'lü kutulara. Dedenin programı: Başla → sayaç = 0 olsun → Bant boşalana kadar { Al, Sayacı artır, eğer bozuk mu? ise Gönder → C değilse Gönder → A, eğer sayaç = 3 mü? ise Kutuyu kapat }. İki hata: "Sayacı artır" bozuklar için de çalışıyor (kutu 3 dolmadan kapanıyor) ve "sayaç = 0 olsun" yalnızca başta çalışıyor (ikinci kutu hiç kapanmıyor). Düzeltme: artır değilse kısmına (Gönder → A'nın arkasına), "sayaç = 0 olsun" Kutuyu kapat'ın arkasına taşınır. Yeni blok eklenmez. Bitince kamyon kutularla yola çıkar.
-- **Test:** 4 soru, 4 şık.
+- **Test:** 4 soru, 4 şık: değişken nedir; sayaç = 4 iken döngü kaç kez döner; değer döngüden sonra verilirse döngü kaç kez döner (0); sayaç = 2 ve iki döngüyle 6 oyuncaktan kaçı bantta kalır (2).
 - **Yansıtma:** Şimdilik yok (hocaya sorulacak). Aday soru: "Günlük hayatta aklında tuttuğun bir sayı düşün (skor, adım sayısı...)."
 - **Oda canlanınca (Defne):** Kursun final cümlesi; kamyon kasabaya gider.
 

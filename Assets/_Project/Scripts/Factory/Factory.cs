@@ -78,7 +78,10 @@ public class Factory : MonoBehaviour
     [Tooltip("Usta Görevi 4 bitince kutuları alıp giden kamyon. Kasası: truckBed.")]
     [SerializeField] GameObject truck;
     [SerializeField] Transform truckBed;
+    [Tooltip("Kamyon giderken saydamlaşsın diye: URP Lit, Transparent (Fade_Transparent.mat). Boşsa küçülerek kaybolur.")]
+    [SerializeField] Material fadeMaterial;
     Vector3 truckRest;
+    readonly Dictionary<Renderer, Material> fadedOriginals = new();
 
     readonly List<Toy> belt = new();
     readonly List<Toy> openBox = new();                // A'daki açık kutudaki oyuncaklar
@@ -195,7 +198,7 @@ public class Factory : MonoBehaviour
         foreach (GameObject b in closedBoxObjects) if (b != null) Destroy(b);
         closedBoxObjects.Clear();
         if (packBox != null) packBox.transform.localScale = Vector3.one;
-        if (truck != null) { truck.transform.position = truckRest; truck.SetActive(false); }
+        if (truck != null) { RestoreFaded(); truck.transform.localScale = Vector3.one; truck.transform.position = truckRest; truck.SetActive(false); }
         LastError = null;
     }
 
@@ -429,9 +432,61 @@ public class Factory : MonoBehaviour
         }
         yield return Tween(0.4f, _ => { });
         Vector3 from = truck.transform.position;
+        // Yola çıkarken saydamlaşarak kaybolur (kutular kasada, onlar da birlikte).
         Vector3 dir = truck.transform.forward;
-        yield return Tween(1.6f, t => truck.transform.position = from + dir * 12f * t * t);
+        var fading = BeginFade(truck);
+        yield return Tween(1.8f, t =>
+        {
+            truck.transform.position = from + dir * 5f * t * t;
+            SetFade(fading, 1f - t);
+        });
         truck.SetActive(false);
+        RestoreFaded();
+        foreach (GameObject b in closedBoxObjects) if (b != null) b.SetActive(false); // kasadaki kutular da gitti
+    }
+
+    // Saydamlaşma: her parçanın materyali, aynı renkte saydam bir kopyayla değişir; bitince eskisi geri gelir.
+    List<(Material mat, Color color)> BeginFade(GameObject root)
+    {
+        var list = new List<(Material, Color)>();
+        foreach (Renderer r in root.GetComponentsInChildren<Renderer>())
+        {
+            Material src = r.sharedMaterial;
+            Color c = src != null && src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : Color.white;
+            if (fadeMaterial == null) continue;
+            if (!fadedOriginals.ContainsKey(r)) fadedOriginals[r] = src;
+            var m = new Material(fadeMaterial);
+            m.SetColor("_BaseColor", c);
+            r.material = m;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // saydamlaşırken gölge ortada kalmasın
+            list.Add((m, c));
+        }
+        return list;
+    }
+
+    void SetFade(List<(Material mat, Color color)> list, float alpha)
+    {
+        if (fadeMaterial == null) { truck.transform.localScale = Vector3.one * Mathf.Max(0.01f, alpha); return; }
+        foreach (var (mat, color) in list)
+        {
+            if (mat == null) continue;
+            Color c = color;
+            c.a = alpha;
+            mat.SetColor("_BaseColor", c);
+        }
+    }
+
+    void RestoreFaded()
+    {
+        foreach (var kv in fadedOriginals)
+        {
+            if (kv.Key == null) continue;
+            Material inst = kv.Key.material;
+            kv.Key.sharedMaterial = kv.Value;
+            kv.Key.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            if (inst != null && inst != kv.Value) Destroy(inst);
+        }
+        fadedOriginals.Clear();
     }
 
     IEnumerator Shrink(Transform t, float to)

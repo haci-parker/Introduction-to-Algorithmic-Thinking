@@ -560,12 +560,26 @@ public partial class TaskScreenUI : MonoBehaviour
             var b = new VisualElement();
             b.AddToClassList("palette-block");
             MakePressable(b, () => new DragInfo { type = t }, () => AddBlock(t));
-            // Yazı ayrı Label'da, yapboz dolgusunun üstünde.
-            var text = new Label(PaletteText(t)) { pickingMode = PickingMode.Ignore };
-            text.AddToClassList("palette-block-text");
-            b.Add(text);
             b.AddToClassList(Category(t));
-            PuzzleShape.Attach(b, t == BlockType.Start);
+            if (t == BlockType.CounterValue)
+            {
+                // Scratch'teki gibi oval değişken: yapboz değil, döngünün boşluğuna oturur.
+                b.AddToClassList("palette-reporter");
+                b.Add(ReporterPill());
+            }
+            else
+            {
+                // Yazı ayrı Label'da, yapboz dolgusunun üstünde.
+                var text = new Label(t == BlockType.SetCounter ? "sayaç =" : PaletteText(t)) { pickingMode = PickingMode.Ignore };
+                text.AddToClassList("palette-block-text");
+                b.Add(text);
+                if (t == BlockType.SetCounter)
+                {
+                    b.AddToClassList("palette-inline");
+                    b.Add(EmptyOval()); // "sayaç = ◯": sayı ovale yazılır
+                }
+                PuzzleShape.Attach(b, t == BlockType.Start);
+            }
             b.userData = t;
             if (previous != null && !previous.Contains(t)) b.AddToClassList("new"); // yeni açılan blok parlar
             palette.Add(b);
@@ -577,6 +591,20 @@ public partial class TaskScreenUI : MonoBehaviour
         if (running || !CanAddBlocks) return;
         ClearMarks();
         palette.Query(className: "palette-block").ForEach(b => b.RemoveFromClassList("new"));
+
+        if (type == BlockType.CounterValue)
+        {
+            // Tıklayınca: programdaki ilk boş döngü boşluğuna oturur.
+            Block hole = program.All().FirstOrDefault(b => b.type == BlockType.Repeat && !b.countFromVar && b.count <= 0);
+            if (hole == null)
+            {
+                Say("Sayaç bloğu döngünün boşluğuna girer. Önce programa bir '( ) kere tekrarla' koy, sonra sayacı boşluğa sürükle.", DefneMood.Calm);
+                return;
+            }
+            hole.countFromVar = true;
+            RebuildProgram();
+            return;
+        }
 
         if (type == BlockType.Start)
         {
@@ -608,7 +636,7 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Paint => Block.Paint(ToyColor.Red),
         BlockType.Send => Block.Send(BinId.A),
         BlockType.Stamp => Block.Stamp(),
-        BlockType.Repeat => Block.Repeat(3),
+        BlockType.Repeat => Level.UsesVariable ? new Block(BlockType.Repeat) { count = 0 } : Block.Repeat(3), // Bölüm 4: boşluklu döngü
         BlockType.SetCounter => Block.SetCounter(0),
         BlockType.If => Block.If(Condition.Of(Level.ConditionChoices[0]), new Block[0]),
         BlockType.IfElse => Block.If(Condition.Of(Level.ConditionChoices[0]), new Block[0], new Block[0]),
@@ -693,8 +721,13 @@ public partial class TaskScreenUI : MonoBehaviour
             AddConditionChips(row, b);
         }
         if (b.type == BlockType.SetCounter) AddNumberField(row, b);
+        if (IsSlotRepeat(b))
+        {
+            label.text = "kere tekrarla";
+            row.Insert(0, VarSlot(b)); // ( ) kere tekrarla
+        }
 
-        string param = ParamText(b);
+        string param = IsSlotRepeat(b) ? null : ParamText(b);
         if (param != null)
         {
             Button chip = null;
@@ -916,10 +949,47 @@ public partial class TaskScreenUI : MonoBehaviour
             ScheduleSave();
         });
         row.Add(field);
+    }
 
-        var olsun = new Label("olsun");
-        olsun.AddToClassList("block-label");
-        row.Add(olsun);
+    // ================= Oval değişken ve döngü boşluğu (Bölüm 4) =================
+    // "( ) kere tekrarla": döngüde boşluk açılır, oval "sayaç" bloğu oraya sürüklenir.
+    // Boşluktaki sayaca tıklamak onu çıkarır (boşluk yeniden açılır).
+
+    static bool IsSlotRepeat(Block b) => b.type == BlockType.Repeat && (b.countFromVar || b.count <= 0);
+
+    static Label ReporterPill()
+    {
+        var pill = new Label("sayaç") { pickingMode = PickingMode.Ignore };
+        pill.AddToClassList("reporter");
+        return pill;
+    }
+
+    static VisualElement EmptyOval()
+    {
+        var o = new VisualElement { pickingMode = PickingMode.Ignore };
+        o.AddToClassList("empty-oval");
+        return o;
+    }
+
+    VisualElement VarSlot(Block b)
+    {
+        var slot = new VisualElement { userData = b };
+        slot.AddToClassList("var-slot");
+        if (b.countFromVar)
+        {
+            slot.AddToClassList("filled");
+            var pill = new Button(() =>
+            {
+                if (running) return;
+                b.countFromVar = false;
+                ClearMarks();
+                RebuildProgram();
+            }) { text = "sayaç" };
+            pill.AddToClassList("reporter");
+            pill.tooltip = "Çıkarmak için tıkla";
+            slot.Add(pill);
+        }
+        return slot;
     }
 
     static string OnlyDigits(string s)
@@ -1038,7 +1108,8 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Increment => "Sayacı artır",
         BlockType.ResetCounter => "Sayacı sıfırla",
         BlockType.CloseBox => "Kutuyu kapat",
-        BlockType.SetCounter => "sayaç = … olsun",
+        BlockType.SetCounter => "sayaç = ( )",
+        BlockType.CounterValue => "sayaç",
         _ => t.ToString()
     };
 
@@ -1047,7 +1118,7 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Mold => "Kalıba dök:",
         BlockType.Paint => "Boya:",
         BlockType.Send => "Gönder →",
-        BlockType.Repeat => "Tekrarla:",
+        BlockType.Repeat => b.countFromVar ? "sayaç kere tekrarla" : b.count <= 0 ? "( ) kere tekrarla" : "Tekrarla:",
         BlockType.If or BlockType.IfElse => "eğer",
         BlockType.SetCounter => "sayaç =",
         _ => b.Label
@@ -1058,7 +1129,7 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Mold => TrNames.Of(b.toyType),
         BlockType.Paint => TrNames.WithSymbol(b.color), // renk körlüğü: "kırmızı (üçgen)"
         BlockType.Send => b.bin.ToString(),
-        BlockType.Repeat => b.count + " kez",
+        BlockType.Repeat => b.countFromVar || b.count <= 0 ? null : b.count + " kez",
         _ => null
     };
 
@@ -1069,7 +1140,7 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Mold or BlockType.Stamp => "cat-mold", // damga, kalıp presiyle aynı makine
         BlockType.Paint => "cat-paint",
         BlockType.Send => "cat-send",
-        BlockType.Increment or BlockType.ResetCounter or BlockType.SetCounter => "cat-var",
+        BlockType.Increment or BlockType.ResetCounter or BlockType.SetCounter or BlockType.CounterValue => "cat-var",
         BlockType.CloseBox => "cat-send", // paket kutusu A'da
         _ => "cat-control"
     };

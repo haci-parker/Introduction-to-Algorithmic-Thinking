@@ -16,8 +16,8 @@ MonoBehaviour:
   stageName: "A\u015Fama 1"
   isMaster: 0
   cardTitle: "Bug\xFCn\xFCn i\u015Fi"
-  cardText: "5 oyuncak paket kutusuna (A) gidecek. Makine her oyuncakta sayac\u0131
-    1 art\u0131rs\u0131n: i\u015F bitince saya\xE7 5'i g\xF6stermeli."
+  cardText: "Kutuya 4 oyuncak girecek. \xD6nce sayaca 4 ver, sonra d\xF6ng\xFC 'saya\xE7'
+    kere d\xF6ns\xFCn. \u0130\u015F bitince kutu kendili\u011Finden kapan\u0131r."
   belt:
   - type: 2
     color: 1
@@ -33,6 +33,9 @@ MonoBehaviour:
     condition: 0
   - type: 3
     color: 1
+    condition: 0
+  - type: 1
+    color: 3
     condition: 0
   goal:
     bins:
@@ -60,40 +63,34 @@ MonoBehaviour:
       count: 1
       condition: 0
       stamped: 0
-    - bin: 0
-      type: 3
-      color: 1
-      count: 1
-      condition: 0
-      stamped: 0
-    requireEmptyBelt: 1
-    counter: 5
-    closedBoxes: -1
-    boxSize: 0
+    requireEmptyBelt: 0
+    counter: -1
+    closedBoxes: 1
+    boxSize: 4
   repeatForEachToy: 0
   shuffleBelt: 0
   rounds: []
   stepLimit: 500
-  targetBlockCount: 6
-  palette: 000000000d00000001000000040000000700000008000000
+  targetBlockCount: 5
+  palette: 000000000d0000000e000000060000000100000004000000
   conditionOptions: []
   allowLogic: 0
   starterProgramJson: 
-  intro: "Son oda: Paket ve Sevkiyat Odas\u0131! Kap\u0131da kamyon bekliyor. Oyuncaklar
-    3'l\xFC kutulara konacak ama dedemin paketleme makinesi kutuya ka\xE7 oyuncak
-    koydu\u011Funu akl\u0131nda tutam\u0131yor."
+  intro: "Son oda: Paket ve Sevkiyat Odas\u0131! Kap\u0131da kamyon bekliyor. Dedemin
+    paketleme makinesi kutuya ka\xE7 oyuncak koyaca\u011F\u0131n\u0131 akl\u0131nda
+    tutam\u0131yor."
   introAction: "Makinenin akl\u0131nda bir say\u0131 tutmas\u0131 laz\u0131m. Buna
-    de\u011Fi\u015Fken denir, bizimkinin ad\u0131 saya\xE7! Kutunun \xFCst\xFCndeki
-    tabelada g\xF6r\xFCn\xFCyor. 'saya\xE7 = ___ olsun' blo\u011Funda say\u0131y\u0131
-    sen yazars\u0131n, 'Sayac\u0131 art\u0131r' say\u0131ya 1 ekler."
-  success: "Saya\xE7 5! Makine her oyunca\u011F\u0131 sayd\u0131. Saya\xE7 bir de\u011Fi\u015Fken:
-    i\xE7inde bir say\u0131 sakl\u0131yor ve bu say\u0131 de\u011Fi\u015Febiliyor."
+    de\u011Fi\u015Fken denir, bizimkinin ad\u0131 saya\xE7! 'saya\xE7 = ( )' blo\u011Funda
+    ovale say\u0131y\u0131 sen yaz. D\xF6ng\xFCy\xFC koyunca a\xE7\u0131lan bo\u015Flu\u011Fa
+    oval saya\xE7 blo\u011Funu s\xFCr\xFCkle."
+  success: "Kutuda tam 4 oyuncak! D\xF6ng\xFC, sayac\u0131n akl\u0131ndaki say\u0131
+    kadar d\xF6nd\xFC. Saya\xE7 bir de\u011Fi\u015Fken: i\xE7inde bir say\u0131 sakl\u0131yor."
   hints:
-  - "Her oyuncak kutuya girince saya\xE7 ka\xE7 artmal\u0131? Ad\u0131m ad\u0131m
-    \xE7al\u0131\u015Ft\u0131r\u0131p tabelay\u0131 izle."
-  - "Parlayan blok 'Sayac\u0131 art\u0131r'. Onu d\xF6ng\xFCn\xFCn i\xE7ine, G\xF6nder'in
-    arkas\u0131na koy."
-  - "Ba\u015Fla \u2192 saya\xE7 = 0 olsun \u2192 Bant bo\u015Falana kadar tekrarla
-    { Al \u2192 G\xF6nder \u2192 A \u2192 Sayac\u0131 art\u0131r }."
-  hintBlock: 8
+  - "D\xF6ng\xFC ka\xE7 kez d\xF6nmeli? O say\u0131y\u0131 sayaca ver, d\xF6ng\xFC
+    de sayaca baks\u0131n."
+  - "Parlayan blok oval 'saya\xE7'. D\xF6ng\xFCy\xFC programa koy, sonra sayac\u0131
+    d\xF6ng\xFCdeki bo\u015F ovale s\xFCr\xFCkle."
+  - "Ba\u015Fla \u2192 saya\xE7 = 4 \u2192 saya\xE7 kere tekrarla { Al \u2192 G\xF6nder
+    \u2192 A }."
+  hintBlock: 14
   flowchart: []

@@ -132,6 +132,7 @@ public static class TaskSceneBuilder
         so.FindProperty("tapeMaterial").objectReferenceValue = m["Tape"];
         so.FindProperty("truck").objectReferenceValue = truck;
         so.FindProperty("truckBed").objectReferenceValue = truckBed;
+        so.FindProperty("fadeMaterial").objectReferenceValue = FadeMat();
         so.ApplyModifiedPropertiesWithoutUndo();
 
         Interpreter interpreter = factoryRoot.AddComponent<Interpreter>();
@@ -333,6 +334,31 @@ public static class TaskSceneBuilder
     }
 
     // URP Unlit materyal; transparent ise alfa karışımlı, derinliğe yazmaz (ışın için).
+    // Kamyon kaybolurken kullanılan saydam Lit materyal. Asset olarak durur ki WebGL derlemesinde
+    // saydam Lit shader varyantı silinmesin (çalışırken yalnızca kopyası kullanılır).
+    static Material FadeMat()
+    {
+        string path = $"{MaterialDir}/Fade_Transparent.mat";
+        Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        Shader lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+        if (mat == null)
+        {
+            mat = new Material(lit);
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        mat.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.5f));
+        mat.SetFloat("_Surface", 1f);
+        mat.SetFloat("_Blend", 0f);
+        mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        mat.SetFloat("_ZWrite", 0f);
+        mat.SetOverrideTag("RenderType", "Transparent");
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
     static Material UnlitMat(string name, Color color, bool transparent)
     {
         string path = $"{MaterialDir}/{name}.mat";

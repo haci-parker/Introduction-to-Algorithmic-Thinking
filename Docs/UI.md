@@ -63,7 +63,7 @@ Her ekranın üstünde ince bir ilerleme çubuğu: **Kazanım · Video · Görev
 ## Adım adım modu
 - "Adım adım"a basınca program başlar ama ilk blokta durur; sıradaki blok çerçeveyle işaretlenir. Düğmenin adı "Sonraki adım" olur; her basışta bir blok çalışır ve durur.
 - İstenince "Çalıştır" ile kalan kısım normal hızda biter; "Sıfırla" ile baştan alınır. Hata olursa o blokta durur.
-- Bölüm 2: koşul bloğunun yanında kısa "evet / hayır" etiketi. Bölüm 3: "Tekrar 3 / 10". Bölüm 4: A'daki paket kutusunun üstünde "Sayaç: N" tabelası; her değişimde zıplar.
+- Bölüm 2: koşul bloğunun yanında kısa "evet / hayır" etiketi. Bölüm 3: "Tekrar 3 / 10". Bölüm 4: A'daki paket kutusunun üstünde "Sayaç: N" tabelası; her değişimde zıplar. Palette "sayaç = ◯" (gri, içinde boş oval) ve turuncu oval "sayaç" bloğu var; döngü "◯ kere tekrarla" olarak gelir, oval sayaç boşluğa sürüklenince boşluk vurgulanır.
 - İlk açılışta Defne tanıtır: "Bu düğmeyle makineleri tek tek çalıştırabiliriz. Her basışta bir adım ilerleriz."
 
 ## Defne'nin tepki şiddeti

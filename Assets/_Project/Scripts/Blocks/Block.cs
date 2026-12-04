@@ -18,6 +18,7 @@ public enum BlockType
     IfElse,          // Eğer condition ise { body } değilse { elseBody } (Scratch'teki iki ağızlı blok)
     CloseBox,        // Kutuyu kapat (Bölüm 4): A'daki paket kutusu kapanır, yerine boş kutu gelir
     SetCounter,      // sayaç = count olsun (Bölüm 4, Scratch'teki "değişkeni ... yap"). Sayıyı öğrenci yazar.
+    CounterValue,    // Oval "sayaç" değişken bloğu (Bölüm 4). Programa konmaz; "( ) kere tekrarla" boşluğuna sürüklenir.
 }
 
 /// <summary>
@@ -33,6 +34,7 @@ public class Block
     public BinId bin;
     public int count;
     public Condition condition;
+    public bool countFromVar; // Bölüm 4: Tekrarla'nın sayısı yerine oval "sayaç" bloğu konmuş (tur sayısı = sayacın değeri)
     public bool locked;   // görevin verdiği hazır blok (Usta Görevi tarifi): silinmez, taşınır ve ayarı değişir
 
     [NonSerialized] public List<Block> body = new();
@@ -63,6 +65,10 @@ public class Block
     public static Block Repeat(int n, params Block[] body) =>
         new(BlockType.Repeat) { count = n, body = new List<Block>(body) };
 
+    /// <summary>Bölüm 4: "sayaç kere tekrarla" (tur sayısı sayacın değeri).</summary>
+    public static Block RepeatVar(params Block[] body) =>
+        new(BlockType.Repeat) { countFromVar = true, body = new List<Block>(body) };
+
     public static Block RepeatUntilEmpty(params Block[] body) =>
         new(BlockType.RepeatUntilEmpty) { body = new List<Block>(body) };
 
@@ -85,12 +91,13 @@ public class Block
         BlockType.Send => "Gönder → " + bin,
         BlockType.If or BlockType.IfElse => "Eğer " + condition?.Label + " ise",
         BlockType.Stamp => "Damga vur",
-        BlockType.Repeat => count + " kez tekrarla",
+        BlockType.Repeat => countFromVar ? "sayaç kere tekrarla" : count <= 0 ? "( ) kere tekrarla" : count + " kez tekrarla",
         BlockType.RepeatUntilEmpty => "Bant boşalana kadar tekrarla",
         BlockType.Increment => "Sayacı artır",
         BlockType.ResetCounter => "Sayacı sıfırla",
         BlockType.CloseBox => "Kutuyu kapat",
-        BlockType.SetCounter => "sayaç = " + count + " olsun",
+        BlockType.SetCounter => "sayaç = " + count,
+        BlockType.CounterValue => "sayaç",
         _ => type.ToString()
     };
 }

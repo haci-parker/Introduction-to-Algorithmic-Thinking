@@ -16,109 +16,90 @@ MonoBehaviour:
   stageName: "A\u015Fama 2"
   isMaster: 0
   cardTitle: "Bug\xFCn\xFCn i\u015Fi"
-  cardText: "6 oyuncak geliyor. Her kutuya 3 oyuncak girecek: saya\xE7 3 olunca kutuyu
-    kapat. \u0130ki kutu da kapanmal\u0131!"
+  cardText: "6 oyuncak geliyor: 3'\xFC A'daki kutuya, 3'\xFC B'ye. Say\u0131y\u0131
+    bir kez yaz, iki d\xF6ng\xFCde de sayac\u0131 kullan!"
   belt:
-  - type: 1
-    color: 1
-    condition: 0
-  - type: 1
-    color: 3
-    condition: 0
   - type: 2
-    color: 2
+    color: 1
     condition: 0
   - type: 3
-    color: 1
+    color: 3
+    condition: 0
+  - type: 1
+    color: 2
     condition: 0
   - type: 2
     color: 3
     condition: 0
   - type: 3
-    color: 2
+    color: 1
+    condition: 0
+  - type: 1
+    color: 3
     condition: 0
   goal:
     bins:
     - bin: 0
-      type: 1
+      type: 2
       color: 1
       count: 1
       condition: 0
       stamped: 0
     - bin: 0
-      type: 1
+      type: 3
       color: 3
       count: 1
       condition: 0
       stamped: 0
     - bin: 0
-      type: 2
+      type: 1
       color: 2
       count: 1
       condition: 0
       stamped: 0
-    - bin: 0
+    - bin: 1
+      type: 2
+      color: 3
+      count: 1
+      condition: 0
+      stamped: 0
+    - bin: 1
       type: 3
       color: 1
       count: 1
       condition: 0
       stamped: 0
-    - bin: 0
-      type: 2
+    - bin: 1
+      type: 1
       color: 3
-      count: 1
-      condition: 0
-      stamped: 0
-    - bin: 0
-      type: 3
-      color: 2
       count: 1
       condition: 0
       stamped: 0
     requireEmptyBelt: 1
     counter: -1
-    closedBoxes: 2
+    closedBoxes: 1
     boxSize: 3
   repeatForEachToy: 0
   shuffleBelt: 0
   rounds: []
   stepLimit: 500
   targetBlockCount: 8
-  palette: 000000000100000004000000070000000d00000008000000050000000c000000
-  conditionOptions:
-  - kind: 3
-    color: 0
-    toyType: 0
-    toyCondition: 0
-    compare: 0
-    number: 2
-  - kind: 3
-    color: 0
-    toyType: 0
-    toyCondition: 0
-    compare: 0
-    number: 3
-  - kind: 3
-    color: 0
-    toyType: 0
-    toyCondition: 0
-    compare: 0
-    number: 4
+  palette: 000000000d0000000e000000060000000100000004000000
+  conditionOptions: []
   allowLogic: 0
   starterProgramJson: 
-  intro: "\u015Eimdi 3'l\xFC kutular! Makine sayaca bak\u0131p karar verecek: 'saya\xE7
-    = 3 m\xFC?'"
-  introAction: "Kutu kapan\u0131nca yeni bo\u015F kutu gelir. Yeni kutuyu ba\u015Ftan
-    saymak i\xE7in sayaca yeniden 0 ver: 'saya\xE7 = 0 olsun'."
-  success: "\u0130ki kutu, \xFC\xE7er oyuncak! Saya\xE7 her kutuda 0'dan ba\u015Flad\u0131.
-    \u015Eimdi Usta G\xF6revi: Sevkiyat!"
+  intro: "De\u011Fi\u015Fkenin g\xFCzel yan\u0131: bir say\u0131y\u0131 bir kez yazars\u0131n,
+    bir\xE7ok yerde kullan\u0131rs\u0131n."
+  introAction: "Sipari\u015F de\u011Fi\u015Firse yaln\u0131zca sayac\u0131n de\u011Ferini
+    de\u011Fi\u015Ftirmen yeter, iki d\xF6ng\xFC de ona uyar."
+  success: "A'da 3, B'de 3! Yar\u0131n sipari\u015F 4'l\xFC olursa yaln\u0131zca
+    'saya\xE7 = 4' yazman yeter. \u015Eimdi Usta G\xF6revi: Sevkiyat!"
   hints:
-  - "Birinci kutu kapan\u0131nca saya\xE7 ka\xE7 olmal\u0131? Yeni kutu i\xE7in saya\xE7
-    0'dan ba\u015Flamazsa ne olur?"
-  - "Parlayan blok 'saya\xE7 = ___ olsun'. Kutucu\u011Fa 0 yaz, 'E\u011Fer saya\xE7
-    = 3 m\xFC?' blo\u011Funun i\xE7ine, 'Kutuyu kapat'\u0131n arkas\u0131na koy."
-  - "Ba\u015Fla \u2192 Bant bo\u015Falana kadar { Al \u2192 G\xF6nder \u2192 A \u2192
-    Sayac\u0131 art\u0131r \u2192 E\u011Fer saya\xE7 = 3 m\xFC? ise { Kutuyu kapat
-    \u2192 saya\xE7 = 0 olsun } }."
-  hintBlock: 13
+  - "\u0130ki d\xF6ng\xFC de ayn\u0131 say\u0131da d\xF6nmeli. O say\u0131y\u0131
+    nereye yazars\u0131n?"
+  - "Parlayan blok oval 'saya\xE7'. \u0130ki d\xF6ng\xFCn\xFCn bo\u015Flu\u011Funa
+    da sayac\u0131 s\xFCr\xFCkle."
+  - "Ba\u015Fla \u2192 saya\xE7 = 3 \u2192 saya\xE7 kere tekrarla { Al \u2192 G\xF6nder
+    \u2192 A } \u2192 saya\xE7 kere tekrarla { Al \u2192 G\xF6nder \u2192 B }."
+  hintBlock: 14
   flowchart: []

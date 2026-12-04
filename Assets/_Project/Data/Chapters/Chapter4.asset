@@ -18,9 +18,10 @@ MonoBehaviour:
   topic: "De\u011Fi\u015Fkenler"
   outcomes:
   - "De\u011Fi\u015Fkenin bir de\u011Feri akl\u0131nda tuttu\u011Funu a\xE7\u0131klar."
-  - "De\u011Fi\u015Fkene de\u011Fer verir ve de\u011Ferini art\u0131r\u0131r."
-  - "De\u011Fi\u015Fkenin de\u011Ferine g\xF6re karar verir."
-  - "De\u011Fi\u015Fkeni d\xF6ng\xFC ve ko\u015Fulla birlikte kullan\u0131r."
+  - "De\u011Fi\u015Fkene de\u011Fer verir."
+  - "De\u011Fi\u015Fkeni d\xF6ng\xFCn\xFCn tekrar say\u0131s\u0131 olarak kullan\u0131r."
+  - "De\u011Fer vermenin s\u0131ras\u0131n\u0131n sonucu nas\u0131l de\u011Fi\u015Ftirdi\u011Fini
+    a\xE7\u0131klar."
   videoFile: bolum4.mp4
   levels:
   - {fileID: 11400000, guid: ae2f189ada8ce42a5ab15a01269aa671, type: 2}
@@ -34,8 +35,9 @@ MonoBehaviour:
   quizHandOver: "Son notlar\u0131m! Paket ve Sevkiyat Odas\u0131'nda \xF6\u011Frendiklerimi
     yazd\u0131m. Do\u011Fru cevaplar\u0131 i\u015Faretler misin?"
   quiz:
-  - prompt: "Oyun oynarken skorun her puanda artar ve akl\u0131nda tutulur. Programda
-      bir de\u011Feri akl\u0131nda tutan ve de\u011Fi\u015Febilen \u015Feye ne denir?"
+  - prompt: "Oyun oynarken skorun akl\u0131nda tutulur ve de\u011Fi\u015Febilir.
+      Programda bir de\u011Feri akl\u0131nda tutan ve de\u011Fi\u015Febilen \u015Feye
+      ne denir?"
     figure: 0
     figureLines: []
     options:
@@ -52,52 +54,55 @@ MonoBehaviour:
       diyoruz."
     - "Ak\u0131\u015F \u015Femas\u0131 program\u0131n \xE7izimidir. Bir de\u011Feri
       akl\u0131nda tutan \u015Feye de\u011Fi\u015Fken diyoruz."
-  - prompt: "Program: Ba\u015Fla \u2192 saya\xE7 = 0 olsun \u2192 Tekrarla: 4 kez
-      { Sayac\u0131 art\u0131r }. Program bitince saya\xE7 ka\xE7 olur?"
+  - prompt: "Program: Ba\u015Fla \u2192 saya\xE7 = 4 \u2192 saya\xE7 kere tekrarla
+      { Al \u2192 G\xF6nder \u2192 A }. Bantta 7 oyuncak var. A'ya ka\xE7 oyuncak
+      gider?"
+    figure: 0
+    figureLines: []
+    options:
+    - 1
+    - 3
+    - 4
+    - 7
+    correct: 2
+    explanations:
+    - "D\xF6ng\xFC bir kez de\u011Fil, saya\xE7 kadar d\xF6ner: 4."
+    - "Saya\xE7 4, d\xF6ng\xFC 4 kez d\xF6ner: 4 oyuncak."
+    - "Do\u011Fru! D\xF6ng\xFC sayac\u0131n de\u011Feri kadar, 4 kez d\xF6ner."
+    - "D\xF6ng\xFC bant bitene kadar de\u011Fil, saya\xE7 kadar d\xF6ner: 4. Bantta
+      3 oyuncak kal\u0131r."
+  - prompt: "Program: Ba\u015Fla \u2192 saya\xE7 kere tekrarla { Al \u2192 G\xF6nder
+      \u2192 A } \u2192 saya\xE7 = 3. Saya\xE7 ba\u015Fta 0. D\xF6ng\xFC ka\xE7 kez
+      d\xF6ner?"
     figure: 0
     figureLines: []
     options:
     - 0
     - 1
+    - 3
     - 4
-    - 5
-    correct: 2
-    explanations:
-    - "Saya\xE7 0'dan ba\u015Flar ama d\xF6ng\xFC onu 4 kez art\u0131r\u0131r: 4."
-    - "D\xF6ng\xFC bir kez de\u011Fil 4 kez d\xF6ner, her turda 1 ekler: 4."
-    - "Do\u011Fru! 0'dan ba\u015Flar, 4 kez 1 eklenir: 4."
-    - "Saya\xE7 \xF6nce 0 olur, sonra 4 kez artar: 4, 5 de\u011Fil."
-  - prompt: "Saya\xE7 3 olunca kutu kapan\u0131yor. Birinci kutu do\u011Fru kapan\u0131yor
-      ama ikinci kutu hi\xE7 kapanm\u0131yor. Ne unutulmu\u015F?"
-    figure: 0
-    figureLines: []
-    options:
-    - "Kutu kapan\u0131nca 'saya\xE7 = 0 olsun' demek"
-    - "Sayac\u0131 art\u0131rmak"
-    - Kutuyu kapatmak
-    - "Oyunca\u011F\u0131 almak"
     correct: 0
     explanations:
-    - "Evet! Saya\xE7 yeniden 0 olmazsa 4, 5, 6 diye gider; bir daha hi\xE7 3 olmaz."
-    - "Saya\xE7 art\u0131yor, yoksa birinci kutu da kapanmazd\u0131. Sorun: kutu
-      kapan\u0131nca saya\xE7 yeniden 0 olmuyor."
-    - "Birinci kutu kapand\u0131\u011F\u0131na g\xF6re Kutuyu kapat blo\u011Fu var.
-      Sorun: saya\xE7 yeniden 0 olmuyor."
-    - "Oyuncaklar kutuya giriyor, al\u0131n\u0131yorlar demek. Sorun: saya\xE7 yeniden
-      0 olmuyor."
-  - prompt: "Program s\u0131rayla \u015Funlar\u0131 yap\u0131yor: saya\xE7 = 5 olsun
-      \u2192 Sayac\u0131 art\u0131r \u2192 Sayac\u0131 art\u0131r. Saya\xE7 ka\xE7
-      olur?"
+    - "Do\u011Fru! D\xF6ng\xFC \xE7al\u0131\u015F\u0131rken saya\xE7 daha 0; 'saya\xE7
+      = 3' d\xF6ng\xFCden sonra geliyor."
+    - "D\xF6ng\xFC ba\u015Flarken saya\xE7 0, hi\xE7 d\xF6nmez. De\u011Fer vermek
+      d\xF6ng\xFCden \xF6nce olmal\u0131."
+    - "3 de\u011Feri d\xF6ng\xFC bittikten sonra veriliyor. D\xF6ng\xFC \xE7al\u0131\u015F\u0131rken
+      saya\xE7 0'd\u0131."
+    - "D\xF6ng\xFC ba\u015Flarken saya\xE7 0, hi\xE7 d\xF6nmez."
+  - prompt: "Bantta 6 oyuncak var. Program: saya\xE7 = 2 \u2192 saya\xE7 kere tekrarla
+      { Al \u2192 G\xF6nder \u2192 A } \u2192 saya\xE7 kere tekrarla { Al \u2192
+      G\xF6nder \u2192 B }. Bantta ka\xE7 oyuncak kal\u0131r?"
     figure: 0
     figureLines: []
     options:
+    - 0
     - 2
-    - 5
+    - 4
     - 6
-    - 7
-    correct: 3
+    correct: 1
     explanations:
-    - "Saya\xE7 0'dan de\u011Fil 5'ten ba\u015Fl\u0131yor: 5, sonra 6, sonra 7."
-    - "5 ba\u015Flang\u0131\xE7 de\u011Feri; iki kez art\u0131nca 7 olur."
-    - "Saya\xE7 iki kez art\u0131yor, bir kez de\u011Fil: 5 \u2192 6 \u2192 7."
-    - "Do\u011Fru! \xD6nce 5 olur, iki kez 1 eklenince 7."
+    - "\u0130ki d\xF6ng\xFC de 2 kez d\xF6ner: 4 oyuncak gider, 2 kal\u0131r."
+    - "Do\u011Fru! 2 oyuncak A'ya, 2 oyuncak B'ye: 6 - 4 = 2."
+    - "\u0130ki d\xF6ng\xFC var, ikisi de 2 kez d\xF6ner: 4 oyuncak gider, 2 kal\u0131r."
+    - "D\xF6ng\xFCler oyuncak al\u0131yor: 4 oyuncak gider, 2 kal\u0131r."

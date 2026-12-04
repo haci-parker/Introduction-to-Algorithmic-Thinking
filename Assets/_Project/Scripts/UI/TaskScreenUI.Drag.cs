@@ -43,6 +43,7 @@ public partial class TaskScreenUI
     VisualElement dragGhost, dropPreview;
     DropSpot? dropTarget;
     Vector2 lastPointer;
+    VisualElement slotTarget; // oval sayaç sürüklenirken üzerinde durulan döngü boşluğu
 
     void RegisterDragHandlers()
     {
@@ -112,6 +113,15 @@ public partial class TaskScreenUI
         dragGhost = new VisualElement { pickingMode = PickingMode.Ignore };
         dragGhost.AddToClassList("drag-ghost");
         dragGhost.AddToClassList(Category(info.type));
+        if (info.type == BlockType.CounterValue)
+        {
+            // Oval sayaç: yapboz gölgesi yok, yalnızca oval.
+            dragGhost.AddToClassList("reporter-ghost");
+            dragGhost.Add(ReporterPill());
+            uiRoot.Add(dragGhost);
+            dropSpots.Clear();
+            return;
+        }
         PuzzleShape.Attach(dragGhost, info.type == BlockType.Start);
         string text = info.block != null
             ? (MainText(info.block) + " " + (ParamText(info.block) ?? "")).Trim()
@@ -169,6 +179,7 @@ public partial class TaskScreenUI
         pressedEl?.RemoveFromClassList("pressed");
         dragGhost = null;
         dropTarget = null;
+        SetSlotTarget(null);
         ClampScroll();
         drag = null;
         pressedEl = null;
@@ -229,6 +240,19 @@ public partial class TaskScreenUI
 
     void UpdateDropTarget(Vector2 pos)
     {
+        if (drag.type == BlockType.CounterValue)
+        {
+            // Oval sayaç yalnızca döngü boşluklarına bırakılır: imlecin altındaki (biraz payla) boşluk.
+            VisualElement hit = null;
+            programArea.Query(className: "var-slot").ForEach(s =>
+            {
+                Rect r = s.worldBound;
+                r.xMin -= 14f; r.xMax += 14f; r.yMin -= 12f; r.yMax += 12f;
+                if (hit == null && r.Contains(pos)) hit = s;
+            });
+            SetSlotTarget(hit);
+            return;
+        }
         Rect area = programScroll.worldBound;
         bool over = pos.x > area.xMin - 30f && pos.x < area.xMax + 30f && pos.y > area.yMin - 30f && pos.y < area.yMax + 30f;
         if (!over || dropSpots.Count == 0) { SetDropTarget(null); return; }
@@ -278,8 +302,28 @@ public partial class TaskScreenUI
         container.Insert(Mathf.Min(s.index, container.childCount), dropPreview);
     }
 
+    void SetSlotTarget(VisualElement slot)
+    {
+        if (slotTarget == slot) return;
+        slotTarget?.RemoveFromClassList("slot-hover");
+        slotTarget = slot;
+        slotTarget?.AddToClassList("slot-hover");
+    }
+
     void Drop(Vector2 pos)
     {
+        if (drag.type == BlockType.CounterValue)
+        {
+            if (slotTarget?.userData is Block loop)
+            {
+                loop.countFromVar = true;
+                ClearMarks();
+                RebuildProgram();
+            }
+            else if (programScroll.worldBound.Contains(pos))
+                Say("Sayaç bloğunu döngüdeki boş ovale bırak.", DefneMood.Calm);
+            return;
+        }
         if (dropTarget is not DropSpot s)
         {
             // Programda Başla varken bir Başla daha bırakıldıysa Defne açıklasın.

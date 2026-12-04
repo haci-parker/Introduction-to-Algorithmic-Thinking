@@ -1026,6 +1026,7 @@
 .root .cond-result,
 .root .loop-turn,
 .root .counter-sign,
+.root .reporter,
 .root .else-label,
 .root .defne-name,
 .root .btn,
@@ -1630,8 +1631,8 @@
 }
 
 .number-field > .unity-text-field__input {
-    padding: 3px 10px;
-    border-radius: 12px;
+    padding: 3px 14px;
+    border-radius: 999px; /* oval: sayaç = ( ) */
     border-width: 2px;
     border-color: rgb(255, 214, 92);
     background-color: rgba(255, 255, 255, 0.95);
@@ -1644,4 +1645,65 @@
 .number-field:focus > .unity-text-field__input,
 .number-field > .unity-text-field__input:focus {
     border-color: rgb(226, 160, 40);
+}
+
+/* Bölüm 4: oval "sayaç" değişkeni (Scratch'teki gibi) */
+.reporter, .reporter:hover {
+    margin: 0;
+    padding: 4px 16px;
+    border-radius: 999px;
+    border-width: 2px;
+    border-color: rgb(196, 112, 20);
+    background-color: rgb(255, 160, 40);
+    color: rgb(255, 255, 255);
+    font-size: 18px;
+    -unity-text-align: middle-center;
+}
+
+.palette-reporter {
+    padding: 2px 4px;
+    flex-direction: row;
+}
+
+.palette-inline {
+    flex-direction: row;
+    align-items: center;
+}
+
+.empty-oval {
+    width: 44px;
+    height: 26px;
+    margin-left: 8px;
+    border-radius: 999px;
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.9);
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* "( ) kere tekrarla" döngüsündeki boşluk */
+.var-slot {
+    min-width: 64px;
+    height: 30px;
+    margin-right: 8px;
+    border-radius: 999px;
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.95);
+    background-color: rgba(255, 255, 255, 0.3);
+    justify-content: center;
+    align-items: center;
+}
+
+.var-slot.filled {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.var-slot.slot-hover {
+    border-color: rgb(255, 214, 92);
+    background-color: rgba(255, 214, 92, 0.6);
+    scale: 1.12 1.12;
+}
+
+.reporter-ghost {
+    padding: 0;
 }

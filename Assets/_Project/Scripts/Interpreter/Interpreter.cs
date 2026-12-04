@@ -134,6 +134,9 @@ public class Interpreter : MonoBehaviour
             yield return RunList(rest);
         }
 
+        // Bölüm 4: program bitince A'daki paket kutusu kendiliğinden kapanır.
+        if (!Aborted && factory.OpenBoxCount > 0) yield return Command(null, factory.CloseBox());
+
         result.stopped = stopRequested;
         result.finished = !Aborted;
         IsRunning = false;
@@ -205,14 +208,22 @@ public class Interpreter : MonoBehaviour
             }
 
             case BlockType.Repeat:
-                yield return WaitStep();
-                for (int i = 0; i < b.count && !Aborted; i++)
+            {
+                if (!b.countFromVar && b.count <= 0)
                 {
-                    OnLoopTurn?.Invoke(b, i + 1, b.count);
+                    Fail(b, "Döngünün boşluğu boş. Oval sayaç bloğunu döngünün boşluğuna sürükle.");
+                    yield break;
+                }
+                int times = b.countFromVar ? Counter : b.count; // tur sayısı başta bir kez okunur
+                yield return WaitStep();
+                for (int i = 0; i < times && !Aborted; i++)
+                {
+                    OnLoopTurn?.Invoke(b, i + 1, times);
                     yield return RunList(b.body);
                     yield return null; // boş gövdede bile her turda bir kare bekle
                 }
                 yield break;
+            }
 
             case BlockType.RepeatUntilEmpty:
                 yield return WaitStep();

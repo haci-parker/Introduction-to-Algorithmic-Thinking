@@ -79,7 +79,11 @@ public class LevelData : ScriptableObject
     public bool UsesConditions => palette.Contains(BlockType.If) || palette.Contains(BlockType.IfElse);
 
     /// <summary>Bölüm 4: sayaç ve paket kutusu (tabela ve karton görünür).</summary>
-    public bool UsesCounter => palette.Contains(BlockType.Increment) || palette.Contains(BlockType.ResetCounter) || palette.Contains(BlockType.CloseBox);
+    public bool UsesCounter => palette.Contains(BlockType.Increment) || palette.Contains(BlockType.ResetCounter) ||
+                               palette.Contains(BlockType.CloseBox) || palette.Contains(BlockType.SetCounter) || palette.Contains(BlockType.CounterValue);
+
+    /// <summary>Bölüm 4: döngünün sayısı yerine boşluk açılır, oval "sayaç" bloğu oraya sürüklenir.</summary>
+    public bool UsesVariable => palette.Contains(BlockType.CounterValue);
 
     /// <summary>Tarayıcı yalnızca oyuncağa bakan bir koşul seçeneği varsa gerekir ("sayaç = 3 mü?" bakmaz).</summary>
     public bool UsesScanner => UsesConditions && ConditionChoices.Exists(c => c.NeedsToy);

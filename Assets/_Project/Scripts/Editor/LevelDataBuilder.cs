@@ -922,9 +922,10 @@ public static class LevelDataBuilder
         EnsureFolder(LevelDir);
         EnsureFolder(ChapterDir);
 
-        // Eski sürüm ("Sayacı sıfırla" bloklu) varsa yeni "sayaç = ___ olsun" sürümüyle baştan üret.
+        // Eski sürüm (artır / sıfırla / kutuyu kapat bloklu) varsa yeni oval sayaçlı sürümle baştan üret.
         var oldA2 = AssetDatabase.LoadAssetAtPath<LevelData>(LevelDir + "/4-1-A2.asset");
-        if (oldA2 != null && oldA2.palette.Contains(BlockType.ResetCounter)) overwrite = true;
+        if (oldA2 != null && (oldA2.palette.Contains(BlockType.ResetCounter) || oldA2.palette.Contains(BlockType.Increment)
+                              || !oldA2.palette.Contains(BlockType.CounterValue))) overwrite = true;
 
         LevelData a1 = Level("4-1-A1", overwrite, Ch4Stage1);
         LevelData a2 = Level("4-1-A2", overwrite, Ch4Stage2);
@@ -942,9 +943,9 @@ public static class LevelDataBuilder
             chapter.outcomes = new List<string>
             {
                 "Değişkenin bir değeri aklında tuttuğunu açıklar.",
-                "Değişkene değer verir ve değerini artırır.",
-                "Değişkenin değerine göre karar verir.",
-                "Değişkeni döngü ve koşulla birlikte kullanır.",
+                "Değişkene değer verir.",
+                "Değişkeni döngünün tekrar sayısı olarak kullanır.",
+                "Değer vermenin sırasının sonucu nasıl değiştirdiğini açıklar.",
             };
             chapter.videoFile = "bolum4.mp4";
             chapter.levels = new List<LevelData> { a1, a2, master };
@@ -960,163 +961,141 @@ public static class LevelDataBuilder
         return chapter;
     }
 
-    // Hepsi A'ya: her oyuncak için bir hedef.
-    static TaskGoal AllToA(List<ToySpec> belt)
+    // Bölüm 4 bandı: karışık hazır oyuncaklar (koşul yok, tarayıcı kapalı).
+    static List<ToySpec> MixedToys(int n)
     {
-        var goal = new TaskGoal();
-        foreach (ToySpec t in belt) goal.bins.Add(new BinGoal(BinId.A, t.type, t.color, 1, t.condition));
+        var all = new[]
+        {
+            T(ToyType.Duck, ToyColor.Red), T(ToyType.Ball, ToyColor.Blue), T(ToyType.Car, ToyColor.Green),
+            T(ToyType.Duck, ToyColor.Blue), T(ToyType.Ball, ToyColor.Red), T(ToyType.Car, ToyColor.Blue),
+            T(ToyType.Duck, ToyColor.Green), T(ToyType.Ball, ToyColor.Green),
+        };
+        var list = new List<ToySpec>();
+        for (int i = 0; i < n; i++) list.Add(all[i % all.Length]);
+        return list;
+    }
+
+    // Bandın ilk n oyuncağı kutuya (A), sonraki m oyuncak B'ye.
+    static TaskGoal BoxGoal(List<ToySpec> belt, int toBox, int toB, bool emptyBelt)
+    {
+        var goal = new TaskGoal { closedBoxes = 1, boxSize = toBox, requireEmptyBelt = emptyBelt };
+        for (int i = 0; i < belt.Count && i < toBox + toB; i++)
+            goal.bins.Add(new BinGoal(i < toBox ? BinId.A : BinId.B, belt[i].type, belt[i].color, 1, belt[i].condition));
         return goal;
     }
 
-    static List<ConditionTest> CounterChoices() => new()
+    static List<BlockType> VarPalette(params BlockType[] extra)
     {
-        ConditionTest.Counter(CompareOp.Equal, 2), ConditionTest.Counter(CompareOp.Equal, 3), ConditionTest.Counter(CompareOp.Equal, 4),
-    };
+        var list = new List<BlockType> { BlockType.Start, BlockType.SetCounter, BlockType.CounterValue, BlockType.Repeat };
+        list.AddRange(extra);
+        return list;
+    }
 
-    // Aşama 1 · Saymak: 5 oyuncak A'ya, sayaç her oyuncakta 1 artar, sonunda 5.
+    // Aşama 1 · Değişken: sayaç = 4, sayaç kere tekrarla { Al, Gönder → A }. Kutu program bitince kapanır.
     static void Ch4Stage1(LevelData l)
     {
         l.stageName = "Aşama 1";
         l.isMaster = false;
         l.cardTitle = "Bugünün işi";
-        l.cardText = "5 oyuncak paket kutusuna (A) gidecek. Makine her oyuncakta sayacı 1 artırsın: " +
-                     "iş bitince sayaç 5'i göstermeli.";
-        l.belt = new List<ToySpec>
-        {
-            T(ToyType.Duck, ToyColor.Red), T(ToyType.Ball, ToyColor.Blue), T(ToyType.Car, ToyColor.Green),
-            T(ToyType.Duck, ToyColor.Blue), T(ToyType.Ball, ToyColor.Red),
-        };
-        l.goal = AllToA(l.belt);
-        l.goal.counter = 5;
+        l.cardText = "Kutuya 4 oyuncak girecek. Önce sayaca 4 ver, sonra döngü 'sayaç' kere dönsün. " +
+                     "İş bitince kutu kendiliğinden kapanır.";
+        l.belt = MixedToys(6);
+        l.goal = BoxGoal(l.belt, 4, 0, emptyBelt: false);
         l.rounds = new List<BeltRound>();
         l.shuffleBelt = false;
-        l.palette = new List<BlockType>
-            { BlockType.Start, BlockType.SetCounter, BlockType.Take, BlockType.Send, BlockType.RepeatUntilEmpty, BlockType.Increment };
+        l.palette = VarPalette(BlockType.Take, BlockType.Send);
         l.conditionOptions = new List<ConditionTest>();
         l.allowLogic = false;
         l.starterProgramJson = "";
-        l.targetBlockCount = 6; // Başla, sayaç = 0 olsun, Bant boşalana kadar { Al, Gönder → A, Sayacı artır }
-        l.intro = "Son oda: Paket ve Sevkiyat Odası! Kapıda kamyon bekliyor. Oyuncaklar 3'lü kutulara konacak " +
-                  "ama dedemin paketleme makinesi kutuya kaç oyuncak koyduğunu aklında tutamıyor.";
-        l.introAction = "Makinenin aklında bir sayı tutması lazım. Buna değişken denir, bizimkinin adı sayaç! Kutunun üstündeki tabelada görünüyor. " +
-                        "'sayaç = ___ olsun' bloğunda sayıyı sen yazarsın, 'Sayacı artır' sayıya 1 ekler.";
-        l.success = "Sayaç 5! Makine her oyuncağı saydı. Sayaç bir değişken: içinde bir sayı saklıyor ve bu sayı değişebiliyor.";
+        l.targetBlockCount = 5; // Başla, sayaç = 4, sayaç kere tekrarla { Al, Gönder → A }
+        l.intro = "Son oda: Paket ve Sevkiyat Odası! Kapıda kamyon bekliyor. Dedemin paketleme makinesi " +
+                  "kutuya kaç oyuncak koyacağını aklında tutamıyor.";
+        l.introAction = "Makinenin aklında bir sayı tutması lazım. Buna değişken denir, bizimkinin adı sayaç! " +
+                        "'sayaç = ( )' bloğunda ovale sayıyı sen yaz. Döngüyü koyunca açılan boşluğa oval sayaç bloğunu sürükle.";
+        l.success = "Kutuda tam 4 oyuncak! Döngü, sayacın aklındaki sayı kadar döndü. Sayaç bir değişken: içinde bir sayı saklıyor.";
         l.hints = new[]
         {
-            "Her oyuncak kutuya girince sayaç kaç artmalı? Adım adım çalıştırıp tabelayı izle.",
-            "Parlayan blok 'Sayacı artır'. Onu döngünün içine, Gönder'in arkasına koy.",
-            "Başla → sayaç = 0 olsun → Bant boşalana kadar tekrarla { Al → Gönder → A → Sayacı artır }.",
+            "Döngü kaç kez dönmeli? O sayıyı sayaca ver, döngü de sayaca baksın.",
+            "Parlayan blok oval 'sayaç'. Döngüyü programa koy, sonra sayacı döngüdeki boş ovale sürükle.",
+            "Başla → sayaç = 4 → sayaç kere tekrarla { Al → Gönder → A }.",
         };
-        l.hintBlock = BlockType.Increment;
+        l.hintBlock = BlockType.CounterValue;
         l.flowchart = new List<string>();
     }
 
-    // Aşama 2 · 3'lü kutular: 6 oyuncak, 2 kutu. Sayaç 3 olunca kutuyu kapat, sayacı sıfırla.
+    // Aşama 2 · Bir sayı, iki döngü: sayaç = 3; 3 oyuncak kutuya (A), 3 oyuncak B'ye.
     static void Ch4Stage2(LevelData l)
     {
         l.stageName = "Aşama 2";
         l.isMaster = false;
         l.cardTitle = "Bugünün işi";
-        l.cardText = "6 oyuncak geliyor. Her kutuya 3 oyuncak girecek: sayaç 3 olunca kutuyu kapat. " +
-                     "İki kutu da kapanmalı!";
-        l.belt = new List<ToySpec>
-        {
-            T(ToyType.Car, ToyColor.Red), T(ToyType.Car, ToyColor.Blue), T(ToyType.Duck, ToyColor.Green),
-            T(ToyType.Ball, ToyColor.Red), T(ToyType.Duck, ToyColor.Blue), T(ToyType.Ball, ToyColor.Green),
-        };
-        l.goal = AllToA(l.belt);
-        l.goal.closedBoxes = 2;
-        l.goal.boxSize = 3;
+        l.cardText = "6 oyuncak geliyor: 3'ü A'daki kutuya, 3'ü B'ye. Sayıyı bir kez yaz, iki döngüde de sayacı kullan!";
+        l.belt = MixedToys(6);
+        l.goal = BoxGoal(l.belt, 3, 3, emptyBelt: true);
         l.rounds = new List<BeltRound>();
         l.shuffleBelt = false;
-        l.palette = new List<BlockType>
-        {
-            BlockType.Start, BlockType.Take, BlockType.Send, BlockType.RepeatUntilEmpty,
-            BlockType.SetCounter, BlockType.Increment, BlockType.If, BlockType.CloseBox,
-        };
-        l.conditionOptions = CounterChoices();
+        l.palette = VarPalette(BlockType.Take, BlockType.Send);
+        l.conditionOptions = new List<ConditionTest>();
         l.allowLogic = false;
         l.starterProgramJson = "";
-        l.targetBlockCount = 8; // Başla, döngü, Al, Gönder, Artır, Eğer, Kapat, sayaç = 0 olsun
-        l.intro = "Şimdi 3'lü kutular! Makine sayaca bakıp karar verecek: 'sayaç = 3 mü?'";
-        l.introAction = "Kutu kapanınca yeni boş kutu gelir. Yeni kutuyu baştan saymak için sayaca yeniden 0 ver: 'sayaç = 0 olsun'.";
-        l.success = "İki kutu, üçer oyuncak! Sayaç her kutuda 0'dan başladı. Şimdi Usta Görevi: Sevkiyat!";
+        l.targetBlockCount = 8; // Başla, sayaç = 3, iki döngü { Al, Gönder }
+        l.intro = "Değişkenin güzel yanı: bir sayıyı bir kez yazarsın, birçok yerde kullanırsın.";
+        l.introAction = "Sipariş değişirse yalnızca sayacın değerini değiştirmen yeter, iki döngü de ona uyar.";
+        l.success = "A'da 3, B'de 3! Yarın sipariş 4'lü olursa yalnızca 'sayaç = 4' yazman yeter. Şimdi Usta Görevi: Sevkiyat!";
         l.hints = new[]
         {
-            "Birinci kutu kapanınca sayaç kaç olmalı? Yeni kutu için sayaç 0'dan başlamazsa ne olur?",
-            "Parlayan blok 'sayaç = ___ olsun'. Kutucuğa 0 yaz, 'Eğer sayaç = 3 mü?' bloğunun içine, 'Kutuyu kapat'ın arkasına koy.",
-            "Başla → Bant boşalana kadar { Al → Gönder → A → Sayacı artır → Eğer sayaç = 3 mü? ise { Kutuyu kapat → sayaç = 0 olsun } }.",
+            "İki döngü de aynı sayıda dönmeli. O sayıyı nereye yazarsın?",
+            "Parlayan blok oval 'sayaç'. İki döngünün boşluğuna da sayacı sürükle.",
+            "Başla → sayaç = 3 → sayaç kere tekrarla { Al → Gönder → A } → sayaç kere tekrarla { Al → Gönder → B }.",
         };
-        l.hintBlock = BlockType.SetCounter;
+        l.hintBlock = BlockType.CounterValue;
         l.flowchart = new List<string>();
     }
 
-    // Usta Görevi 4, Sevkiyat: 8 oyuncak (2'si bozuk). Bozuklar C'ye, sağlamlar A'daki 3'lü kutulara.
-    // Hata 1: "Sayacı artır" bozuklar için de çalışıyor (kutu 3 dolmadan kapanır).
-    // Hata 2: "sayaç = 0 olsun" yalnızca başta bir kez çalışıyor (ikinci kutu hiç kapanmaz).
-    // Bant sabit sırada: ikinci oyuncak bozuk, böylece 1. hata her seferinde görünür.
+    // Usta Görevi 4, Sevkiyat: 8 oyuncak. 5'i A'daki kutuya (kamyona gidecek), kalanlar B'ye.
+    // Hata 1: "sayaç = 5" döngüden SONRA (döngü çalışırken sayaç 0, hiç dönmüyor).
+    // Hata 2: ikinci döngü A'ya gönderiyor (B olmalı).
     static void Master4(LevelData l)
     {
         l.stageName = "Usta";
         l.isMaster = true;
         l.cardTitle = "Usta Görevi: Sevkiyat";
-        l.cardText = "Kural: bozuklar C'ye, sağlamlar A'daki 3'lü kutulara. İki kutu kapanınca kamyon yola çıkacak. " +
+        l.cardText = "Kamyona 5'lik bir kutu gidecek: ilk 5 oyuncak A'daki kutuya, kalanlar B'ye. " +
                      "Dedemin programında iki hata var!";
-        l.belt = new List<ToySpec>
-        {
-            T(ToyType.Car, ToyColor.Red), T(ToyType.Duck, ToyColor.Blue, ToyCondition.Broken), T(ToyType.Ball, ToyColor.Green),
-            T(ToyType.Duck, ToyColor.Red), T(ToyType.Car, ToyColor.Green, ToyCondition.Broken), T(ToyType.Ball, ToyColor.Blue),
-            T(ToyType.Car, ToyColor.Blue), T(ToyType.Duck, ToyColor.Green),
-        };
-        var goal = new TaskGoal { closedBoxes = 2, boxSize = 3 };
-        foreach (ToySpec t in l.belt)
-            goal.bins.Add(new BinGoal(t.condition == ToyCondition.Broken ? BinId.C : BinId.A, t.type, t.color, 1, t.condition));
-        l.goal = goal;
+        l.belt = MixedToys(8);
+        l.goal = BoxGoal(l.belt, 5, 3, emptyBelt: true);
         l.rounds = new List<BeltRound>();
         l.shuffleBelt = false;
-        l.palette = new List<BlockType>
-        {
-            BlockType.Start, BlockType.Take, BlockType.RepeatUntilEmpty, BlockType.IfElse, BlockType.If, BlockType.Send,
-            BlockType.Increment, BlockType.SetCounter, BlockType.CloseBox,
-        };
-        var options = new List<ConditionTest> { ConditionTest.State(ToyCondition.Broken) };
-        options.AddRange(CounterChoices());
-        l.conditionOptions = options;
+        l.palette = VarPalette(BlockType.RepeatUntilEmpty, BlockType.Take, BlockType.Send);
+        l.conditionOptions = new List<ConditionTest>();
         l.allowLogic = false;
 
         var buggy = new BlockProgram(
             Block.Start(),
-            Block.SetCounter(0),
-            Block.RepeatUntilEmpty(
-                Block.Take(),
-                Block.Increment(),
-                Block.If(Condition.Of(ConditionTest.State(ToyCondition.Broken)),
-                    new[] { Block.Send(BinId.C) },
-                    new[] { Block.Send(BinId.A) }),
-                Block.If(Condition.Of(ConditionTest.Counter(CompareOp.Equal, 3)),
-                    new[] { Block.CloseBox() })));
+            Block.RepeatVar(Block.Take(), Block.Send(BinId.A)),
+            Block.SetCounter(5),
+            Block.RepeatUntilEmpty(Block.Take(), Block.Send(BinId.A)));
         l.starterProgramJson = buggy.ToJson();
-        l.targetBlockCount = 10;
+        l.targetBlockCount = 7;
 
-        l.intro = "Dedemin sevkiyat programı burada ama kutular hep yanlış kapanıyordu! " +
-                  "Akış şemasıyla karşılaştır: sayaç ne zaman artmalı, ne zaman yeniden 0 olmalı?";
+        l.intro = "Dedemin sevkiyat programı burada ama kutu hep yanlış doluyordu! " +
+                  "Akış şemasıyla karşılaştır: sayaca ne zaman değer verilmeli?";
         l.introAction = "";
-        l.success = "İki kutu da tam üç oyuncakla kapandı! Kamyon yükleniyor...";
+        l.success = "Kutuda tam 5 oyuncak, kalanlar B'de! Kamyon yükleniyor...";
         l.hints = new[]
         {
-            "Adım adım çalıştır ve tabelayı izle. Bozuk oyuncak C'ye giderken sayaç artıyor mu? Artmalı mı?",
-            "Parlayan blok 'Sayacı artır': yalnızca sağlam oyuncakta çalışmalı. 'sayaç = 0 olsun' da yanlış yerde: her kutu kapanınca çalışmalı.",
-            "'Sayacı artır'ı değilse kısmına, 'Gönder → A'nın arkasına taşı. 'sayaç = 0 olsun'u 'Kutuyu kapat'ın arkasına taşı.",
+            "Adım adım çalıştır ve tabelaya bak. Döngü başlarken sayaç kaç?",
+            "Parlayan blok 'sayaç = 5': döngüden önce çalışmalı. Bir de ikinci döngü oyuncakları nereye gönderiyor?",
+            "'sayaç = 5'i en üste, Başla'nın altına taşı. İkinci döngüdeki Gönder'i B yap.",
         };
-        l.hintBlock = BlockType.Increment;
+        l.hintBlock = BlockType.SetCounter;
         l.flowchart = new List<string>
         {
             "Başla",
-            "Oyuncağı al",
-            "?Bozuk mu?|C'ye gönder",
-            "A'ya gönder, sayacı artır",
-            "?Sayaç = 3 mü?|Kutuyu kapat, sayaç = 0 olsun",
-            "Bant boşalana kadar başa dön",
+            "sayaç = 5",
+            "sayaç kere: oyuncağı al, A'ya gönder",
+            "Bant boşalana kadar: oyuncağı al, B'ye gönder",
+            "Kutu kapanır, kamyona yüklenir",
             "Bitti",
         };
     }
@@ -1128,7 +1107,7 @@ public static class LevelDataBuilder
         {
             new()
             {
-                prompt = "Oyun oynarken skorun her puanda artar ve aklında tutulur. " +
+                prompt = "Oyun oynarken skorun aklında tutulur ve değişebilir. " +
                          "Programda bir değeri aklında tutan ve değişebilen şeye ne denir?",
                 options = new List<string> { "Döngü", "Değişken", "Koşul", "Akış şeması" },
                 correct = 1,
@@ -1142,44 +1121,44 @@ public static class LevelDataBuilder
             },
             new()
             {
-                prompt = "Program: Başla → sayaç = 0 olsun → Tekrarla: 4 kez { Sayacı artır }. Program bitince sayaç kaç olur?",
-                options = new List<string> { "0", "1", "4", "5" },
+                prompt = "Program: Başla → sayaç = 4 → sayaç kere tekrarla { Al → Gönder → A }. Bantta 7 oyuncak var. " +
+                         "A'ya kaç oyuncak gider?",
+                options = new List<string> { "1", "3", "4", "7" },
                 correct = 2,
                 explanations = new List<string>
                 {
-                    "Sayaç 0'dan başlar ama döngü onu 4 kez artırır: 4.",
-                    "Döngü bir kez değil 4 kez döner, her turda 1 ekler: 4.",
-                    "Doğru! 0'dan başlar, 4 kez 1 eklenir: 4.",
-                    "Sayaç önce 0 olur, sonra 4 kez artar: 4, 5 değil.",
+                    "Döngü bir kez değil, sayaç kadar döner: 4.",
+                    "Sayaç 4, döngü 4 kez döner: 4 oyuncak.",
+                    "Doğru! Döngü sayacın değeri kadar, 4 kez döner.",
+                    "Döngü bant bitene kadar değil, sayaç kadar döner: 4. Bantta 3 oyuncak kalır.",
                 },
             },
             new()
             {
-                prompt = "Sayaç 3 olunca kutu kapanıyor. Birinci kutu doğru kapanıyor ama ikinci kutu hiç kapanmıyor. Ne unutulmuş?",
-                options = new List<string>
-                {
-                    "Kutu kapanınca 'sayaç = 0 olsun' demek", "Sayacı artırmak", "Kutuyu kapatmak", "Oyuncağı almak",
-                },
+                prompt = "Program: Başla → sayaç kere tekrarla { Al → Gönder → A } → sayaç = 3. " +
+                         "Sayaç başta 0. Döngü kaç kez döner?",
+                options = new List<string> { "0", "1", "3", "4" },
                 correct = 0,
                 explanations = new List<string>
                 {
-                    "Evet! Sayaç yeniden 0 olmazsa 4, 5, 6 diye gider; bir daha hiç 3 olmaz.",
-                    "Sayaç artıyor, yoksa birinci kutu da kapanmazdı. Sorun: kutu kapanınca sayaç yeniden 0 olmuyor.",
-                    "Birinci kutu kapandığına göre Kutuyu kapat bloğu var. Sorun: sayaç yeniden 0 olmuyor.",
-                    "Oyuncaklar kutuya giriyor, alınıyorlar demek. Sorun: sayaç yeniden 0 olmuyor.",
+                    "Doğru! Döngü çalışırken sayaç daha 0; 'sayaç = 3' döngüden sonra geliyor.",
+                    "Döngü başlarken sayaç 0, hiç dönmez. Değer vermek döngüden önce olmalı.",
+                    "3 değeri döngü bittikten sonra veriliyor. Döngü çalışırken sayaç 0'dı.",
+                    "Döngü başlarken sayaç 0, hiç dönmez.",
                 },
             },
             new()
             {
-                prompt = "Program sırayla şunları yapıyor: sayaç = 5 olsun → Sayacı artır → Sayacı artır. Sayaç kaç olur?",
-                options = new List<string> { "2", "5", "6", "7" },
-                correct = 3,
+                prompt = "Bantta 6 oyuncak var. Program: sayaç = 2 → sayaç kere tekrarla { Al → Gönder → A } → " +
+                         "sayaç kere tekrarla { Al → Gönder → B }. Bantta kaç oyuncak kalır?",
+                options = new List<string> { "0", "2", "4", "6" },
+                correct = 1,
                 explanations = new List<string>
                 {
-                    "Sayaç 0'dan değil 5'ten başlıyor: 5, sonra 6, sonra 7.",
-                    "5 başlangıç değeri; iki kez artınca 7 olur.",
-                    "Sayaç iki kez artıyor, bir kez değil: 5 → 6 → 7.",
-                    "Doğru! Önce 5 olur, iki kez 1 eklenince 7.",
+                    "İki döngü de 2 kez döner: 4 oyuncak gider, 2 kalır.",
+                    "Doğru! 2 oyuncak A'ya, 2 oyuncak B'ye: 6 - 4 = 2.",
+                    "İki döngü var, ikisi de 2 kez döner: 4 oyuncak gider, 2 kalır.",
+                    "Döngüler oyuncak alıyor: 4 oyuncak gider, 2 kalır.",
                 },
             },
         };
