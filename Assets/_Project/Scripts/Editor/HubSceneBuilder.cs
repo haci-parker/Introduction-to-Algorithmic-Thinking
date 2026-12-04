@@ -475,7 +475,7 @@ public static class HubSceneBuilder
             { "WindowOff", Mat("WindowOff", Hex(0x9C958A)) },
             { "BulbOn", Glow("BulbOn", Hex(0xFFD65C), 2.2f) },
             { "WindowOn", Glow("WindowOn", Hex(0xFFE39A), 1.2f) },
-            { "Select", Glow("Select", Hex(0xFFD45C), 1.8f) },
+            { "Select", Glow("Select", Hex(0x4A86E8), 1.3f) },
         };
         return d;
     }

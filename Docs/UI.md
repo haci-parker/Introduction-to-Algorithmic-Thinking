@@ -24,7 +24,7 @@ Açılış → (ilk giriş: hikâye + kazanım kartı + arayüz turu) → Hub
 
 - **Oda durumları:** Tamamlanan oda ışıklı ve sıcak; sıradaki oda vurgulu ve "buradasın" işaretli; kilitli odalar loş ve gri ama içleri hafifçe görünür.
 - **Oda canlanma anı:** Bölüm bitince Hub'a dönülür, kamera odadan uzaklaşır, oda yaylanır, pencere ve lambalar sırayla yanar, Defne sevinir, konfeti; sonra sıradaki oda seçilir. (İleride: makineler çalışır, müziğe bir enstrüman eklenir.) Bölümün asıl ödülü bu.
-- **Etiketler:** Her odanın adı binanın o odaya ait dış köşesinde küçük bir çipte (numara + ad); üst ve alt etiket aynı dikey, sol ve sağ etiket aynı yatay hizada. Seçili odanın duvarlarının üst kenarı sarı parlar (outline), etiketinin kenarı da sarı olur; odaya tıklayınca yalnızca o oda kısa bir an yaylanır; kilitli odanın ortasında kilit, sıradaki odanın üstünde zıplayan "Buradasın" işareti. Odaya ya da çipine tıklamak paneli o odaya çevirir.
+- **Etiketler:** Her odanın adı binanın o odaya ait dış köşesinde küçük bir çipte (numara + ad); üst ve alt etiket aynı dikey, sol ve sağ etiket aynı yatay hizada. Seçili odanın duvarlarının üst kenarı mavi parlar (outline), etiketinin kenarı da mavi olur; odaya tıklayınca yalnızca o oda kısa bir an yaylanır; kilitli odanın ortasında kilit, sıradaki odanın üstünde zıplayan "Buradasın" işareti. Odaya ya da çipine tıklamak paneli o odaya çevirir.
 
 ### Hub ↔ Görev geçişi
 - **Göreve giriş:** Yeşil düğme → paneller söner → kamera seçili odaya yakınlaşır → iris odanın üstünde kapanır → levhada bölüm ve oda adı → Task açılır, iris açılır, bölüm girişi oynar.
