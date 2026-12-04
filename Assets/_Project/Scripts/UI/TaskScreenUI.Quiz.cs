@@ -32,6 +32,7 @@ public partial class TaskScreenUI
     {
         get
         {
+            if (unlockAll) return true;
             foreach (LevelData l in stages) if (!SaveSystem.IsCompleted(l.id)) return false;
             return true;
         }

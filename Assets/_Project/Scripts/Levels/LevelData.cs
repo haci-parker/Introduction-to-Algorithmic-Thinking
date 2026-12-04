@@ -21,13 +21,41 @@ public class LevelData : ScriptableObject
     [Header("Fabrika")]
     public List<ToySpec> belt = new();
     public TaskGoal goal = new();
-    public bool repeatForEachToy;     // Bölüm 2: program her oyuncak için baştan çalışır
+    public bool repeatForEachToy;     // program her oyuncak için baştan çalışır (şu an kullanılmıyor: döngüler Bölüm 3'te)
+    [Tooltip("Bant her çalıştırmada karışık sırayla gelir (Bölüm 2: sıra bilinmez, koşul gerekir)")]
+    public bool shuffleBelt;
+
+    [Tooltip("Bölüm 3: program aynı görevde birkaç kez, farklı bantlarla çalışır. Boşsa tek tur (belt + goal).")]
+    public List<BeltRound> rounds = new();
+
+    public bool HasRounds => rounds != null && rounds.Count > 0;
+    public int RoundCount => HasRounds ? rounds.Count : 1;
+
+    /// <summary>Turun hedefi (turlu değilse goal).</summary>
+    public TaskGoal GoalFor(int round) => HasRounds ? rounds[Mathf.Clamp(round, 0, rounds.Count - 1)].goal : goal;
+
+    /// <summary>Banda konacak oyuncaklar; shuffleBelt açıksa her çağrıda karışık sırada.</summary>
+    public List<ToySpec> BeltForRun(int round = 0)
+    {
+        var list = new List<ToySpec>(HasRounds ? rounds[Mathf.Clamp(round, 0, rounds.Count - 1)].belt : belt);
+        if (!shuffleBelt) return list;
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
+        return list;
+    }
     public int stepLimit = 500;
     [Tooltip("Rubrik 'Düzenli program': doğru çözümün blok sayısı (Başla dahil). Fazlası 'gereksiz blok' sayılır. 0: bakılmaz.")]
     public int targetBlockCount;
 
     [Header("Bloklar")]
     public List<BlockType> palette = new();
+    [Tooltip("Eğer bloğunun koşul menüsünde çıkan seçenekler (Bölüm 2+). Boşsa üç renk.")]
+    public List<ConditionTest> conditionOptions = new();
+    [Tooltip("Koşul menüsünde VE / VEYA seçilebilsin mi")]
+    public bool allowLogic;
     [Tooltip("Hata ayıklama görevleri için hazır program (BlockProgram.ToJson). Boşsa yalnızca Başla.")]
     [TextArea(3, 10)] public string starterProgramJson;
 
@@ -46,6 +74,21 @@ public class LevelData : ScriptableObject
     [Header("Akış şeması (Usta Görevi 1)")]
     public List<string> flowchart = new();
 
+    public bool UsesLoops => palette.Contains(BlockType.Repeat) || palette.Contains(BlockType.RepeatUntilEmpty);
+
+    public bool UsesConditions => palette.Contains(BlockType.If) || palette.Contains(BlockType.IfElse);
+
+    /// <summary>Bölüm 4: sayaç ve paket kutusu (tabela ve karton görünür).</summary>
+    public bool UsesCounter => palette.Contains(BlockType.Increment) || palette.Contains(BlockType.ResetCounter) || palette.Contains(BlockType.CloseBox);
+
+    /// <summary>Tarayıcı yalnızca oyuncağa bakan bir koşul seçeneği varsa gerekir ("sayaç = 3 mü?" bakmaz).</summary>
+    public bool UsesScanner => UsesConditions && ConditionChoices.Exists(c => c.NeedsToy);
+
+    /// <summary>Koşul menüsü seçenekleri (boşsa üç renk).</summary>
+    public List<ConditionTest> ConditionChoices => conditionOptions != null && conditionOptions.Count > 0
+        ? conditionOptions
+        : new List<ConditionTest> { ConditionTest.Color(ToyColor.Red), ConditionTest.Color(ToyColor.Green), ConditionTest.Color(ToyColor.Blue) };
+
     public RunOptions Options => new() { repeatForEachToy = repeatForEachToy, stepLimit = stepLimit };
 
     public bool HasRecipe => !string.IsNullOrEmpty(starterProgramJson);
@@ -58,4 +101,12 @@ public class LevelData : ScriptableObject
         p.LockAll();
         return p;
     }
+}
+
+/// <summary>İki turlu görevlerde bir tur: bant ve o turun hedefi.</summary>
+[System.Serializable]
+public class BeltRound
+{
+    public List<ToySpec> belt = new();
+    public TaskGoal goal = new();
 }

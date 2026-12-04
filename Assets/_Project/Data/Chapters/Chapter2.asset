@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6a8a9cd5c614471197fed18fcb6b20e, type: 3}
+  m_Name: Chapter2
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterData
+  id: 2
+  chapterName: "B\xF6l\xFCm 2"
+  roomName: "Kalite Odas\u0131"
+  topic: "Ko\u015Fullar"
+  outcomes:
+  - "Ko\u015Ful kavram\u0131n\u0131 a\xE7\u0131klar."
+  - "Renge, t\xFCre ve duruma g\xF6re e\u011Fer-de\u011Filse kurar."
+  - "VE / VEYA ile birle\u015Fik ko\u015Ful yazar."
+  - "Ko\u015Fullu bir program\u0131n sonucunu tahmin eder."
+  videoFile: bolum2.mp4
+  levels:
+  - {fileID: 11400000, guid: 2175b9ce0d50c4d1babd3369471ea533, type: 2}
+  - {fileID: 11400000, guid: b591ef9301b4f40dc95f101576c41b3e, type: 2}
+  - {fileID: 11400000, guid: 0cd9b4103fcf94d2a982ed8813796c9a, type: 2}
+  - {fileID: 11400000, guid: 6a69c5c9b008e4d8f81cae12a7784816, type: 2}
+  reflectionQuestion: 
+  completeMessage: "Kalite Odas\u0131 da \xE7al\u0131\u015F\u0131yor! Art\u0131k
+    hi\xE7bir bozuk oyuncak kasabaya gitmeyecek."
+  quizHandOver: "Kalite Odas\u0131'nda \xF6\u011Frendiklerimi de not ald\u0131m.
+    Do\u011Fru cevaplar\u0131 i\u015Faretler misin?"
+  quiz:
+  - prompt: "\"Ya\u011Fmur ya\u011F\u0131yorsa \u015Femsiye al, ya\u011Fm\u0131yorsa
+      alma.\" Duruma g\xF6re verilen bu karara ne denir?"
+    figure: 0
+    figureLines: []
+    options:
+    - Oyuncak
+    - Kutu
+    - "Ko\u015Ful"
+    - Damga
+    correct: 2
+    explanations:
+    - "Oyuncak fabrikan\u0131n \xFCretti\u011Fi \u015Fey. Duruma g\xF6re karar vermeye
+      ko\u015Ful diyoruz."
+    - "Kutu oyuncaklar\u0131n gitti\u011Fi yer. Duruma g\xF6re karar vermeye ko\u015Ful
+      diyoruz."
+    - "Evet! 'E\u011Fer \u2026 ise' ile duruma g\xF6re karar vermeye ko\u015Ful diyoruz."
+    - "Damga sa\u011Flam oyuncaklara vurulan i\u015Faret. Duruma g\xF6re karar vermeye
+      ko\u015Ful diyoruz."
+  - prompt: "Programda \u015Fu yaz\u0131yor: e\u011Fer k\u0131rm\u0131z\u0131 m\u0131?
+      VE araba m\u0131? ise A'ya g\xF6nder, de\u011Filse B'ye g\xF6nder. K\u0131rm\u0131z\u0131
+      bir top hangi kutuya gider?"
+    figure: 0
+    figureLines: []
+    options:
+    - A
+    - B
+    - C
+    - "Hi\xE7bir kutuya"
+    correct: 1
+    explanations:
+    - "VE'de iki cevap da 'evet' olmal\u0131. Top k\u0131rm\u0131z\u0131 ama araba
+      de\u011Fil, o y\xFCzden B'ye gider."
+    - "Do\u011Fru! Top araba olmad\u0131\u011F\u0131 i\xE7in VE 'hay\u0131r' der,
+      de\u011Filse k\u0131sm\u0131 \xE7al\u0131\u015F\u0131r."
+    - "Programda C kutusu yok. Top araba olmad\u0131\u011F\u0131 i\xE7in de\u011Filse
+      k\u0131sm\u0131 \xE7al\u0131\u015F\u0131r, B'ye gider."
+    - "De\u011Filse k\u0131sm\u0131nda G\xF6nder \u2192 B var. Top araba olmad\u0131\u011F\u0131
+      i\xE7in B'ye gider."
+  - prompt: "Ayn\u0131 programda VE yerine VEYA yazsayd\u0131 k\u0131rm\u0131z\u0131
+      top hangi kutuya giderdi?"
+    figure: 0
+    figureLines: []
+    options:
+    - A
+    - B
+    - C
+    - "Hi\xE7bir kutuya"
+    correct: 0
+    explanations:
+    - "Evet! VEYA'da bir cevab\u0131n 'evet' olmas\u0131 yeter. Top k\u0131rm\u0131z\u0131,
+      o y\xFCzden A'ya gider."
+    - "VEYA'da bir cevap 'evet' derse yeter. Top k\u0131rm\u0131z\u0131, A'ya gider."
+    - "Programda C kutusu yok. VEYA'da top k\u0131rm\u0131z\u0131 oldu\u011Fu i\xE7in
+      A'ya gider."
+    - "Her oyuncak bir kutuya gider. VEYA'da top k\u0131rm\u0131z\u0131 oldu\u011Fu
+      i\xE7in A'ya gider."
+  - prompt: "Bozuk oyuncaklar\u0131n hi\xE7 boyanmadan C'ye gitmesini istiyoruz.
+      Hangi soru \xF6nce sorulmal\u0131?"
+    figure: 0
+    figureLines: []
+    options:
+    - "Boyas\u0131z m\u0131?"
+    - "K\u0131rm\u0131z\u0131 m\u0131?"
+    - Fark etmez
+    - Bozuk mu?
+    correct: 3
+    explanations:
+    - "\xD6nce 'boyas\u0131z m\u0131?' sorulursa bozuk ama boyas\u0131z oyuncak boyan\u0131p
+      g\xF6nderilir. \xD6nce 'bozuk mu?' sorulmal\u0131."
+    - "'K\u0131rm\u0131z\u0131 m\u0131?' sorusu bozuk oyuncaklar\u0131 yakalamaz.
+      \xD6nce 'bozuk mu?' sorulmal\u0131."
+    - "Fark eder! Ko\u015Fullar\u0131n s\u0131ras\u0131 sonucu de\u011Fi\u015Ftirir.
+      \xD6nce 'bozuk mu?' sorulmal\u0131."
+    - "Do\u011Fru! Bozuk oyuncak en ba\u015Fta yakalan\u0131rsa ba\u015Fka bir i\u015Fe
+      kar\u0131\u015Fmaz."

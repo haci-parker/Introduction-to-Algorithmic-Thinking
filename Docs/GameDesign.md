@@ -35,14 +35,15 @@ Her oda üretimin bir adımı, her adım bir algoritma kavramı:
 Hata ayıklama ve verimlilik ayrı bir bölüm değil; "Adım adım" modu ve ipuçları her bölümde destek olarak var. Fonksiyonlar kursta yok.
 
 ## 120 dakikalık akış
-Her bölüm aynı ritim: **kazanım kartı → video → görev (2 aşama) → Usta Görevi → yansıtma.**
+Her bölüm aynı ritim: **kazanım kartı → video → görev aşamaları → Usta Görevi → bölüm testi → Puanlama.**
+
+Aşama sayısı bölüme göre değişir: Bölüm 1'de 2, Bölüm 2'de 3 aşama var. Yansıtma sorusu Bölüm 1 ve 2'de yok.
 
 | Parça | Süre |
 | --- | --- |
-| Giriş (hikâye, kazanım kartı, arayüz turu) | 5 dk |
-| Bölüm 1-4, her biri: video 5 + görev 10 + Usta 8 + yansıtma 2 | 4 × 25 = 100 dk |
-| Test (8 soru, her bölümden 2) | 10 dk |
-| Kapanış (Mühendis Karnesi) | 5 dk |
+| Giriş (hikâye, kazanım kartı, arayüz turu) | 4 dk |
+| Bölüm 1-4, her biri: video 5 + aşamalar 12 + Usta 8 + bölüm testi 3 | 4 × 28 = 112 dk |
+| Kapanış (Mühendis Karnesi) | 4 dk |
 | **Toplam** | **120 dk** |
 | Bonus: 23 Nisan Siparişi | Süre dışı, isteğe bağlı |
 
@@ -93,15 +94,22 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 
 ### Bölüm 2 · Kalite Odası: Koşullar
 - **Hikâye:** Kalıp ve Boya Odası'ndan çıkan oyuncaklar artık bantla Kalite Odası'na geliyor. Dedenin kalite makinesi her oyuncağa bakıp rengini, türünü ve bozuk olup olmadığını görebiliyor ama neye göre karar vereceğini bilmiyor; programı silinmiş. Oyuncaklar karışık sırayla geliyor, bu yüzden makinenin "eğer … ise" diye karar vermesi gerekiyor. Bölüm sonunda oda canlanıyor (lamba yanar, kalite damgası çalışır).
+- **Ekipman (masa merkezde, her şey masada olur, kutuya gönderme en sonda):**
+  - **Bant** (batı) ve **A / B / C kutuları**: Bölüm 1 ile aynı.
+  - **Damga makinesi** (kuzey, yukarıdan iner): Bölüm 1'in kalıp presi, görünümü değişir. Sağlam oyuncağa onay damgası basar; damga oyuncakta görünür. Yeni blok: **Damga vur**.
+  - **Boya makinesi** (güney): Bölüm 1 ile aynı görünüm. Boyasız oyuncakları boyar.
+  - **Tarayıcı** (güneydoğu köşesi, ayak üstünde kamera, masaya ~45° çapraz bakar): Bütün koşulları o kontrol eder (renk, tür, boyasız mı, bozuk mu). Koşul sorulunca masadaki oyuncağa konik ışın gönderir, sonuç ✓ / ✗ olarak yanar. Damganın inişini, boya kolunu ve C'ye giden yolu kesmez.
+  - Bozuk oyuncak bir bakışta anlaşılmalı (çatlak / kırık işareti).
+  - Bir oyuncağın sırası: Al → Tarayıcı sorar (Eğer…) → gerekirse Boya / Damga → Gönder.
 - **Video:** Eğer / değilse, değilse eğer, VE / VEYA, koşulların sırası. Günlük örnek: "Yağmur yağıyorsa şemsiye al."
-- Bu bölümden itibaren oyuncakların sırası bilinmez; program her oyuncak için baştan çalışır (otomatik "her oyuncak için" döngüsü, döngüler 3. bölümde açıkça öğretilir). Oyuncaklar bantta hazır gelir (kalıp ve boya yapılmış).
+- Oyuncakların sırası bilinmez: bant her çalıştırmada karışık sırayla gelir. Döngü yok (döngüler 3. bölümde); öğrenci her oyuncak için "Al → eğer … → Gönder" yazar. Oyuncaklar bantta hazır gelir (kalıp ve boya yapılmış).
 - Yapı Bölüm 1 ile aynı: Aşama 1 → Aşama 2 → Usta Görevi → test (Defne'nin notları) → Puanlama. Yansıtma yok.
-- **Görev 2-1, Aşama 1:** Kırmızı A, yeşil B, mavi C ("değilse eğer" zinciri).
+- **Görev 2-1, Aşama 1:** 3 oyuncak, iki renk: kırmızı A, yeşil B. Tek bir "eğer … ise / değilse" bloğuyla (Scratch'teki iki ağızlı blok). Blok listesinde yalnızca Başla, Al, eğer/değilse, Gönder.
   - Defne giriş: "Burası Kalite Odası! Oyuncaklar karışık sırayla geliyor. Makine her oyuncağa bakıp nereye gideceğine karar vermeli."
   - Görev başı: "Eğer … ise bloğuyla makineye soru sordur, cevaba göre kutuyu seç."
   - Başarı: "Makine artık renkleri ayırt ediyor! Şimdi iki soruyu birlikte soralım."
-  - İpuçları: (1) "Makine her oyuncak için ne sormalı? Önce rengine bak." (2) "Parlayan blok 'Değilse eğer'. İkinci rengi onunla sor." (3) "Eğer kırmızı → A, değilse eğer yeşil → B, değilse → C."
-- **Görev 2-1, Aşama 2:** "Kırmızı VE araba" A'ya, diğerleri B'ye; ardından aynı oyuncaklarla "kırmızı VEYA araba". Fark kutulardaki sonuçta görülür.
+  - İpuçları: (1) "Makine her oyuncak için ne sormalı? Önce rengine bak." (2) "Parlayan blok 'eğer … ise / değilse'. Cevap 'evet' ise üst kısım, 'hayır' ise değilse kısmı çalışır." (3) "Al → eğer kırmızı mı? ise Gönder A, değilse Gönder B."
+- **Görev 2-1, Aşama 2 ve 3:** Aşama 2'de "kırmızı VE araba" A'ya, diğerleri B'ye; Aşama 3'te aynı oyuncaklarla "kırmızı VEYA araba". 4 oyuncak. Fark kutulardaki sonuçta görülür (VE: 1 oyuncak, VEYA: 3).
   - Defne giriş: "Bu sefer makine iki şeye birden bakacak: rengine ve türüne."
   - Başarı: "Gördün mü? VE ile A kutusuna az oyuncak gitti, VEYA ile çok. Tek kelime her şeyi değiştirdi!"
   - İpuçları: (1) "VE: iki koşul da doğru olmalı. VEYA: biri doğru olsa yeter." (2) "Kırmızı top A'ya gitmeli mi? VE'de hayır, VEYA'da evet." (3) "Eğer kırmızı VE araba → A, değilse → B."
@@ -113,19 +121,36 @@ Süreler ortalama öğrenci için; yavaş öğrenciyi 3. kademe ipucu (çözüm�
 - **Oda canlanınca (Defne):** "Kalite Odası da çalışıyor! Artık hiçbir bozuk oyuncak kasabaya gitmeyecek."
 
 ### Bölüm 3 · Seri Üretim Odası: Döngüler
+- **Hikâye:** Kasabadan büyük siparişler gelmeye başladı. Dedenin Seri Üretim Odası'nda bandın başında bir **malzeme haznesi** var; hazne malzemeleri banda tek tek bırakıyor. Makineler aynı işi tekrar tekrar yapabiliyor ama program her oyuncak için baştan yazılırsa çok uzuyor. Defne, 2. bölümde her oyuncak için aynı blokları tekrar tekrar yazdığımızı hatırlatıyor: "Makineye 'tekrarla' diyebilsek?" Bölüm sonunda oda canlanıyor.
+- **Ekipman:** Bölüm 1 ve 2'deki her şey (bant, kalıp presi, boya, tarayıcı, A / B / C). Yeni:
+  - **Malzeme haznesi** (bandın batı ucunda): Bantta en fazla 5 malzeme görünür; fazlası haznede bekler, bant ilerledikçe banda iner.
+  - **Tur sayacı:** Program çalışırken döngü bloğunun yanında "3 / 6" (sayılı döngü) ya da "3. tur" (bant boşalana kadar) yazar.
+- **Yeni bloklar:** **Tekrarla: N kez** (2-10, çipten seçilir) ve **Bant boşalana kadar tekrarla**. İkisi de "eğer" gibi içine blok alır.
+- **İki siparişli görev:** Program aynı görevde iki kez, iki farklı bantla çalışır (ör. önce 4, sonra 7 malzeme). İki sipariş de doğruysa görev biter. ("Tur" kelimesi yalnızca döngünün turları için kullanılır, karışmasın diye program turuna "sipariş" denir.) Sabit sayı yazan program turlardan birinde yanlış çıkar; böylece "kaç tane geleceğini bilmiyorsak" fikri yaşanarak öğrenilir.
 - **Video:** Aynı adımların tekrarı, sayılı döngü, koşullu döngü, döngünün içinde koşul. Günlük örnek: merdiven çıkmak.
-- **Görev 3-1, Aşama 1:** 10 ham plastik, hepsi mavi top olacak: Başla → 10 kez tekrarla { Al, Kalıba dök, Boya, Gönder }.
-- **Görev 3-1, Aşama 2:** İki tur, oyuncak sayıları farklı; "bant boşalana kadar tekrarla" gerekir.
-- **Usta Görevi 3, Karışık Bant:** İki tur, döngünün içinde koşul: bozuklar C'ye, kırmızılar A'ya, diğerleri B'ye.
+- **Görev 3-1, Aşama 1 · N kez tekrarla:** 6 ham plastik, hepsi mavi top olup A'ya gidecek. Döngüsüz yazılırsa 24 blok gerekir. Çözüm: Başla → 6 kez tekrarla { Al, Kalıba dök: top, Boya: mavi, Gönder → A }.
+- **Görev 3-1, Aşama 2 · Bant boşalana kadar:** İki sipariş: önce 4, sonra 7 ham plastik; hepsi kırmızı araba olup B'ye gidecek. Çözüm: Başla → Bant boşalana kadar tekrarla { Al, Kalıba dök: araba, Boya: kırmızı, Gönder → B }.
+- **Usta Görevi 3, Karışık Bant:** İki sipariş (5 ve 7 hazır oyuncak, sırası karışık), döngünün içinde koşul: bozuklar C'ye, kırmızılar A'ya, diğerleri B'ye. Dedenin programında iki hata var: "Al" döngünün dışında kalmış ve önce "kırmızı mı?" soruluyor (bozuk kırmızılar A'ya kaçıyor). Akış şemasıyla karşılaştırıp düzeltilir.
 - Defne döngünün programı kısalttığını bir gözlem olarak söyleyebilir; blok sayısı puanı etkilemez.
+- **Test:** 4 soru, 4 şık.
 - **Yansıtma:** "Tekrar tekrar yaptığın bir işi düşün. Kaç kez yapacağını önceden biliyor musun, yoksa bir şey olana kadar mı yapıyorsun?"
+- **Oda canlanınca (Defne):** "Seri Üretim Odası da çalışıyor! Sipariş ne kadar büyük olursa olsun makine yorulmaz."
 
 ### Bölüm 4 · Paket ve Sevkiyat Odası: Değişkenler
-- **Video:** Değişken bir kutu gibidir, içinde bir sayı saklar. Değer verme, artırma, sıfırlama; değişkene göre karar verme (sayı karşılaştırma).
-- **Görev 4-1, Aşama 1:** Her oyuncakta sayacı 1 artır; bant bitince sayaç kaç oyuncak geçtiğini göstersin. Adım adım modda sayacın değişimi izlenir.
-- **Görev 4-1, Aşama 2:** Sayaç 3 olunca kutuyu kapat ve sayacı sıfırla.
-- **Usta Görevi 4, Sevkiyat:** Kırmızılar A'daki 3'lü kutulara, diğerleri B'ye. İkinci bir sayaç kapanan kutuları sayar; 4 kutu olunca kamyon dolar ve yola çıkar.
-- **Yansıtma:** "Günlük hayatta aklında tuttuğun bir sayı düşün (skor, adım sayısı...)."
+- **Hikâye:** Son oda. Kasabaya gidecek kamyon kapıda bekliyor; oyuncaklar 3'lü kutulara konup kamyona yüklenecek. Dedenin paketleme makinesi kutuya kaç oyuncak koyduğunu aklında tutamıyor; programı silinmiş. Defne: "Makinenin aklında bir sayı tutması lazım. Buna sayaç diyelim." Bölüm sonunda kamyon kutularla kasabaya gider (kursun finali).
+- **Tek sayaç:** Bütün bölümde tek bir sayaç var (isimli değişken yok). Sayaç, makinenin aklında tuttuğu bir sayı: "Sayacı artır" 1 ekler, "Sayacı sıfırla" 0 yapar. İki sayaç (kutudaki oyuncak + kapanan kutu) 6. sınıf için ağır bulunduğu için kullanılmadı.
+- **Ekipman:** Önceki odaların hepsi. Yeni:
+  - **Paket kutusu** (A'nın yerinde açık karton): "Kutuyu kapat" bloğuyla kapağı kapanır, kapanan kutu kenara dizilir, yerine boş kutu gelir.
+  - **Sayaç göstergesi:** Sayacın değeri her an görünür (fabrikada büyük bir sayı tabelası ve program panelinde "Sayaç: 2" rozeti). Adım adım modda her artışta sayı zıplar.
+  - **Kamyon:** Usta Görevi bitince kapanan kutular kamyona yüklenir, kamyon yola çıkar.
+- **Yeni bloklar:** Sayacı artır · Sayacı sıfırla · Kutuyu kapat. Koşul menüsüne "sayaç = 3 mü?" eklenir (sayı çipten seçilir).
+- **Video:** Değişken bir kutu gibidir, içinde bir sayı saklar. Değer verme, artırma, sıfırlama; değişkene göre karar verme (sayı karşılaştırma). Günlük örnek: oyunda skor tutmak.
+- **Görev 4-1, Aşama 1 · Saymak:** 5 hazır oyuncak A'ya gidecek; her oyuncakta sayaç 1 artar, bant bitince sayaç 5'i göstermeli. Çözüm: Başla → Bant boşalana kadar { Al, Gönder → A, Sayacı artır }. Adım adım modda sayacın değişimi izlenir.
+- **Görev 4-1, Aşama 2 · 3'lü kutular:** 6 oyuncak, 3'lü 2 kutu. Çözüm: Başla → Bant boşalana kadar { Al, Gönder → A, Sayacı artır, eğer sayaç = 3 mü? ise { Kutuyu kapat, Sayacı sıfırla } }.
+- **Usta Görevi 4, Sevkiyat:** 8 oyuncak, 2'si bozuk (bant sabit sırada; 2. oyuncak bozuk, böylece birinci hata her denemede görünür). Bozuklar C'ye, sağlamlar A'daki 3'lü kutulara. Dedenin programı: Başla → Sayacı sıfırla → Bant boşalana kadar { Al, Sayacı artır, eğer bozuk mu? ise Gönder → C değilse Gönder → A, eğer sayaç = 3 mü? ise Kutuyu kapat }. İki hata: "Sayacı artır" bozuklar için de çalışıyor (kutu 3 dolmadan kapanıyor) ve "Sayacı sıfırla" yalnızca başta çalışıyor (ikinci kutu hiç kapanmıyor). Düzeltme: artır değilse kısmına (Gönder → A'nın arkasına), sıfırla Kutuyu kapat'ın arkasına taşınır. Yeni blok eklenmez. Bitince kamyon kutularla yola çıkar.
+- **Test:** 4 soru, 4 şık.
+- **Yansıtma:** Şimdilik yok (hocaya sorulacak). Aday soru: "Günlük hayatta aklında tuttuğun bir sayı düşün (skor, adım sayısı...)."
+- **Oda canlanınca (Defne):** Kursun final cümlesi; kamyon kasabaya gider.
 
 ### Bonus · 23 Nisan Siparişi (süre dışı)
 Bütün odalar bir arada; sıra, koşul, döngü ve değişken. Bitince kamyon kasabaya gider, Defne'nin final cümlesi gelir.
@@ -139,7 +164,7 @@ Bütün odalar bir arada; sıra, koşul, döngü ve değişken. Bitince kamyon k
 - **Oyun yolu değil sonucu kontrol eder:** Program bitince fabrikanın son hali (her oyuncak doğru kutuda, doğru renkte, bantta ve masada bir şey kalmamış, kutular doğru sayıda kapalı) hedefle karşılaştırılır. Bir problemin birden fazla doğru çözümü olabilir; **blok sayısı ölçüt değil.**
 - **Aşamalar:** Puansız, yıldızsız. Bitince yalnızca Defne'nin kutlaması.
 - **Usta Görevi yıldızları:** ★ işi tamamla · ★★ en fazla 5 denemede ya da adım adım modla · ★★★ ipucusuz ya da yalnızca 1. kademe ipucuyla. Yıldızlar bilerek bonkör; rubrik puanı ayrı hesaplanır. Yıldızlar hiçbir şeyin kilidi değil; karnede ve Hub'da gösterilir.
-- **Puanlama (100):** 4 Usta Görevi 60 (her biri 15), test 40. Yansıtma en fazla **+10 bonus** (bölüm başına 2,5; en az 10 kelime yazan alır).
+- **Puanlama (100):** 4 Usta Görevi 60 (her biri 15), 4 bölüm testi 40 (her biri 10). Yansıtma en fazla **+10 bonus** (bölüm başına 2,5; en az 10 kelime yazan alır).
 - **Usta Görevi rubriği (50 üzerinden, 15'e ölçeklenir):**
 
 | Ölçüt | Usta (tam) | Kalfa (yarım) | Çırak (çeyrek) | Puan |
@@ -151,8 +176,8 @@ Bütün odalar bir arada; sıra, koşul, döngü ve değişken. Bitince kamyon k
 
 - **Puanın gösterilmesi:** Usta Görevi rubrik puanı görev bitince hesaplanır ama öğrenciye bölümün testinden sonra gösterilir. Rubrik her an görülebilir: fabrika, video ve test ekranlarında "Puanlama" düğmesi aynı paneli açar.
 - **"Düzenli program" (yapı kullanımı) Bölüm 1'de:** Doğru program, çözümün blok sayısını (`targetBlockCount`) aşmıyorsa Usta, aşıyorsa Kalfa, görev bitmediyse Çırak.
-- **Bölüm testi (Bölüm 1'de yapıldı):** Görevlerden sonra aşama çubuğunda "Test" olarak durur; Usta Görevi bitince sağ alttaki "TEST →" düğmesiyle geçilir. Defne'nin "Makine Notlarım" kâğıdı: 4 çoktan seçmeli soru, her biri 2,5 puan. Tekrar açılabilir; puan ilk çözüşten gelir, sonrakiler alıştırma.
-- **Test:** 8 soru (her bölümden 2): çoktan seçmeli, çıktı tahmini, blok sıralama, akış şeması okuma, hata bulma.
+- **Bölüm testi (Bölüm 1 ve 2'de yapıldı):** Her bölümün kendi testi var. Görevlerden sonra aşama çubuğunda "Test" olarak durur; Usta Görevi bitince sağ alttaki "TEST →" düğmesiyle geçilir. Defne'nin "Makine Notlarım" kâğıdı: 4 çoktan seçmeli soru, her birinde 4 şık (a-d), her soru 2,5 puan. Doğru cevaplar şıklara dağıtılır. Tekrar açılabilir; puan ilk çözüşten gelir, sonrakiler alıştırma.
+- **Test toplamı:** Ayrı bir final testi yok. 4 bölüm × 4 soru × 2,5 = 40 puan. Soru türleri: kavram, çıktı tahmini, akış şeması okuma, hata bulma.
 - **Mühendis Karnesi:** Puanlar, rozetler ve 6 haneli doğrulama kodu. Öğrenci ekran görüntüsünü Classroom'a yükler.
 - **İsteğe bağlı (kesin değil):** Yansıtma cevaplarına LLM ile tek cümlelik geri bildirim. LLM puan vermez. API anahtarı oyunda durmaz (araya küçük bir sunucu), kişisel veri gönderilmez, servis çalışmazsa oyun takılmaz.
 

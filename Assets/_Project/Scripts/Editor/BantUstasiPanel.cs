@@ -12,6 +12,7 @@ public class BantUstasiPanel : EditorWindow
 {
     const string TaskScenePath = "Assets/_Project/Scenes/Task.unity";
     Vector2 scroll;
+    int pickedLevel;
 
     [MenuItem("Bant Ustası/Paneli aç", false, 0)]
     public static void Open()
@@ -60,6 +61,23 @@ public class BantUstasiPanel : EditorWindow
             GUILayout.Space(8);
             if (GUILayout.Button("Kaldığı yerden oyna", big))
                 EditorApplication.delayCall += () => Play(resetProgress: false);
+
+            // Bölüm 1'i oynamadan istenen göreve atla (kilitler yok sayılır, kayda dokunulmaz).
+            GUILayout.Space(8);
+            var (ids, names) = AllLevels();
+            if (ids.Count > 0)
+            {
+                pickedLevel = Mathf.Clamp(pickedLevel, 0, ids.Count - 1);
+                pickedLevel = EditorGUILayout.Popup("Görev", pickedLevel, names.ToArray());
+                string id = ids[pickedLevel];
+                if (GUILayout.Button("Bu görevden oyna", big))
+                    EditorApplication.delayCall += () =>
+                    {
+                        SessionState.SetString(TaskScreenUI.DebugStartKey, id);
+                        Play(resetProgress: false);
+                    };
+                EditorLabelMini("Seçilen görev doğrudan açılır. Yalnızca Editor'de; oyunun kendisine girmez.");
+            }
         }
 
         GUILayout.Space(14);
@@ -72,19 +90,56 @@ public class BantUstasiPanel : EditorWindow
         {
             if (GUILayout.Button("İlerleme kaydını sil")) LevelDataBuilder.ResetProgress();
             if (GUILayout.Button("Bölüm 1 verisini sıfırla (üzerine yaz)")) LevelDataBuilder.ResetChapter1();
+            if (GUILayout.Button("Bölüm 2 verisini sıfırla (üzerine yaz)")) LevelDataBuilder.ResetChapter2();
+            if (GUILayout.Button("Bölüm 3 verisini sıfırla (üzerine yaz)")) LevelDataBuilder.ResetChapter3();
+            if (GUILayout.Button("Bölüm 4 verisini sıfırla (üzerine yaz)")) LevelDataBuilder.ResetChapter4();
         }
 
         EditorGUILayout.EndScrollView();
     }
 
+    static void EditorLabelMini(string text) => EditorGUILayout.LabelField(text, EditorStyles.wordWrappedMiniLabel);
+
+    // Bütün bölümlerin görevleri: "Bölüm 2 · Aşama 1 (2-1-A1)".
+    static (System.Collections.Generic.List<string> ids, System.Collections.Generic.List<string> names) AllLevels()
+    {
+        var ids = new System.Collections.Generic.List<string>();
+        var names = new System.Collections.Generic.List<string>();
+        foreach (ChapterData c in Chapters())
+            foreach (LevelData l in c.levels)
+            {
+                if (l == null) continue;
+                ids.Add(l.id);
+                names.Add($"{c.chapterName} · {l.stageName}  ({l.id})");
+            }
+        return (ids, names);
+    }
+
+    static System.Collections.Generic.List<ChapterData> Chapters()
+    {
+        var list = new System.Collections.Generic.List<ChapterData>();
+        foreach (string guid in AssetDatabase.FindAssets("t:ChapterData"))
+        {
+            var c = AssetDatabase.LoadAssetAtPath<ChapterData>(AssetDatabase.GUIDToAssetPath(guid));
+            if (c != null) list.Add(c);
+        }
+        list.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        return list;
+    }
+
     void DrawProgress()
     {
-        var chapter = AssetDatabase.LoadAssetAtPath<ChapterData>(LevelDataBuilder.Chapter1Path);
-        if (chapter == null)
+        var all = Chapters();
+        if (all.Count == 0)
         {
             EditorGUILayout.HelpBox("Bölüm verisi yok. Önce 'Sahneyi kur'.", MessageType.Info);
             return;
         }
+        foreach (ChapterData chapter in all) DrawChapterProgress(chapter);
+    }
+
+    static void DrawChapterProgress(ChapterData chapter)
+    {
         EditorGUILayout.LabelField(chapter.chapterName + " · " + chapter.roomName, EditorStyles.miniBoldLabel);
         foreach (LevelData l in chapter.levels)
         {
@@ -114,6 +169,7 @@ public class BantUstasiPanel : EditorWindow
             }
             EditorSceneManager.OpenScene(TaskScenePath);
         }
+        LevelDataBuilder.WireChaptersInOpenScene(); // yeni bölüm eklendiyse sahneye bağla
         EditorApplication.isPlaying = true;
     }
 }

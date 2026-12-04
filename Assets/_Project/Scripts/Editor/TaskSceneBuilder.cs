@@ -99,6 +99,15 @@ public static class TaskSceneBuilder
         Transform binBPoint = Point("BinBPoint", factoryRoot.transform, new Vector3(0f, 1f, -3f), Quaternion.identity);
         Transform binCPoint = Point("BinCPoint", factoryRoot.transform, new Vector3(3.5f, 1f, 0f), Quaternion.identity);
 
+        // Bölüm 2: tarayıcı (güneydoğu köşesi). Koşul kullanan görevlerde açılır (Factory.SetScannerVisible).
+        var (scanner, scanBeam, scanLamp) = BuildScanner(factoryRoot.transform, tablePoint.position, m);
+        // Bölüm 3: malzeme haznesi (bandın batı ucu). Döngü görevlerinde açılır (Factory.SetHopperVisible).
+        var (hopper, hopperMouth) = BuildHopper(factoryRoot.transform, m);
+        // Bölüm 4: A'nın üstünde açık karton, kapanan kutuların yeri ve kamyon. Sayaç görevlerinde açılır.
+        GameObject packBox = BuildPackBox(factoryRoot.transform, m);
+        Transform boxStack = Point("BoxStackPoint", factoryRoot.transform, new Vector3(-1.75f, 0f, 3f), Quaternion.Euler(0f, 180f, 0f));
+        var (truck, truckBed) = BuildTruck(factoryRoot.transform, m);
+
         // ---- Bileşenler ----
         Factory factory = factoryRoot.AddComponent<Factory>();
         var so = new SerializedObject(factory);
@@ -112,6 +121,17 @@ public static class TaskSceneBuilder
         so.FindProperty("paintHead").objectReferenceValue = paintHead;
         so.FindProperty("paintTip").objectReferenceValue = paintTip.GetComponent<Renderer>();
         so.FindProperty("paintSpray").objectReferenceValue = spray;
+        so.FindProperty("scanner").objectReferenceValue = scanner;
+        so.FindProperty("scanBeam").objectReferenceValue = scanBeam;
+        so.FindProperty("scanLamp").objectReferenceValue = scanLamp;
+        so.FindProperty("hopper").objectReferenceValue = hopper;
+        so.FindProperty("hopperMouth").objectReferenceValue = hopperMouth;
+        so.FindProperty("packBox").objectReferenceValue = packBox;
+        so.FindProperty("boxStackPoint").objectReferenceValue = boxStack;
+        so.FindProperty("boxMaterial").objectReferenceValue = m["Carton"];
+        so.FindProperty("tapeMaterial").objectReferenceValue = m["Tape"];
+        so.FindProperty("truck").objectReferenceValue = truck;
+        so.FindProperty("truckBed").objectReferenceValue = truckBed;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         Interpreter interpreter = factoryRoot.AddComponent<Interpreter>();
@@ -123,6 +143,7 @@ public static class TaskSceneBuilder
         BuildTaskUI(factory, interpreter);
 
         EditorSceneManager.SaveScene(scene, ScenePath);
+        LevelDataBuilder.WireChaptersInOpenScene(); // Bölüm 1, 2, … listesi
         AddSceneToBuildSettingsFirst(ScenePath);
 
         Selection.activeGameObject = factoryRoot;
@@ -173,6 +194,174 @@ public static class TaskSceneBuilder
             typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
     }
 
+    // ---- Tarayıcı (Bölüm 2) ----
+    // Ayak üstünde kamera, masaya ~45° çapraz bakar. Koşul sorulunca masaya konik bir ışın gönderir;
+    // ışın ve lamba sonuca göre yeşil (evet) / kırmızı (hayır) yanar. Damganın inişini, boya kolunu
+    // ve C kutusuna giden yolu kesmez.
+
+    const string ScanConePath = "Assets/_Project/Art/Models/ScanCone.asset";
+
+    // Bandın batı ucunda dört ayaklı hazne: üstte geniş gövde, altta banda inen dar ağız.
+    // Bantta yer kalmayınca malzemeler haznede bekler, ağızdan sırayla iner.
+    static (GameObject root, Transform mouth) BuildHopper(Transform parent, Dictionary<string, Material> m)
+    {
+        var root = new GameObject("Hopper");
+        root.transform.SetParent(parent, false);
+        var c = new Vector3(-7.35f, 0f, 0f);
+
+        foreach (var (dx, dz) in new[] { (-0.5f, -0.5f), (0.5f, -0.5f), (-0.5f, 0.5f), (0.5f, 0.5f) })
+            Primitive(PrimitiveType.Cylinder, "HopperLeg", root.transform, c + new Vector3(dx, 0.85f, dz), new Vector3(0.09f, 0.85f, 0.09f), m["Belt"]);
+        Primitive(PrimitiveType.Cube, "HopperBody", root.transform, c + new Vector3(0f, 2.05f, 0f), new Vector3(1.25f, 0.7f, 1.25f), m["Machine"]);
+        Primitive(PrimitiveType.Cube, "HopperChute", root.transform, c + new Vector3(0f, 1.45f, 0f), new Vector3(0.75f, 0.5f, 0.75f), m["Machine"]);
+        // Üstte bekleyen ham plastikler görünsün.
+        foreach (var (dx, dz) in new[] { (-0.25f, -0.2f), (0.22f, 0.15f), (-0.05f, 0.3f), (0.25f, -0.28f) })
+            Primitive(PrimitiveType.Sphere, "HopperRaw", root.transform, c + new Vector3(dx, 2.45f, dz), Vector3.one * 0.38f, m["Toy_White"]);
+
+        Transform mouth = Point("HopperMouth", root.transform, c + new Vector3(0.2f, 0.6f, 0f), Quaternion.identity);
+        root.SetActive(false); // Bölüm 1 ve 2'de görünmez
+        return (root, mouth);
+    }
+
+    // Açık karton: A kutusunun üstünde dört alçak duvar. Kök, kutunun üst yüzünde (y = 0.8);
+    // Factory kutuyu kapatınca kökü küçültüp "yeni kutu" diye büyütür.
+    static GameObject BuildPackBox(Transform parent, Dictionary<string, Material> m)
+    {
+        var root = new GameObject("PackBox");
+        root.transform.SetParent(parent, false);
+        root.transform.position = new Vector3(0f, 0.8f, 3f);
+        const float half = 0.65f, wall = 0.06f, h = 0.45f;
+        Primitive(PrimitiveType.Cube, "PackFloor", root.transform, root.transform.position + new Vector3(0f, 0.02f, 0f), new Vector3(1.3f, 0.04f, 1.3f), m["Carton"]);
+        Primitive(PrimitiveType.Cube, "PackWallN", root.transform, root.transform.position + new Vector3(0f, h / 2f, half), new Vector3(1.3f, h, wall), m["Carton"]);
+        Primitive(PrimitiveType.Cube, "PackWallS", root.transform, root.transform.position + new Vector3(0f, h / 2f, -half), new Vector3(1.3f, h, wall), m["Carton"]);
+        Primitive(PrimitiveType.Cube, "PackWallE", root.transform, root.transform.position + new Vector3(half, h / 2f, 0f), new Vector3(wall, h, 1.3f), m["Carton"]);
+        Primitive(PrimitiveType.Cube, "PackWallW", root.transform, root.transform.position + new Vector3(-half, h / 2f, 0f), new Vector3(wall, h, 1.3f), m["Carton"]);
+        root.SetActive(false); // Bölüm 1-3'te görünmez
+        return root;
+    }
+
+    // Gri kutu kamyon: bandın önündeki boş alanda (güneybatı). Kabini -X'e bakar; geri geri gelir, ileri gider.
+    static (GameObject root, Transform bed) BuildTruck(Transform parent, Dictionary<string, Material> m)
+    {
+        var root = new GameObject("Truck");
+        root.transform.SetParent(parent, false);
+        var c = new Vector3(-3.4f, 0f, -3.1f);
+        root.transform.position = c;
+        Primitive(PrimitiveType.Cube, "TruckChassis", root.transform, c + new Vector3(0f, 0.45f, 0f), new Vector3(1.4f, 0.3f, 3.2f), m["Belt"]);
+        Primitive(PrimitiveType.Cube, "TruckCab", root.transform, c + new Vector3(0f, 1.05f, 1.15f), new Vector3(1.4f, 0.9f, 0.9f), m["Truck"]);
+        Primitive(PrimitiveType.Cube, "TruckWindow", root.transform, c + new Vector3(0f, 1.25f, 1.61f), new Vector3(1.1f, 0.35f, 0.02f), m["Belt"]);
+        Primitive(PrimitiveType.Cube, "TruckBedFloor", root.transform, c + new Vector3(0f, 0.65f, -0.45f), new Vector3(1.4f, 0.1f, 2.2f), m["Truck"]);
+        foreach (var (dx, dz) in new[] { (-0.72f, 1.0f), (0.72f, 1.0f), (-0.72f, -1.0f), (0.72f, -1.0f) })
+        {
+            GameObject w = Primitive(PrimitiveType.Cylinder, "TruckWheel", root.transform, c + new Vector3(dx, 0.3f, dz), new Vector3(0.6f, 0.08f, 0.6f), m["Tire"]);
+            w.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+        }
+        Transform bed = Point("TruckBed", root.transform, c + new Vector3(0f, 0.7f, -0.45f), Quaternion.identity);
+        root.transform.rotation = Quaternion.Euler(0f, -90f, 0f); // yerel +Z (kabin) → dünya -X
+        root.SetActive(false); // Usta Görevi 4 bitince gelir
+        return (root, bed);
+    }
+
+    static (GameObject root, Renderer beam, Renderer lamp) BuildScanner(Transform parent, Vector3 table, Dictionary<string, Material> m)
+    {
+        var root = new GameObject("Scanner");
+        root.transform.SetParent(parent, false);
+        var basePos = new Vector3(1.55f, 0f, -1.55f);
+
+        Primitive(PrimitiveType.Cylinder, "ScannerFoot", root.transform, basePos + new Vector3(0f, 0.04f, 0f), new Vector3(0.5f, 0.04f, 0.5f), m["Machine"]);
+        Primitive(PrimitiveType.Cylinder, "ScannerPole", root.transform, basePos + new Vector3(0f, 0.85f, 0f), new Vector3(0.1f, 0.8f, 0.1f), m["Belt"]);
+
+        // Kamera gövdesi masadaki oyuncağa bakar.
+        Vector3 headPos = basePos + new Vector3(0f, 1.75f, 0f);
+        Vector3 target = table + new Vector3(0f, 0.2f, 0f);
+        var head = new GameObject("ScannerHead").transform;
+        head.SetParent(root.transform, false);
+        head.position = headPos;
+        head.rotation = Quaternion.LookRotation(target - headPos);
+        GameObject body = Primitive(PrimitiveType.Cube, "ScannerBody", head, headPos, new Vector3(0.34f, 0.3f, 0.5f), m["Machine"]);
+        body.transform.rotation = head.rotation;
+        Vector3 lensPos = headPos + head.forward * 0.28f;
+        GameObject lens = Primitive(PrimitiveType.Cylinder, "ScannerLens", head, lensPos, new Vector3(0.22f, 0.04f, 0.22f), m["Belt"]);
+        lens.transform.rotation = head.rotation * Quaternion.Euler(90f, 0f, 0f);
+
+        GameObject lamp = Primitive(PrimitiveType.Sphere, "ScannerLamp", root.transform, headPos + Vector3.up * 0.22f, Vector3.one * 0.16f,
+                                    UnlitMat("Scan_Lamp", new Color(1f, 0.85f, 0.45f), transparent: false));
+
+        // Işın: tepesi mercekte, tabanı masada. Mesh +Z yönünde 0..1 uzunlukta, ölçekle mesafeye uzatılır.
+        var beamGo = new GameObject("ScanBeam");
+        beamGo.transform.SetParent(root.transform, false);
+        beamGo.transform.position = lensPos;
+        beamGo.transform.rotation = Quaternion.LookRotation(target - lensPos);
+        beamGo.transform.localScale = new Vector3(1f, 1f, Vector3.Distance(lensPos, target));
+        beamGo.AddComponent<MeshFilter>().sharedMesh = ScanCone();
+        var beam = beamGo.AddComponent<MeshRenderer>();
+        beam.sharedMaterial = UnlitMat("Scan_Beam", new Color(1f, 0.85f, 0.45f, 0.35f), transparent: true);
+        beam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        beam.receiveShadows = false;
+        beam.enabled = false;
+
+        root.SetActive(false); // Bölüm 1'de görünmez
+        return (root, beam, lamp.GetComponent<Renderer>());
+    }
+
+    // Tepesi orijinde, +Z boyunca 1 birim, taban yarıçapı 0.42 (yüksekliğe göre) olan açık uçlu koni.
+    static Mesh ScanCone()
+    {
+        var old = AssetDatabase.LoadAssetAtPath<Mesh>(ScanConePath);
+        if (old != null) return old;
+        EnsureFolder("Assets/_Project/Art/Models");
+        const int seg = 24;
+        const float r = 0.42f;
+        var verts = new List<Vector3> { Vector3.zero };
+        for (int i = 0; i < seg; i++)
+        {
+            float a = i * Mathf.PI * 2f / seg;
+            verts.Add(new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 1f));
+        }
+        var tris = new List<int>();
+        for (int i = 0; i < seg; i++)
+        {
+            int a = 1 + i, b = 1 + (i + 1) % seg;
+            tris.AddRange(new[] { 0, a, b }); // materyalde Cull Off: içeriden de görünür
+        }
+        var mesh = new Mesh { name = "ScanCone" };
+        mesh.SetVertices(verts);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        AssetDatabase.CreateAsset(mesh, ScanConePath);
+        return mesh;
+    }
+
+    // URP Unlit materyal; transparent ise alfa karışımlı, derinliğe yazmaz (ışın için).
+    static Material UnlitMat(string name, Color color, bool transparent)
+    {
+        string path = $"{MaterialDir}/{name}.mat";
+        Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        Shader unlit = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+        if (mat == null)
+        {
+            mat = new Material(unlit);
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        else if (mat.shader != unlit) mat.shader = unlit;
+        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
+        mat.color = color;
+        if (transparent)
+        {
+            mat.SetFloat("_Surface", 1f);   // Transparent
+            mat.SetFloat("_Blend", 0f);     // Alpha
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.SetFloat("_Cull", 0f);      // iki yüz
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        }
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
     // ---- Materyaller ----
 
     static Dictionary<string, Material> CreateMaterials()
@@ -192,6 +381,9 @@ public static class TaskSceneBuilder
             { "Machine", Mat("Machine", new Color(0.55f, 0.55f, 0.52f)) },
             { "Bin", Mat("Bin", new Color(0.85f, 0.69f, 0.49f)) },
             { "Floor", Mat("Floor", new Color(0.86f, 0.89f, 0.87f)) },
+            { "Carton", Mat("Carton", new Color(0.78f, 0.58f, 0.36f)) },   // Bölüm 4 paket kutusu
+            { "Tape", Mat("Tape", new Color(0.55f, 0.38f, 0.22f)) },       // kutu bandı
+            { "Truck", Mat("Truck", new Color(0.80f, 0.32f, 0.25f)) },     // kamyon
         };
     }
 

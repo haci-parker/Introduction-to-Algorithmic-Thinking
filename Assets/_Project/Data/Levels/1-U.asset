@@ -34,19 +34,32 @@ MonoBehaviour:
       type: 1
       color: 1
       count: 1
+      condition: 0
+      stamped: 0
     - bin: 1
       type: 2
       color: 3
       count: 1
+      condition: 0
+      stamped: 0
     - bin: 2
       type: 3
       color: 2
       count: 1
+      condition: 0
+      stamped: 0
     requireEmptyBelt: 1
+    counter: -1
+    closedBoxes: -1
+    boxSize: 0
   repeatForEachToy: 0
+  shuffleBelt: 0
+  rounds: []
   stepLimit: 500
   targetBlockCount: 13
   palette: 0000000001000000020000000300000004000000
+  conditionOptions: []
+  allowLogic: 0
   starterProgramJson: '{"items":[{"block":{"type":0,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":1,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":2,"toyType":1,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":3,"toyType":0,"color":1,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":4,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":1,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":3,"toyType":0,"color":3,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":2,"toyType":2,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":4,"toyType":0,"color":0,"bin":1,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":1,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":2,"toyType":3,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":3,"toyType":0,"color":2,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false},{"block":{"type":4,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}}},"parent":-1,"inElse":false}]}'
   intro: "Bu tarifi dedem yazm\u0131\u015F ama iki yeri kar\u0131\u015Fm\u0131\u015F.
     Ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131r. Tak\u0131l\u0131rsan
@@ -56,7 +69,8 @@ MonoBehaviour:
   hints:
   - "Program\u0131 Ad\u0131m ad\u0131m \xE7al\u0131\u015Ft\u0131r. Makine hangi ad\u0131mda
     duruyor?"
-  - "Parlayan bloklardan birinin ayar\u0131 yanl\u0131\u015F. Hangi oyuncak hangi kutuya gidiyor? Ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131r."
+  - "Parlayan bloklardan birinin ayar\u0131 yanl\u0131\u015F. Hangi oyuncak hangi
+    kutuya gidiyor? Ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131r."
   - "\u0130kinci oyuncakta 'Boya' ile 'Kal\u0131ba d\xF6k' yer de\u011Fi\u015Ftirmeli."
   hintBlock: 4
   flowchart:

@@ -37,23 +37,38 @@ MonoBehaviour:
       type: 1
       color: 1
       count: 1
+      condition: 0
+      stamped: 0
     - bin: 1
       type: 2
       color: 2
       count: 1
+      condition: 0
+      stamped: 0
     - bin: 2
       type: 3
       color: 3
       count: 1
+      condition: 0
+      stamped: 0
     - bin: 2
       type: 1
       color: 0
       count: 1
+      condition: 0
+      stamped: 0
     requireEmptyBelt: 1
+    counter: -1
+    closedBoxes: -1
+    boxSize: 0
   repeatForEachToy: 0
+  shuffleBelt: 0
+  rounds: []
   stepLimit: 500
   targetBlockCount: 0
   palette: 0000000001000000020000000300000004000000
+  conditionOptions: []
+  allowLogic: 0
   starterProgramJson: 
   intro: "Boya makinesi \xE7al\u0131\u015F\u0131yor! B\xFCy\xFCk i\u015Fi k\xFC\xE7\xFCk
     ad\u0131mlara b\xF6l: al, kal\u0131ba d\xF6k, boya, g\xF6nder."

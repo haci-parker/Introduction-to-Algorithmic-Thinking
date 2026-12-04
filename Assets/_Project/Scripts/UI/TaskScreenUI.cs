@@ -23,12 +23,20 @@ public partial class TaskScreenUI : MonoBehaviour
 {
     [SerializeField] Factory factory;
     [SerializeField] Interpreter interpreter;
-    [SerializeField] ChapterData chapter;
+    [Tooltip("Bütün bölümler, sırayla. Boşsa yalnızca 'chapter'.")]
+    [SerializeField] List<ChapterData> chapters = new();
+    [SerializeField] ChapterData chapter; // şu anki bölüm (sahne kurulurken Bölüm 1)
     [Tooltip("Sol panelin ekran genişliğine oranı (USS'deki .left-panel ile aynı). Kamera bu kadar kaydırılır.")]
     [SerializeField, Range(0f, 0.6f)] float panelFraction = 0.34f;
 
     List<LevelData> stages;
     int stageIndex;
+    List<ChapterData> chapterList;
+    int chapterIndex;
+    bool unlockAll; // Editor'de "Bu görevden oyna": kilitler yok sayılır
+
+    /// <summary>Editor paneli "Bu görevden oyna" bu anahtara görev kimliğini yazar (yalnızca Editor).</summary>
+    public const string DebugStartKey = "bant-ustasi/start-level";
     LevelData Level => stages[stageIndex];
     LevelProgress Progress => SaveSystem.Get(Level.id);
 
@@ -43,6 +51,9 @@ public partial class TaskScreenUI : MonoBehaviour
     List<Block> selectedSlot; // seçili gövde yuvası
 
     bool running, stepping;
+    // Bölüm 3, iki turlu görev: şu anki tur (0'dan) ve gecikmeli ikinci turun iptali için sayaç.
+    int round;
+    int runToken;
     int hintLevel;
     VisualElement runningView;
     IVisualElementScheduledItem pendingSave;
@@ -110,7 +121,8 @@ public partial class TaskScreenUI : MonoBehaviour
         nextBtn.clicked += () =>
         {
             if (stageIndex + 1 < stages.Count) LoadStage(stageIndex + 1);
-            else if (HasQuiz) OpenQuiz(); // Usta'dan sonra: Test
+            else if (HasQuiz && !GoesToNextChapter) OpenQuiz(); // Usta'dan sonra: Test
+            else if (HasNextChapter) LoadChapter(chapterIndex + 1);
         };
         flowBtn.clicked += () =>
         {
@@ -130,15 +142,34 @@ public partial class TaskScreenUI : MonoBehaviour
 
         interpreter.OnBlockStarted += OnBlockStarted;
         interpreter.OnFinished += OnFinished;
+        interpreter.OnConditionEvaluated += OnConditionEvaluated;
+        interpreter.OnLoopTurn += OnLoopTurn;
+        interpreter.OnCounterChanged += OnCounterChanged;
 
         ShiftCameraForPanel();
-        stages = chapter != null ? chapter.levels : new List<LevelData>();
-        if (stages.Count == 0)
+        chapterList = chapters.Where(c => c != null && c.levels.Count > 0).ToList();
+        if (chapterList.Count == 0 && chapter != null) chapterList.Add(chapter);
+        if (chapterList.Count == 0)
         {
+            stages = new List<LevelData>();
             Say("Görev verisi bulunamadı. 'Bant Ustası > Task sahnesini kur' menüsünü çalıştır.", DefneMood.Thinking);
             return;
         }
-        LoadStage(FirstUnfinished());
+
+        int startChapter = FirstUnfinishedChapter(), startStage = -1;
+#if UNITY_EDITOR
+        string debugId = UnityEditor.SessionState.GetString(DebugStartKey, "");
+        UnityEditor.SessionState.EraseString(DebugStartKey);
+        for (int c = 0; c < chapterList.Count && debugId != ""; c++)
+        {
+            int i = chapterList[c].levels.FindIndex(l => l != null && l.id == debugId);
+            if (i < 0) continue;
+            startChapter = c; startStage = i; unlockAll = true;
+            break;
+        }
+#endif
+        SetChapter(startChapter);
+        LoadStage(startStage >= 0 ? startStage : FirstUnfinished());
         if (!introPlayed) StartCoroutine(PlayIntro());
     }
 
@@ -185,14 +216,23 @@ public partial class TaskScreenUI : MonoBehaviour
         yield return null; // yerleşim otursun
         Rect d = defne.worldBound, r = uiRoot.worldBound;
         defne.style.transitionDuration = new List<TimeValue> { new(0f) }; // ortaya anında
-        defne.style.translate = new Translate(r.center.x - d.center.x, r.center.y - d.center.y);
+        introDefneBase = new Vector2(r.center.x - d.center.x, r.center.y - d.center.y);
+        defne.style.translate = new Translate(introDefneBase.x, introDefneBase.y);
         defne.style.scale = new Scale(new Vector3(1.15f, 1.15f, 1f));
         yield return new WaitForSeconds(zoomTime * 0.6f);
         defne.style.transitionDuration = StyleKeyword.Null;
         Say(Level.intro, DefneMood.Calm); // yazma, balon görününce baştan başlasın
         defne.RemoveFromClassList("intro-hidden");
 
+        // Bölüm 4'ün ilk görevi: ok paket kutusunu ve sayaç tabelasını gösterir.
+        if (stageIndex == 0 && Level.UsesCounter) ShowGuideArrow(factory.PackBoxPoint, 2.1f);
+        // Bölümün ilk koşul görevi: Defne "köşedeki tarayıcı" derken bir ok tarayıcıyı gösterir.
+        else if (stageIndex == 0 && Level.UsesScanner) ShowGuideArrow(factory.ScannerPoint);
+        // Bölümün ilk döngü görevi: "bandın başındaki hazne" derken ok hazneyi gösterir.
+        else if (stageIndex == 0 && Level.UsesLoops) ShowGuideArrow(factory.HopperPoint, 2.1f);
+
         while (!introContinue) yield return null;
+        HideGuideArrow();
 
         // 3) Balon köşesine kayar, paneller sırayla belirir
         defne.RemoveFromClassList("intro");
@@ -211,6 +251,103 @@ public partial class TaskScreenUI : MonoBehaviour
         else ScheduleCollapse();
     }
 
+    // ================= Bölümler =================
+
+    void SetChapter(int index)
+    {
+        chapterIndex = index;
+        chapter = chapterList[index];
+        stages = chapter.levels;
+    }
+
+    bool ChapterFinished(ChapterData c) =>
+        c.levels.All(l => l == null || SaveSystem.IsCompleted(l.id)) &&
+        (c.quiz == null || c.quiz.Count == 0 || SaveSystem.Get(c.QuizId).testCorrect >= 0);
+
+    int FirstUnfinishedChapter()
+    {
+        for (int i = 0; i < chapterList.Count; i++)
+            if (!ChapterFinished(chapterList[i])) return i;
+        return chapterList.Count - 1;
+    }
+
+    bool HasNextChapter => chapterList != null && chapterIndex + 1 < chapterList.Count;
+
+    // Son görevde ve test çözülmüşse sağ alttaki düğme sonraki bölüme götürür.
+    bool GoesToNextChapter => HasNextChapter && stageIndex == stages.Count - 1 && ChapterFinished(chapter);
+
+    /// <summary>Sonraki bölüme geç: yeni oda, Defne'nin girişi yeniden oynar.</summary>
+    void LoadChapter(int index)
+    {
+        if (index < 0 || index >= chapterList.Count || running) return;
+        SaveNow();
+        program = null;
+        SetChapter(index);
+        stageIndex = 0;
+        LoadStage(FirstUnfinished());
+        StartCoroutine(PlayIntro());
+    }
+
+    // ================= Yön oku (Kicky Soccer tutorial oku) =================
+    // Sahnedeki bir noktanın üstünde, aşağıyı gösterir ve yukarı aşağı sallanır.
+
+    VisualElement guideArrow;
+    IVisualElementScheduledItem guideArrowTick;
+    const float GuideArrowBob = 14f;     // piksel
+    const float GuideArrowSpeed = 1.6f;  // saniyede sallanma
+
+    Vector2 introDefneBase; // girişte Defne'nin ortaya taşındığı kayma
+
+    // up: hedefin ne kadar üstünü göstersin (hazne için ağızdan tepeye).
+    void ShowGuideArrow(Transform target, float up = 0.25f)
+    {
+        HideGuideArrow();
+        Camera cam = Camera.main;
+        if (target == null || cam == null) return;
+        guideArrow = new VisualElement { pickingMode = PickingMode.Ignore };
+        guideArrow.AddToClassList("guide-arrow");
+        uiRoot.Add(guideArrow); // en üstte: Defne'nin balonunun da önünde
+        float start = Time.unscaledTime;
+        guideArrowTick = guideArrow.schedule.Execute(() =>
+        {
+            if (target == null || guideArrow.panel == null) return;
+            Vector3 sp = cam.WorldToScreenPoint(target.position + Vector3.up * up);
+            Vector2 p = RuntimePanelUtils.ScreenToPanel(guideArrow.panel, new Vector2(sp.x, Screen.height - sp.y));
+            p = uiRoot.WorldToLocal(p);
+            float bob = (Mathf.Sin((Time.unscaledTime - start) * Mathf.PI * 2f * GuideArrowSpeed) * 0.5f + 0.5f) * GuideArrowBob;
+            // Ok aşağıyı gösterir: ucu hedefin hemen üstünde.
+            Rect r = guideArrow.layout;
+            float w = float.IsNaN(r.width) ? 0f : r.width, h = float.IsNaN(r.height) ? 0f : r.height;
+            guideArrow.style.left = p.x - w * 0.5f;
+            guideArrow.style.top = p.y - h - bob;
+            KeepDefneClearOfArrow(new Rect(p.x - w * 0.5f, p.y - h - GuideArrowBob, w, h + GuideArrowBob));
+        }).Every(16);
+    }
+
+    // Ortadaki balon okun üstüne düşerse balonu okun yanına kaydır (hazne balonun arkasında kalıyordu).
+    // Ok soldaysa balon sağa, sağdaysa sola kayar; çakışma yoksa balon ortada kalır.
+    void KeepDefneClearOfArrow(Rect arrow)
+    {
+        if (!defne.ClassListContains("intro")) return;
+        // Balonun ortadaki (temel kaymalı) yeri: şu anki konumdan uygulanan kaymayı çıkarıp temel kaymayı ekle.
+        Rect now = uiRoot.WorldToLocal(defne.worldBound);
+        Translate t = defne.resolvedStyle.translate;
+        var b = new Rect(now.x - t.x.value + introDefneBase.x, now.y - t.y.value + introDefneBase.y, now.width, now.height);
+        float want = introDefneBase.x;
+        if (b.Overlaps(arrow))
+            want += arrow.center.x < b.center.x ? arrow.xMax + 24f - b.xMin : -(b.xMax + 24f - arrow.xMin);
+        if (Mathf.Abs(defne.style.translate.value.x.value - want) < 2f) return;
+        defne.style.translate = new Translate(want, introDefneBase.y);
+    }
+
+    void HideGuideArrow()
+    {
+        guideArrowTick?.Pause();
+        guideArrowTick = null;
+        guideArrow?.RemoveFromHierarchy();
+        guideArrow = null;
+    }
+
     int FirstUnfinished()
     {
         for (int i = 0; i < stages.Count; i++)
@@ -221,6 +358,7 @@ public partial class TaskScreenUI : MonoBehaviour
     // Bir görev, öncekilerin hepsi bittiyse açıktır.
     bool IsUnlocked(int index)
     {
+        if (unlockAll) return true;
         for (int i = 0; i < index; i++)
             if (!SaveSystem.IsCompleted(stages[i].id)) return false;
         return true;
@@ -234,6 +372,9 @@ public partial class TaskScreenUI : MonoBehaviour
         if (interpreter == null) return;
         interpreter.OnBlockStarted -= OnBlockStarted;
         interpreter.OnFinished -= OnFinished;
+        interpreter.OnConditionEvaluated -= OnConditionEvaluated;
+        interpreter.OnLoopTurn -= OnLoopTurn;
+        interpreter.OnCounterChanged -= OnCounterChanged;
     }
 
     // Sol panel sahnenin solunu kapatıyor: fabrikayı sağdaki boş alanın ortasına kaydır.
@@ -255,6 +396,8 @@ public partial class TaskScreenUI : MonoBehaviour
         stageIndex = index;
         interpreter.Abort();
         running = stepping = false;
+        round = 0;
+        runToken++;
         hintLevel = Progress.maxHintLevel;
 
         cardTitle.text = TrUpper(Level.cardTitle);
@@ -284,7 +427,11 @@ public partial class TaskScreenUI : MonoBehaviour
         BuildFlowchart();
         RebuildProgram();
         programScroll.scrollOffset = Vector2.zero; // yeni görev en üstten görünsün
-        factory.Load(Level.belt);
+        factory.SetScannerVisible(Level.UsesScanner);
+        factory.SetHopperVisible(Level.UsesLoops);
+        factory.SetPackingVisible(Level.UsesCounter);
+        SetupCounterSign();
+        factory.Load(Level.BeltForRun());
         Say(Level.FullIntro, DefneMood.Calm);
         UpdateButtons();
     }
@@ -333,20 +480,72 @@ public partial class TaskScreenUI : MonoBehaviour
         flowBtn.EnableInClassList("visible", has);
         flowchart.EnableInClassList("visible", has); // Usta Görevi'nde açık başlar
         flowBtn.EnableInClassList("active", has);
+        // Karar kutusu varsa evet dalı sağa açılır: panel genişler.
+        flowchart.EnableInClassList("wide", has && Level.flowchart.Exists(x => x.StartsWith("?")));
         if (!has) return;
+        // Şekiller (Docs, video ile aynı dil): oval = Başla / son, dikdörtgen = işlem, eşkenar dörtgen = karar.
+        // Karar satırı veride "?Soru|evet dalındaki işler" biçiminde: evet sağa, hayır aşağı gider.
+        bool afterDecision = false;
         for (int i = 0; i < Level.flowchart.Count; i++)
         {
-            if (i > 0)
+            string line = Level.flowchart[i];
+            if (i > 0) flowSteps.Add(FlowRow(FlowArrow(), afterDecision ? FlowSmall("hayır") : null));
+            bool last = i == Level.flowchart.Count - 1;
+
+            if (line.StartsWith("?"))
             {
-                var arrow = new VisualElement();
-                arrow.AddToClassList("flow-arrow");
-                flowSteps.Add(arrow);
+                string[] parts = line.Substring(1).Split('|');
+                var side = new VisualElement();
+                side.AddToClassList("flow-branch");
+                side.Add(FlowSmall("evet →"));
+                if (parts.Length > 1) side.Add(FlowStep(parts[1], false));
+                flowSteps.Add(FlowRow(new FlowDiamond(parts[0]), side));
+                afterDecision = true;
             }
-            var step = new Label(Level.flowchart[i]);
-            step.AddToClassList("flow-step");
-            if (i == 0 || i == Level.flowchart.Count - 1) step.AddToClassList("terminal");
-            flowSteps.Add(step);
+            else
+            {
+                flowSteps.Add(FlowRow(FlowStep(line, i == 0 || last), null));
+                afterDecision = false;
+            }
         }
+    }
+
+    // Akış şeması satırı: solda ana akış sütunu, sağda (varsa) evet dalı.
+    static VisualElement FlowRow(VisualElement main, VisualElement side)
+    {
+        var row = new VisualElement();
+        row.AddToClassList("flow-row");
+        var cell = new VisualElement();
+        cell.AddToClassList("flow-main");
+        cell.Add(main);
+        row.Add(cell);
+        var right = new VisualElement();
+        right.AddToClassList("flow-side");
+        if (side != null) right.Add(side);
+        row.Add(right);
+        return row;
+    }
+
+    static Label FlowStep(string text, bool terminal)
+    {
+        var l = new Label(text);
+        l.AddToClassList("flow-step");
+        if (terminal) l.AddToClassList("terminal");
+        return l;
+    }
+
+    static VisualElement FlowArrow()
+    {
+        var a = new VisualElement();
+        a.AddToClassList("flow-arrow");
+        return a;
+    }
+
+    static Label FlowSmall(string text)
+    {
+        var l = new Label(text);
+        l.AddToClassList("flow-small");
+        return l;
     }
 
     // ================= Blok listesi =================
@@ -403,13 +602,15 @@ public partial class TaskScreenUI : MonoBehaviour
         RebuildProgram();
     }
 
-    static Block NewBlock(BlockType t) => t switch
+    Block NewBlock(BlockType t) => t switch
     {
         BlockType.Mold => Block.Mold(ToyType.Car),
         BlockType.Paint => Block.Paint(ToyColor.Red),
         BlockType.Send => Block.Send(BinId.A),
+        BlockType.Stamp => Block.Stamp(),
         BlockType.Repeat => Block.Repeat(3),
-        BlockType.If => Block.If(Condition.Of(ConditionTest.Color(ToyColor.Red)), new Block[0], new Block[0]),
+        BlockType.If => Block.If(Condition.Of(Level.ConditionChoices[0]), new Block[0]),
+        BlockType.IfElse => Block.If(Condition.Of(Level.ConditionChoices[0]), new Block[0], new Block[0]),
         _ => new Block(t),
     };
 
@@ -485,6 +686,12 @@ public partial class TaskScreenUI : MonoBehaviour
         label.AddToClassList("block-label");
         row.Add(label);
 
+        if (b.IsIf)
+        {
+            row.AddToClassList("if-row");
+            AddConditionChips(row, b);
+        }
+
         string param = ParamText(b);
         if (param != null)
         {
@@ -534,7 +741,7 @@ public partial class TaskScreenUI : MonoBehaviour
         if (b.HasBody)
         {
             el.Add(BuildBody(b.body));
-            if (b.type == BlockType.If)
+            if (b.HasElse)
             {
                 var elseLabel = new Label("değilse");
                 elseLabel.AddToClassList("else-label");
@@ -643,7 +850,11 @@ public partial class TaskScreenUI : MonoBehaviour
                 break;
             default: return;
         }
+        OpenMenu(chip, options, ParamText(b));
+    }
 
+    void OpenMenu(VisualElement chip, List<(string text, string cls, System.Action apply)> options, string current)
+    {
         var backdrop = new VisualElement();
         backdrop.AddToClassList("menu-backdrop");
         backdrop.RegisterCallback<PointerDownEvent>(e => { if (e.target == backdrop) backdrop.RemoveFromHierarchy(); });
@@ -655,7 +866,6 @@ public partial class TaskScreenUI : MonoBehaviour
         menu.style.top = r.yMax + 4;
         menu.style.minWidth = r.width;
 
-        string current = ParamText(b);
         foreach (var o in options)
         {
             var opt = o;
@@ -676,6 +886,97 @@ public partial class TaskScreenUI : MonoBehaviour
         uiRoot.Add(backdrop);
     }
 
+    // ================= Koşul (Eğer bloğu) =================
+    // Scratch'teki gibi: eğer ⟨ kırmızı mı? ⟩ ise. Koşul menüden seçilir;
+    // görev izin veriyorsa ortadaki çiple VE / VEYA ve ikinci soru eklenir.
+
+    void AddConditionChips(VisualElement row, Block b)
+    {
+        b.condition ??= Condition.Of(Level.ConditionChoices[0]);
+        var cond = new VisualElement();
+        cond.AddToClassList("cond");
+        row.Add(cond);
+
+        cond.Add(TestChip(b, second: false));
+        bool logic = b.condition.op is LogicOp.And or LogicOp.Or;
+        if (Level.allowLogic || logic)
+        {
+            Button op = null;
+            op = new Button(() =>
+            {
+                if (running) return;
+                var opts = new List<(string, string, System.Action)>
+                {
+                    ("tek soru", null, () => b.condition.op = LogicOp.None),
+                    ("VE", null, () => SetLogic(b, LogicOp.And)),
+                    ("VEYA", null, () => SetLogic(b, LogicOp.Or)),
+                };
+                OpenMenu(op, opts, OpText(b.condition.op));
+            }) { text = (logic ? OpText(b.condition.op) : "ve / veya") + "  ▼" };
+            op.AddToClassList("chip");
+            op.AddToClassList("op-chip");
+            if (!logic) op.AddToClassList("op-empty");
+            cond.Add(op);
+            if (logic) cond.Add(TestChip(b, second: true));
+        }
+        var ise = new Label("ise");
+        ise.AddToClassList("block-label");
+        row.Add(ise);
+    }
+
+    static string OpText(LogicOp op) => op switch { LogicOp.And => "VE", LogicOp.Or => "VEYA", _ => "tek soru" };
+
+    void SetLogic(Block b, LogicOp op)
+    {
+        bool hadSecond = b.condition.op is LogicOp.And or LogicOp.Or;
+        b.condition.op = op;
+        if (hadSecond) return;
+        // İkinci soru: ilkinden farklı türde bir seçenek varsa o (kırmızı VE araba), yoksa ilkinden farklı herhangi biri.
+        List<ConditionTest> choices = Level.ConditionChoices;
+        ConditionTest pick = choices.FirstOrDefault(c => c.kind != b.condition.first.kind);
+        if (pick.kind == b.condition.first.kind) pick = choices.FirstOrDefault(c => !c.SameAs(b.condition.first));
+        b.condition.second = pick;
+    }
+
+    Button TestChip(Block b, bool second)
+    {
+        ConditionTest cur = second ? b.condition.second : b.condition.first;
+        Button chip = null;
+        chip = new Button(() =>
+        {
+            if (running) return;
+            var opts = new List<(string, string, System.Action)>();
+            foreach (ConditionTest c in Level.ConditionChoices)
+            {
+                ConditionTest t = c;
+                opts.Add((t.Question, TestClass(t), () => { if (second) b.condition.second = t; else b.condition.first = t; }));
+            }
+            OpenMenu(chip, opts, cur.Question);
+        }) { text = cur.Question + "  ▼" };
+        chip.AddToClassList("chip");
+        chip.AddToClassList("cond-chip");
+        string cls = TestClass(cur);
+        if (cls != null) chip.AddToClassList(cls);
+        return chip;
+    }
+
+    static string TestClass(ConditionTest t) =>
+        t.kind == TestKind.ColorIs && t.color != ToyColor.White ? "color-" + t.color.ToString().ToLowerInvariant() : null;
+
+    // Koşul hesaplanınca bloğun yanında kısa "evet" / "hayır" etiketi (Docs/UI.md, Bölüm 2).
+    void OnConditionEvaluated(Block b, bool ok)
+    {
+        if (!views.TryGetValue(b, out var el)) return;
+        VisualElement row = el.Q(className: "block-row");
+        if (row == null) return;
+        row.Q(className: "cond-result")?.RemoveFromHierarchy();
+        var tag = new Label(ok ? "evet" : "hayır"); // ✓ ✗ yazı tipinde yok; renk anlatır
+        tag.AddToClassList("cond-result");
+        tag.AddToClassList(ok ? "yes" : "no");
+        var tools = row.Q(className: "block-tools");
+        if (tools != null) row.Insert(row.IndexOf(tools), tag); else row.Add(tag);
+    }
+
     // ================= Metinler ve renkler =================
 
     static string PaletteText(BlockType t) => t switch
@@ -686,10 +987,13 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Paint => "Boya",
         BlockType.Send => "Gönder",
         BlockType.If => "Eğer … ise",
+        BlockType.IfElse => "Eğer … ise / değilse",
+        BlockType.Stamp => "Damga vur",
         BlockType.Repeat => "Tekrarla",
         BlockType.RepeatUntilEmpty => "Bant boşalana kadar tekrarla",
         BlockType.Increment => "Sayacı artır",
         BlockType.ResetCounter => "Sayacı sıfırla",
+        BlockType.CloseBox => "Kutuyu kapat",
         _ => t.ToString()
     };
 
@@ -699,6 +1003,7 @@ public partial class TaskScreenUI : MonoBehaviour
         BlockType.Paint => "Boya:",
         BlockType.Send => "Gönder →",
         BlockType.Repeat => "Tekrarla:",
+        BlockType.If or BlockType.IfElse => "eğer",
         _ => b.Label
     };
 
@@ -715,10 +1020,11 @@ public partial class TaskScreenUI : MonoBehaviour
     {
         BlockType.Start => "cat-start",
         BlockType.Take => "cat-belt",
-        BlockType.Mold => "cat-mold",
+        BlockType.Mold or BlockType.Stamp => "cat-mold", // damga, kalıp presiyle aynı makine
         BlockType.Paint => "cat-paint",
         BlockType.Send => "cat-send",
         BlockType.Increment or BlockType.ResetCounter => "cat-var",
+        BlockType.CloseBox => "cat-send", // paket kutusu A'da
         _ => "cat-control"
     };
 
@@ -750,7 +1056,9 @@ public partial class TaskScreenUI : MonoBehaviour
         ClearMarks();
         stamp.RemoveFromClassList("visible");
         SetCornerNext(false);
-        factory.Load(Level.belt);
+        round = 0;
+        runToken++;
+        factory.Load(Level.BeltForRun(0));
 
         // Deneme sayısı (Usta Görevi yıldızı ve rubrik için). Tamamlanınca sayılmaz.
         if (!Progress.completed)
@@ -778,9 +1086,21 @@ public partial class TaskScreenUI : MonoBehaviour
     {
         interpreter.Abort();
         running = stepping = false;
+        round = 0;
+        runToken++; // bekleyen ikinci tur başlamasın
         ClearMarks();
         stamp.RemoveFromClassList("visible");
-        factory.Load(Level.belt);
+        factory.Load(Level.BeltForRun());
+        SetCounterText(0);
+        // Usta Görevi: tarif de ilk haline (dedenin hatalı programı) döner.
+        if (Level.HasRecipe)
+        {
+            program = Level.CreateStarterProgram();
+            SelectEnd();
+            RebuildProgram();
+            programScroll.scrollOffset = Vector2.zero;
+            SaveNow();
+        }
         UpdateButtons();
     }
 
@@ -829,6 +1149,7 @@ public partial class TaskScreenUI : MonoBehaviour
 
     void OnFinished(RunResult r)
     {
+        bool wasStepping = stepping;
         running = stepping = false;
         interpreter.StepMode = false;
         runningView?.RemoveFromClassList("running");
@@ -847,12 +1168,17 @@ public partial class TaskScreenUI : MonoBehaviour
             else
             {
                 if (r.errorBlock != null && views.TryGetValue(r.errorBlock, out var el)) el.AddToClassList("error");
-                Say("Hmm, bakalım... " + r.error, DefneMood.Thinking);
+                Say("Hmm, bakalım... " + RoundPrefix + r.error, DefneMood.Thinking);
             }
             return;
         }
 
-        CheckReport report = ResultChecker.Check(factory, Level.goal);
+        CheckReport report = ResultChecker.Check(factory, Level.GoalFor(round), interpreter.Counter);
+        if (report.success && round + 1 < Level.RoundCount)
+        {
+            NextRound(wasStepping);
+            return;
+        }
         if (report.success)
         {
             bool firstTime = !Progress.completed;
@@ -871,28 +1197,123 @@ public partial class TaskScreenUI : MonoBehaviour
             stamp.AddToClassList("visible");
             BuildStages();
             Say(Level.success, DefneMood.Happy);
-            if (Level.isMaster && firstTime) ShowResults();
+            // Bölüm 4 finali: kapanan kutular kamyona yüklenir, kamyon kasabaya gider.
+            bool truck = Level.isMaster && Level.UsesCounter;
+            if (truck) factory.StartCoroutine(factory.DriveTruck());
+            // Kamyon görünsün diye sonuç kartı kamyon yola çıkınca gelir.
+            if (Level.isMaster && firstTime && truck) uiRoot.schedule.Execute(ShowResults).StartingIn(5500);
+            else if (Level.isMaster && firstTime) ShowResults();
             else ShowNextButton();
         }
         else
         {
-            Say("Hmm, bakalım... " + report.problems[0], DefneMood.Thinking);
+            Say("Hmm, bakalım... " + RoundPrefix + report.problems[0], DefneMood.Thinking);
         }
+    }
+
+    // ================= Turlar (Bölüm 3) =================
+    // Program aynı görevde farklı bantlarla yeniden çalışır; hepsi doğruysa görev biter.
+
+    // Program turu "sipariş" diye anılır; "tur" döngünün turları için (karışmasın).
+    string RoundPrefix => Level.HasRounds ? (round + 1) + ". siparişte: " : "";
+
+    void NextRound(bool step)
+    {
+        round++;
+        int token = ++runToken;
+        int n = Level.rounds[round].belt.Count;
+        Say(round + ". sipariş tamam! Şimdi " + (round + 1) + ". sipariş: bu sefer " + n + " malzeme geliyor. Aynı program yeniden çalışacak.",
+            DefneMood.Happy);
+        running = true; // ara sırada program düzenlenmesin
+        stepping = step;
+        UpdateButtons();
+        programArea.schedule.Execute(() =>
+        {
+            if (token != runToken) return; // bu arada Sıfırla'ya basıldı ya da görev değişti
+            ClearMarks();
+            factory.Load(Level.BeltForRun(round));
+            interpreter.StepMode = stepping;
+            interpreter.Run(program, Level.Options);
+        }).StartingIn(1800);
+    }
+
+    // Döngünün yanında tur sayacı: "3 / 6" ya da "3. tur" (Docs/UI.md, Bölüm 3).
+    void OnLoopTurn(Block b, int turn, int total)
+    {
+        if (!views.TryGetValue(b, out var el)) return;
+        VisualElement row = el.Q(className: "block-row");
+        if (row == null) return;
+        row.Q(className: "loop-turn")?.RemoveFromHierarchy();
+        var tag = new Label(total > 0 ? turn + " / " + total : turn + ". tur");
+        tag.AddToClassList("loop-turn");
+        var tools = row.Q(className: "block-tools");
+        if (tools != null) row.Insert(row.IndexOf(tools), tag); else row.Add(tag);
+    }
+
+    // ================= Sayaç tabelası (Bölüm 4) =================
+    // Paket kutusunun üstünde büyük sayı: "Sayaç 2". Her değişimde zıplar.
+
+    Label counterSign;
+    IVisualElementScheduledItem counterSignTick;
+
+    void SetupCounterSign()
+    {
+        counterSignTick?.Pause();
+        counterSign?.RemoveFromHierarchy();
+        counterSign = null;
+        Transform target = factory.PackBoxPoint;
+        Camera cam = Camera.main;
+        if (!Level.UsesCounter || target == null || cam == null) return;
+
+        counterSign = new Label { pickingMode = PickingMode.Ignore };
+        counterSign.AddToClassList("counter-sign");
+        uiRoot.Insert(0, counterSign); // panellerin arkasında kalsın
+        SetCounterText(0);
+        counterSignTick = counterSign.schedule.Execute(() =>
+        {
+            if (target == null || counterSign?.panel == null) return;
+            Vector3 sp = cam.WorldToScreenPoint(target.position + Vector3.up * 1.3f);
+            Vector2 p = RuntimePanelUtils.ScreenToPanel(counterSign.panel, new Vector2(sp.x, Screen.height - sp.y));
+            p = uiRoot.WorldToLocal(p);
+            Rect r = counterSign.layout;
+            float w = float.IsNaN(r.width) ? 0f : r.width, h = float.IsNaN(r.height) ? 0f : r.height;
+            counterSign.style.left = p.x - w * 0.5f;
+            counterSign.style.top = p.y - h;
+        }).Every(16);
+    }
+
+    void SetCounterText(int value)
+    {
+        if (counterSign != null) counterSign.text = "Sayaç: " + value;
+    }
+
+    void OnCounterChanged(int value)
+    {
+        if (counterSign == null) return;
+        bool changed = counterSign.text != "Sayaç: " + value;
+        SetCounterText(value);
+        if (!changed) return;
+        counterSign.AddToClassList("bump");
+        counterSign.schedule.Execute(() => counterSign?.RemoveFromClassList("bump")).StartingIn(160);
     }
 
     // ================= Usta Görevi sonucu =================
 
     // Bu görevden sonra gidilecek yer: sonraki görev ya da (son görevden sonra) Test.
-    bool HasNextStep => stageIndex + 1 < stages.Count || (HasQuiz && stageIndex == stages.Count - 1);
+    bool HasNextStep => stageIndex + 1 < stages.Count || ((HasQuiz || GoesToNextChapter) && stageIndex == stages.Count - 1);
 
     void ShowNextButton()
     {
         if (!HasNextStep) return;
-        bool toTest = stageIndex + 1 >= stages.Count;
-        nextBtn.text = toTest
-            ? TrUpper("Test")
-            : TrUpper(stages[stageIndex + 1].isMaster ? "Usta Görevi →" : "Sonraki aşama →");
-        nextBtn.EnableInClassList("btn-run", toTest); // Test'e geçiş: Çalıştır'daki yeşil düğme
+        bool last = stageIndex + 1 >= stages.Count;
+        bool toChapter = last && GoesToNextChapter;
+        bool toTest = last && !toChapter;
+        nextBtn.text = toChapter
+            ? TrUpper(chapterList[chapterIndex + 1].chapterName + " →")
+            : toTest
+                ? TrUpper("Test")
+                : TrUpper(stages[stageIndex + 1].isMaster ? "Usta Görevi →" : "Sonraki aşama →");
+        nextBtn.AddToClassList("btn-run"); // her geçiş Çalıştır'daki yeşil düğmeyle aynı
         SetCornerNext(true);
     }
 
@@ -1073,6 +1494,8 @@ public partial class TaskScreenUI : MonoBehaviour
 
     void ClearMarks()
     {
+        programArea.Query(className: "cond-result").ToList().ForEach(e => e.RemoveFromHierarchy());
+        programArea.Query(className: "loop-turn").ToList().ForEach(e => e.RemoveFromHierarchy());
         programArea.Query(className: "error").ForEach(e => e.RemoveFromClassList("error"));
         palette.Query(className: "hinted").ForEach(e => e.RemoveFromClassList("hinted"));
         programArea.Query(className: "hinted").ForEach(e => e.RemoveFromClassList("hinted"));

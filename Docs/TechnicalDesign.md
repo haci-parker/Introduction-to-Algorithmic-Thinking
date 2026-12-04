@@ -48,6 +48,7 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 - **`BlockProgram`:** Başla ile başlayan blok ağacı. `ToJson` / `FromJson` (JsonUtility iç içe listeyi desteklemediği için düz listeye çevrilerek).
 - **`Interpreter`:** Programı coroutine ile çalıştırır. `Run(program, RunOptions)`, `Stop()`, `Speed` (1x/2x/4x), `StepMode` + `Step()` (her bloktan sonra bekler), `Counter`. Olaylar: `OnBlockStarted(Block)`, `OnFinished(RunResult)`. `RunOptions.repeatForEachToy` Bölüm 2'nin otomatik "her oyuncak için" döngüsü; `stepLimit` (500) sonsuz döngü koruması. Başla yoksa çalışmaz. Fabrika hatası (`LastError`) programı durdurur; `RunResult.errorBlock` hatanın çıktığı blok. Döngü turunda bant azalmıyorsa erken uyarır.
 - **`ResultChecker`:** `Check(factory, TaskGoal)`. Yol değil sonuç: her kutunun içeriği (tür + renk sayıları) sıradan bağımsız karşılaştırılır; bant ve masa boş mu. Eksik ve fazlaları Türkçe cümle olarak döner. `TaskGoal` / `BinGoal` ileride `LevelData`'ya taşınacak.
+- **Bölüm 4 (sayaç ve paket):** `BlockType.CloseBox` ("Kutuyu kapat"). `Factory`: A'nın üstünde açık karton (`packBox`, `SetPackingVisible`), A'ya giden oyuncaklar açık kutuya dizilir; `CloseBox()` kapağı indirir, kutuyu `BoxStackPoint`'e (A'nın batısı) dizer, yerine boş kutu gelir; `ClosedBoxes` (her kutudaki sayı), `OpenBoxCount`. `DriveTruck()` Usta Görevi 4 bitince kamyonu getirir, kutuları yükler, yola çıkarır (kamyon bandın önünde, güneybatı). `Interpreter.OnCounterChanged`; `TaskScreenUI` kutunun üstünde dünyaya bağlı "Sayaç: N" tabelası gösterir, her değişimde zıplar. `TaskGoal.counter` (son sayaç değeri), `closedBoxes`, `boxSize` (-1 / 0: bakılmaz). `LevelData.UsesCounter`; tarayıcı yalnızca oyuncağa bakan koşul varsa açılır (`UsesScanner`). Koşul sorusu sayının okunuşuna göre ek alır ("sayaç = 3 mü?").
 - **`ProgramTestRunner`** (sahnede değil; regresyon testi için Factory objesine elle eklenir, `factory` ve `interpreter` bağlanır): Play'e basınca 12 hazır senaryo 4x hızda çalışır (Bölüm 1-4 örnekleri, beklenen hatalar, JSON gidiş-dönüş, yanlış kutu); özet Console'a ve `Logs/program-tests.txt`'ye yazılır. Klavye: 1-9 tek senaryo, S adım adım, N sonraki adım, F hız, Esc durdur, T hepsi.
 - **`TaskScreenUI`** (UI Toolkit, `Art/UI/TaskScreen.uxml` + `.uss`): Görev ekranı. İş kartı + TAMAMLANDI damgası, aşama göstergesi, blok listesi (aşamada açık bloklar; yeni açılan blok parlar), program alanı, alt bant (Çalıştır, Adım adım / Sonraki adım, Hız, Sıfırla, Sonraki aşama, İpucu), Defne balonu (`DefneMood`). Blok ekleme tıklayarak: seçili bloğun arkasına eklenir; programdaki bloğa tıklamak onu seçer; gövdeli bloklarda "+ buraya blok ekle" yuvası. Çip parametreyi değiştirir (araba → ördek → top, renk, kutu, tekrar sayısı), ▲ ▼ taşır, × siler. Çalışan blok sarı, hatalı blok kırmızı; Başla yoksa program alanı sallanır. İpucu 3 kademe (2. kademede blok parlar). Sol panel ekranın %34'ü; kamera çalışma anında bu kadar sola kaydırılır ki fabrika sağdaki boşluğun ortasında kalsın.
 - **`LevelData`** (ScriptableObject, `Data/Levels`): kimlik, aşama adı, Usta mı, iş kartı, bant, hedef (`TaskGoal`), `repeatForEachToy`, adım sınırı, açık bloklar, hazır program (`starterProgramJson`, hata ayıklama görevleri için), Defne'nin giriş / başarı cümleleri, 3 kademeli ipucu + parlayan blok, akış şeması adımları. Bütün metinler burada.
@@ -66,7 +67,7 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 ## Planlanan yapı
 - **`LevelData` (ScriptableObject):** Görev kimliği, iş kartı metni, bant içeriği (turlar), hedef (her oyuncağın kutusu / rengi / kutu sayıları), açık bloklar, koşul seçenekleri, hazır program (hata ayıklama görevleri için), 3 kademeli ipucu, Defne'nin replikleri, Usta Görevi mi, akış şeması görseli. Bütün metinler burada; koda yazılmaz.
 - **`ChapterData`:** Bölüm adı, oda adı, kazanımlar, video yolu, aşamalar, Usta Görevi, yansıtma sorusu.
-- **Görev verileri:** 4 bölüm × (2 aşama + 1 Usta) + 1 bonus = 13 `LevelData`.
+- **Görev verileri:** Her bölümde aşamalar + 1 Usta (Bölüm 1: 2 aşama, Bölüm 2: 3 aşama) + 1 bonus. Her bölümün 4 soruluk testi `ChapterData.quiz` içinde.
 - **`SaveSystem`:** İlerleme, yıldızlar, programlar, puanlar JSON olarak (PlayerPrefs).
 
 ## Yapım katmanları
@@ -78,7 +79,7 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 | 3 | Görev ekranı arayüzü ve blok editörü; Görev 1-1 Aşama 1 oynanabilir | **Tamam** (Aşama 1 ve 2 Unity'de fareyle oynandı). Sürükle-bırak ve koşul düzenleme arayüzü sonraki katmanlarda. |
 | 4 | Görev verileri (`LevelData`), Bölüm 1'in tamamı, ipuçları, yıldızlar, Defne replikleri | **Tamam** (Bölüm 1 baştan sona Unity'de oynandı; kayıt Play yeniden başlatılınca korundu) |
 | 5 | Hub sahnesi ve kurs ekranları (kazanım kartı, video, yansıtma, test, karne) | |
-| 6 | Bölüm 2-4: koşul, döngü, değişken blokları ve görevleri | |
+| 6 | Bölüm 2-4: koşul, döngü, değişken blokları ve görevleri | Bölüm 2 ve 3 yapıldı. Bölüm 4 kodlandı, derlendi ve sahne kuruldu; Unity'de henüz oynanmadı |
 | 7 | Cila: modeller, Defne portresi, sesler, efektler | |
 | 8 | WebGL build, performans ölçümü, kullanıcı testi | |
 

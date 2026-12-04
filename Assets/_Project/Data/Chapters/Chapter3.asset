@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6a8a9cd5c614471197fed18fcb6b20e, type: 3}
+  m_Name: Chapter3
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterData
+  id: 3
+  chapterName: "B\xF6l\xFCm 3"
+  roomName: "Seri \xDCretim Odas\u0131"
+  topic: "D\xF6ng\xFCler"
+  outcomes:
+  - "Tekrar eden ad\u0131mlar\u0131 tan\u0131r."
+  - "Say\u0131l\u0131 ve ko\u015Fullu d\xF6ng\xFC kullan\u0131r."
+  - "D\xF6ng\xFCn\xFCn i\xE7inde ko\u015Ful kullan\u0131r."
+  - "D\xF6ng\xFCl\xFC ve d\xF6ng\xFCs\xFCz \xE7\xF6z\xFCm\xFC kar\u015F\u0131la\u015Ft\u0131r\u0131r."
+  videoFile: bolum3.mp4
+  levels:
+  - {fileID: 11400000, guid: e9728a48c33e947928b01eaf54223d6a, type: 2}
+  - {fileID: 11400000, guid: d081d4a43fc8b4eb3a064c8ebb17a4e6, type: 2}
+  - {fileID: 11400000, guid: b6c59e0c59afa4f3ea724cd410cc00a1, type: 2}
+  reflectionQuestion: 
+  completeMessage: "Seri \xDCretim Odas\u0131 da \xE7al\u0131\u015F\u0131yor! Sipari\u015F
+    ne kadar b\xFCy\xFCk olursa olsun makine yorulmaz."
+  quizHandOver: "Seri \xDCretim Odas\u0131'nda \xF6\u011Frendiklerimi de yazd\u0131m.
+    Do\u011Fru cevaplar\u0131 i\u015Faretler misin?"
+  quiz:
+  - prompt: "Merdiven \xE7\u0131karken 'bir basamak \xE7\u0131k' ad\u0131m\u0131n\u0131
+      tekrar tekrar yapar\u0131z. Programda ad\u0131mlar\u0131 tekrar tekrar yapt\u0131rmaya
+      ne denir?"
+    figure: 0
+    figureLines: []
+    options:
+    - "Ko\u015Ful"
+    - "D\xF6ng\xFC"
+    - "S\u0131ralama"
+    - Damga
+    correct: 1
+    explanations:
+    - "Ko\u015Ful duruma g\xF6re karar verir. Ad\u0131mlar\u0131 tekrar tekrar yapt\u0131rmaya
+      d\xF6ng\xFC diyoruz."
+    - "Evet! Tekrarla bloklar\u0131 birer d\xF6ng\xFCd\xFCr."
+    - "S\u0131ralama ad\u0131mlar\u0131n hangi s\u0131rayla yap\u0131laca\u011F\u0131d\u0131r.
+      Tekrar tekrar yapt\u0131rmaya d\xF6ng\xFC diyoruz."
+    - "Damga sa\u011Flam oyuncaklara vurulan i\u015Faret. Tekrar tekrar yapt\u0131rmaya
+      d\xF6ng\xFC diyoruz."
+  - prompt: "Bantta 5 ham plastik var. Program: Ba\u015Fla \u2192 Tekrarla: 3 kez
+      { Al \u2192 Kal\u0131ba d\xF6k: top \u2192 G\xF6nder \u2192 A }. Program bitince
+      A kutusunda ka\xE7 top olur?"
+    figure: 0
+    figureLines: []
+    options:
+    - 1
+    - 2
+    - 3
+    - 5
+    correct: 2
+    explanations:
+    - "D\xF6ng\xFC bir kez de\u011Fil, 3 kez d\xF6ner. Her turda bir top A'ya gider:
+      3 top."
+    - "D\xF6ng\xFC 3 kez d\xF6ner, her turda bir top: 3 top."
+    - "Do\u011Fru! 3 tur, her turda bir top. Bantta 2 malzeme kal\u0131r."
+    - "D\xF6ng\xFC 3 kez d\xF6ner, 5 de\u011Fil. A'da 3 top olur, bantta 2 malzeme
+      kal\u0131r."
+  - prompt: "Bir g\xFCn 4, ertesi g\xFCn 9 malzeme geliyor. Her g\xFCn ayn\u0131
+      program \xE7al\u0131\u015Facak. Hangi d\xF6ng\xFC do\u011Fru?"
+    figure: 0
+    figureLines: []
+    options:
+    - "Bant bo\u015Falana kadar tekrarla"
+    - 'Tekrarla: 4 kez'
+    - 'Tekrarla: 9 kez'
+    - "D\xF6ng\xFC gerekmez"
+    correct: 0
+    explanations:
+    - "Evet! Ka\xE7 malzeme gelece\u011Fini bilmiyorsak bant bitene kadar d\xF6neriz."
+    - "4 kez, 9 malzemeli g\xFCnde 5 malzemeyi bantta b\u0131rak\u0131r."
+    - "9 kez, 4 malzemeli g\xFCnde bant bitince 'al\u0131nacak malzeme kalmad\u0131'
+      hatas\u0131 verir."
+    - "D\xF6ng\xFCs\xFCz her malzemeyi ayr\u0131 yazmak gerekir; say\u0131 de\u011Fi\u015Fince
+      program da bozulur."
+  - prompt: "Bu programda ne yanl\u0131\u015F? Ba\u015Fla \u2192 Al \u2192 Bant bo\u015Falana
+      kadar tekrarla { Kal\u0131ba d\xF6k: top \u2192 G\xF6nder \u2192 A }"
+    figure: 0
+    figureLines: []
+    options:
+    - "G\xF6nder blo\u011Fu yanl\u0131\u015F kutuda"
+    - "Kal\u0131ba d\xF6k gereksiz"
+    - "D\xF6ng\xFCye say\u0131 yaz\u0131lmam\u0131\u015F"
+    - "'Al' d\xF6ng\xFCn\xFCn d\u0131\u015F\u0131nda kalm\u0131\u015F"
+    correct: 3
+    explanations:
+    - "Kutuda sorun yok. As\u0131l sorun: 'Al' d\xF6ng\xFCn\xFCn d\u0131\u015F\u0131nda,
+      her turda yeni malzeme al\u0131nm\u0131yor."
+    - "Kal\u0131ba d\xF6kmeden top olmaz. As\u0131l sorun: 'Al' d\xF6ng\xFCn\xFCn
+      d\u0131\u015F\u0131nda."
+    - "'Bant bo\u015Falana kadar' say\u0131 istemez. As\u0131l sorun: 'Al' d\xF6ng\xFCn\xFCn
+      d\u0131\u015F\u0131nda."
+    - "Do\u011Fru! 'Al' bir kez \xE7al\u0131\u015F\u0131r, bant hi\xE7 azalmaz. 'Al'
+      d\xF6ng\xFCn\xFCn i\xE7ine girmeli."

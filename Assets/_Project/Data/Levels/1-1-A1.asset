@@ -34,19 +34,32 @@ MonoBehaviour:
       type: 1
       color: 0
       count: 1
+      condition: 0
+      stamped: 0
     - bin: 1
       type: 2
       color: 0
       count: 1
+      condition: 0
+      stamped: 0
     - bin: 2
       type: 3
       color: 0
       count: 1
+      condition: 0
+      stamped: 0
     requireEmptyBelt: 1
+    counter: -1
+    closedBoxes: -1
+    boxSize: 0
   repeatForEachToy: 0
+  shuffleBelt: 0
+  rounds: []
   stepLimit: 500
   targetBlockCount: 0
   palette: 00000000010000000200000004000000
+  conditionOptions: []
+  allowLogic: 0
   starterProgramJson: 
   intro: "\u0130\u015Fe buradan ba\u015Fl\u0131yoruz: Kal\u0131p ve Boya Odas\u0131.
     Bug\xFCn burada oyuncak \xFCretece\u011Fiz."

@@ -5,7 +5,7 @@ public enum ToyType { None, Car, Duck, Ball }
 
 public enum ToyColor { White, Red, Green, Blue }
 
-/// <summary>Bölüm 2'deki kalite kontrol için: sağlam, lekeli, bozuk.</summary>
+/// <summary>Bölüm 2'deki kalite kontrol için: sağlam ya da bozuk. (Lekeli kodda duruyor, görevlerde kullanılmıyor.)</summary>
 public enum ToyCondition { Good, Stained, Broken }
 
 /// <summary>Banda konacak bir malzemenin başlangıç hali (görev verisinden gelir).</summary>
@@ -35,6 +35,7 @@ public class Toy : MonoBehaviour
     public ToyType type = ToyType.None;
     public ToyColor color = ToyColor.White;
     public ToyCondition condition = ToyCondition.Good;
+    public bool stamped;              // Bölüm 2: kalite onay damgası vuruldu
 
     [Header("Görseller")]
     [SerializeField] GameObject rawVisual;
@@ -76,6 +77,7 @@ public class Toy : MonoBehaviour
         type = spec.type;
         color = spec.color;
         condition = spec.condition;
+        stamped = false;
         Refresh();
     }
 
@@ -90,6 +92,12 @@ public class Toy : MonoBehaviour
     {
         color = newColor;
         if (condition == ToyCondition.Stained) condition = ToyCondition.Good; // boya lekeyi kapatır
+        Refresh();
+    }
+
+    public void Stamp()
+    {
+        stamped = true;
         Refresh();
     }
 
@@ -108,6 +116,7 @@ public class Toy : MonoBehaviour
             _ => null
         };
         RefreshSymbol(active);
+        RefreshMarks(active);
         if (active == null) return;
 
         // Görsel tek bir mesh de olabilir, alt parçalı bir model de (ör. ördek FBX'i): hepsi aynı renge boyanır.
@@ -156,5 +165,90 @@ public class Toy : MonoBehaviour
         Bounds b = rs[0].bounds;
         foreach (Renderer r in rs) b.Encapsulate(r.bounds);
         symbolRoot.transform.position = new Vector3(b.center.x, b.max.y + 0.03f, b.center.z);
+    }
+
+    // ---- Bölüm 2 işaretleri (gri kutu): damga ve çatlak ----
+    // Prefab'a dokunmamak için ilk gerektiğinde kodla oluşturulur.
+    GameObject stampMark, crackMark;
+
+    void RefreshMarks(GameObject active)
+    {
+        bool showStamp = active != null && stamped;
+        bool showCrack = active != null && condition == ToyCondition.Broken;
+        if (!showStamp && !showCrack)
+        {
+            if (stampMark != null) stampMark.SetActive(false);
+            if (crackMark != null) crackMark.SetActive(false);
+            return;
+        }
+
+        Renderer[] rs = active.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return;
+        Bounds b = rs[0].bounds;
+        foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+
+        if (showCrack && crackMark == null) crackMark = BuildCrack();
+        if (crackMark != null)
+        {
+            crackMark.SetActive(showCrack);
+            // Oyuncağın kameraya bakan yüzünde (-X, -Z tarafı), ortada.
+            crackMark.transform.position = new Vector3(b.min.x - 0.01f, b.center.y, b.center.z);
+        }
+
+        if (showStamp && stampMark == null) stampMark = BuildStamp();
+        if (stampMark != null)
+        {
+            stampMark.SetActive(showStamp);
+            // Üstte, renk rozetinin yanında (rozet ortada durur).
+            stampMark.transform.position = new Vector3(b.center.x, b.max.y + 0.02f, b.center.z - 0.22f);
+        }
+    }
+
+    Material MarkMaterial(Color c)
+    {
+        Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+        var m = unlit != null ? new Material(unlit) : new Material(white);
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+        m.color = c;
+        return m;
+    }
+
+    static GameObject Part(PrimitiveType type, string name, Transform parent, Vector3 localPos, Vector3 scale, Quaternion rot, Material m)
+    {
+        GameObject g = GameObject.CreatePrimitive(type);
+        g.name = name;
+        Destroy(g.GetComponent<Collider>());
+        g.transform.SetParent(parent, false);
+        g.transform.localPosition = localPos;
+        g.transform.localRotation = rot;
+        g.transform.localScale = scale;
+        g.GetComponent<Renderer>().sharedMaterial = m;
+        return g;
+    }
+
+    // Yeşil yuvarlak onay damgası, ortasında koyu bir tik.
+    GameObject BuildStamp()
+    {
+        var root = new GameObject("StampMark");
+        root.transform.SetParent(transform, false);
+        Material green = MarkMaterial(new Color(0.16f, 0.62f, 0.30f));
+        Material ink = MarkMaterial(new Color(0.97f, 0.97f, 0.92f));
+        Part(PrimitiveType.Cylinder, "Disc", root.transform, Vector3.zero, new Vector3(0.24f, 0.01f, 0.24f), Quaternion.identity, green);
+        Part(PrimitiveType.Cube, "TickShort", root.transform, new Vector3(-0.035f, 0.012f, -0.01f), new Vector3(0.025f, 0.005f, 0.07f), Quaternion.Euler(0f, -45f, 0f), ink);
+        Part(PrimitiveType.Cube, "TickLong", root.transform, new Vector3(0.02f, 0.012f, 0.02f), new Vector3(0.025f, 0.005f, 0.13f), Quaternion.Euler(0f, 40f, 0f), ink);
+        return root;
+    }
+
+    // Koyu zikzak çatlak: üç kısa çubuk.
+    GameObject BuildCrack()
+    {
+        var root = new GameObject("CrackMark");
+        root.transform.SetParent(transform, false);
+        Material dark = MarkMaterial(new Color(0.08f, 0.06f, 0.05f));
+        var size = new Vector3(0.03f, 0.13f, 0.035f);
+        Part(PrimitiveType.Cube, "C1", root.transform, new Vector3(0f, 0.09f, -0.03f), size, Quaternion.Euler(35f, 0f, 0f), dark);
+        Part(PrimitiveType.Cube, "C2", root.transform, new Vector3(0f, 0f, 0.02f), size, Quaternion.Euler(-35f, 0f, 0f), dark);
+        Part(PrimitiveType.Cube, "C3", root.transform, new Vector3(0f, -0.09f, -0.03f), size, Quaternion.Euler(35f, 0f, 0f), dark);
+        return root;
     }
 }

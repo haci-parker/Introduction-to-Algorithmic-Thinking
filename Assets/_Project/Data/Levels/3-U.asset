@@ -1,0 +1,250 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc64d92bb5d2d4be0affbf9c4104c808, type: 3}
+  m_Name: 3-U
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  id: 3-U
+  stageName: Usta
+  isMaster: 1
+  cardTitle: "Usta G\xF6revi: Kar\u0131\u015F\u0131k Bant"
+  cardText: "Kural: bozuklar C'ye, k\u0131rm\u0131z\u0131lar A'ya, di\u011Ferleri
+    B'ye. \u0130ki sipari\u015F gelecek. Dedemin program\u0131nda iki hata var!"
+  belt:
+  - type: 1
+    color: 1
+    condition: 0
+  - type: 2
+    color: 3
+    condition: 0
+  - type: 3
+    color: 1
+    condition: 2
+  - type: 1
+    color: 2
+    condition: 0
+  - type: 2
+    color: 1
+    condition: 0
+  goal:
+    bins:
+    - bin: 0
+      type: 1
+      color: 1
+      count: 1
+      condition: 0
+      stamped: 0
+    - bin: 1
+      type: 2
+      color: 3
+      count: 1
+      condition: 0
+      stamped: 0
+    - bin: 2
+      type: 3
+      color: 1
+      count: 1
+      condition: 2
+      stamped: 0
+    - bin: 1
+      type: 1
+      color: 2
+      count: 1
+      condition: 0
+      stamped: 0
+    - bin: 0
+      type: 2
+      color: 1
+      count: 1
+      condition: 0
+      stamped: 0
+    requireEmptyBelt: 1
+    counter: -1
+    closedBoxes: -1
+    boxSize: 0
+  repeatForEachToy: 0
+  shuffleBelt: 1
+  rounds:
+  - belt:
+    - type: 1
+      color: 1
+      condition: 0
+    - type: 2
+      color: 3
+      condition: 0
+    - type: 3
+      color: 1
+      condition: 2
+    - type: 1
+      color: 2
+      condition: 0
+    - type: 2
+      color: 1
+      condition: 0
+    goal:
+      bins:
+      - bin: 0
+        type: 1
+        color: 1
+        count: 1
+        condition: 0
+        stamped: 0
+      - bin: 1
+        type: 2
+        color: 3
+        count: 1
+        condition: 0
+        stamped: 0
+      - bin: 2
+        type: 3
+        color: 1
+        count: 1
+        condition: 2
+        stamped: 0
+      - bin: 1
+        type: 1
+        color: 2
+        count: 1
+        condition: 0
+        stamped: 0
+      - bin: 0
+        type: 2
+        color: 1
+        count: 1
+        condition: 0
+        stamped: 0
+      requireEmptyBelt: 1
+      counter: -1
+      closedBoxes: -1
+      boxSize: 0
+  - belt:
+    - type: 2
+      color: 2
+      condition: 2
+    - type: 3
+      color: 1
+      condition: 0
+    - type: 1
+      color: 3
+      condition: 0
+    - type: 1
+      color: 1
+      condition: 2
+    - type: 3
+      color: 2
+      condition: 0
+    - type: 2
+      color: 1
+      condition: 0
+    - type: 3
+      color: 3
+      condition: 0
+    goal:
+      bins:
+      - bin: 2
+        type: 2
+        color: 2
+        count: 1
+        condition: 2
+        stamped: 0
+      - bin: 0
+        type: 3
+        color: 1
+        count: 1
+        condition: 0
+        stamped: 0
+      - bin: 1
+        type: 1
+        color: 3
+        count: 1
+        condition: 0
+        stamped: 0
+      - bin: 2
+        type: 1
+        color: 1
+        count: 1
+        condition: 2
+        stamped: 0
+      - bin: 1
+        type: 3
+        color: 2
+        count: 1
+        condition: 0
+        stamped: 0
+      - bin: 0
+        type: 2
+        color: 1
+        count: 1
+        condition: 0
+        stamped: 0
+      - bin: 1
+        type: 3
+        color: 3
+        count: 1
+        condition: 0
+        stamped: 0
+      requireEmptyBelt: 1
+      counter: -1
+      closedBoxes: -1
+      boxSize: 0
+  stepLimit: 500
+  targetBlockCount: 8
+  palette: 0000000001000000070000000b00000004000000
+  conditionOptions:
+  - kind: 2
+    color: 0
+    toyType: 0
+    toyCondition: 2
+    compare: 0
+    number: 0
+  - kind: 0
+    color: 1
+    toyType: 0
+    toyCondition: 0
+    compare: 0
+    number: 0
+  - kind: 0
+    color: 2
+    toyType: 0
+    toyCondition: 0
+    compare: 0
+    number: 0
+  - kind: 0
+    color: 3
+    toyType: 0
+    toyCondition: 0
+    compare: 0
+    number: 0
+  allowLogic: 0
+  starterProgramJson: '{"items":[{"block":{"type":0,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":-1,"inElse":false},{"block":{"type":1,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":-1,"inElse":false},{"block":{"type":7,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":-1,"inElse":false},{"block":{"type":11,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":1,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":2,"inElse":false},{"block":{"type":4,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":3,"inElse":false},{"block":{"type":11,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":2,"color":0,"toyType":0,"toyCondition":2,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":3,"inElse":true},{"block":{"type":4,"toyType":0,"color":0,"bin":2,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":5,"inElse":false},{"block":{"type":4,"toyType":0,"color":0,"bin":1,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":5,"inElse":true}]}'
+  intro: "Dedemin seri \xFCretim program\u0131 burada ama bant hep tak\u0131l\u0131yordu!
+    Ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131r: d\xF6ng\xFCn\xFCn
+    her turunda ne yap\u0131lmal\u0131, hangi soru \xF6nce sorulmal\u0131?"
+  introAction: 
+  success: "\u0130ki sipari\u015F de kusursuz! D\xF6ng\xFC her oyunca\u011F\u0131
+    ald\u0131, ko\u015Fullar do\u011Fru kutuyu se\xE7ti."
+  hints:
+  - "Ad\u0131m ad\u0131m \xE7al\u0131\u015Ft\u0131r. D\xF6ng\xFCn\xFCn ikinci turunda
+    masaya yeni oyuncak geliyor mu?"
+  - "Parlayan blok d\xF6ng\xFCn\xFCn d\u0131\u015F\u0131nda. Her turda yeni oyuncak
+    al\u0131nmal\u0131. Sonra ak\u0131\u015F \u015Femas\u0131na bak: ilk soru ne?"
+  - "'Al'\u0131 d\xF6ng\xFCn\xFCn i\xE7ine, en \xFCste ta\u015F\u0131. D\u0131\u015Ftaki
+    e\u011Fer 'bozuk mu?' sorsun, C'ye g\xF6ndersin; i\xE7teki e\u011Fer 'k\u0131rm\u0131z\u0131
+    m\u0131?' sorsun, A'ya g\xF6ndersin."
+  hintBlock: 1
+  flowchart:
+  - "Ba\u015Fla"
+  - "Oyunca\u011F\u0131 al"
+  - "?Bozuk mu?|C'ye g\xF6nder"
+  - "?K\u0131rm\u0131z\u0131 m\u0131?|A'ya g\xF6nder"
+  - "B'ye g\xF6nder"
+  - "Bant bo\u015Falana kadar ba\u015Fa d\xF6n"
+  - Bitti

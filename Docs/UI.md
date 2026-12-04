@@ -3,9 +3,9 @@
 ## Uygulamanın akışı
 ```
 Açılış → (ilk giriş: hikâye + kazanım kartı + arayüz turu) → Hub
-  → Bölüm: Kazanım kartı → Video → Görev (2 aşama) → Usta Görevi → Yansıtma → Hub (oda canlanır)
+  → Bölüm: Kazanım kartı → Video → Görev aşamaları → Usta Görevi → Bölüm testi → Hub (oda canlanır)
   → (4 bölüm)
-  → Test → Mühendis Karnesi → Bonus görev açılır
+  → Mühendis Karnesi → Bonus görev açılır
 ```
 - İlk açılışta giriş oynar; sonraki açılışlarda doğrudan Hub açılır (son kalınan oda vurgulu, 2 saniyede kaldığı yere dönebilmeli).
 - Öğrenci istediği an Hub'a dönebilir; ilerleme her adımın sonunda kaydedilir.
@@ -26,11 +26,11 @@ Masanın üstünde izometrik fabrika maketi; dört oda dört bölüm.
 - **Oda canlanma anı:** Bölüm bitince kamera odaya yakınlaşır, ışıklar sırayla yanar, makineler çalışır, müziğe bir enstrüman eklenir. Bölümün asıl ödülü bu.
 
 ## Bölüm içi ekranlar
-Her ekranın üstünde ince bir ilerleme çubuğu: **Kazanım · Video · Görev · Usta · Yansıtma.**
+Her ekranın üstünde ince bir ilerleme çubuğu: **Kazanım · Video · Görev · Usta · Test.**
 
 1. **Kazanım kartı:** Oda adı, konu, "Bu bölümde neler öğreneceksin" ve 3-4 madde. Arka planda oda loş ve bulanık. Düğme: Başla.
 2. **Video:** Tam ekran oynatıcı, altyazı varsayılan açık, PDF özet düğmesi. Bitince "Göreve geç".
-3. **Görev (2 aşama):** Görev ekranı (aşağıda).
+3. **Görev aşamaları (Bölüm 1'de 2, Bölüm 2'de 3):** Görev ekranı (aşağıda).
 4. **Usta Görevi:** Görev ekranının aynısı, farklarla (aşağıda).
 5. **Yansıtma:** Defne'nin portresi, soru, 3-4 satırlık metin kutusu. Düğmeler: Gönder ve Atla (bonus olduğu için atlanabilir). Gönderince: "Güzel düşünmüşsün! +2,5 bonus."
 
@@ -63,7 +63,7 @@ Her ekranın üstünde ince bir ilerleme çubuğu: **Kazanım · Video · Görev
 ## Adım adım modu
 - "Adım adım"a basınca program başlar ama ilk blokta durur; sıradaki blok çerçeveyle işaretlenir. Düğmenin adı "Sonraki adım" olur; her basışta bir blok çalışır ve durur.
 - İstenince "Çalıştır" ile kalan kısım normal hızda biter; "Sıfırla" ile baştan alınır. Hata olursa o blokta durur.
-- Bölüm 2: koşul bloğunun yanında kısa "evet / hayır" etiketi. Bölüm 3: "Tekrar 3 / 10". Bölüm 4: sayacın değeri her adımda görünür.
+- Bölüm 2: koşul bloğunun yanında kısa "evet / hayır" etiketi. Bölüm 3: "Tekrar 3 / 10". Bölüm 4: A'daki paket kutusunun üstünde "Sayaç: N" tabelası; her değişimde zıplar.
 - İlk açılışta Defne tanıtır: "Bu düğmeyle makineleri tek tek çalıştırabiliriz. Her basışta bir adım ilerleriz."
 
 ## Defne'nin tepki şiddeti

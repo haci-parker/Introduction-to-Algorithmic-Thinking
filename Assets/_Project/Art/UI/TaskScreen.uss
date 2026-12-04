@@ -185,11 +185,20 @@
     display: none;
 }
 
-/* En yakın bırakma yerinde yapboz gölgesi */
+/* Sürüklerken bırakılacak yer: yarı saydam yapboz gölgesi araya girer, altındakiler bir blok kayar. */
 .drop-preview {
-    height: 40px;
+    height: 44px;
     margin: 2px 0;
-    --block-fill: rgba(110, 80, 50, 0.22);
+    flex-shrink: 0;
+    justify-content: center;
+    padding-left: 14px;
+    opacity: 0.6;
+    --block-fill: rgba(255, 196, 70, 0.75);
+    --block-stroke: rgb(150, 95, 20);
+}
+
+.drop-preview .palette-block-text {
+    color: rgb(90, 55, 15);
 }
 
 .palette-block:hover {
@@ -271,6 +280,64 @@
 .chip.color-red, .chip.color-red:hover { background-color: rgb(225, 46, 41); color: rgb(255, 255, 255); }
 .chip.color-green, .chip.color-green:hover { background-color: rgb(41, 189, 82); color: rgb(255, 255, 255); }
 .chip.color-blue, .chip.color-blue:hover { background-color: rgb(33, 102, 235); color: rgb(255, 255, 255); }
+
+/* ---- Eğer bloğu: koşul (Scratch'teki altıgen yuva gibi) ----
+   eğer ⟨ kırmızı mı? ▼ | ve / veya ▼ | araba mı? ▼ ⟩ ise. Satır sığmazsa alta kayar. */
+.block-row.if-row {
+    flex-wrap: wrap;
+}
+
+.cond {
+    flex-direction: row;
+    flex-wrap: nowrap; /* çipler yan yana; sığmazsa bütün koşul alt satıra geçer */
+    flex-shrink: 0;
+    align-items: center;
+    margin: 2px 6px 2px 8px;
+    padding: 3px 8px;
+    border-radius: 18px;
+    background-color: rgb(78, 160, 92);
+    border-width: 2px;
+    border-color: rgba(40, 90, 50, 0.9);
+}
+
+.cond .chip, .cond .chip:hover {
+    margin: 2px 3px;
+    font-size: 16px;
+}
+
+.chip.op-chip, .chip.op-chip:hover {
+    background-color: rgb(40, 90, 50);
+    color: rgb(255, 255, 255);
+}
+
+.chip.op-chip.op-empty, .chip.op-chip.op-empty:hover {
+    background-color: rgba(40, 90, 50, 0.45);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 13px;
+}
+
+/* Koşul hesaplanınca: ✓ evet / ✗ hayır */
+.cond-result {
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+}
+
+.cond-result.yes { background-color: rgb(41, 160, 70); }
+.cond-result.no { background-color: rgb(205, 55, 45); }
+
+/* Döngü tur sayacı: "3 / 6" ya da "3. tur" (Bölüm 3) */
+.loop-turn {
+    margin-left: 8px;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 15px;
+    color: rgb(80, 50, 20);
+    background-color: rgb(255, 214, 92);
+}
 
 /* Parametre açılır menüsü */
 .menu-backdrop {
@@ -618,6 +685,20 @@
     scale: 1.04 1.04;
 }
 
+/* Sonraki aşama / Test / Bölüm 2: aynı yeşil düğme, metne göre geniş. Görsel 9 parçalı (slice) kullanılır:
+   yuvarlak uçlar olduğu gibi kalır, yalnızca ortadaki düz kısım uzar, esnemiş görünmez.
+   Görsel 1851 x 849; uçlar soldan 320, sağdan 300 piksel. 70 / 849 = 0,0825 ölçekle uçlar düğme boyuna oturur. */
+.root .btn-next.btn-run, .root .btn-next.btn-run:hover, .root .btn-next.btn-run:active {
+    width: auto;
+    min-width: 190px;
+    padding: 0 34px 4px 34px;
+    -unity-slice-left: 320;
+    -unity-slice-right: 300;
+    -unity-slice-top: 0;
+    -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.0825px;
+}
+
 .btn-next {
     display: none;
     background-color: rgb(46, 125, 70);
@@ -758,6 +839,77 @@
     background-color: rgb(150, 105, 55);
 }
 
+/* Satır: solda ana akış (dar sütun, ortalı), sağda evet dalı. Uzun yazılar alt satıra kayar. */
+.flow-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.flowchart.wide {
+    width: 380px;
+}
+
+.flow-main {
+    width: 112px;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.flow-side {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.flow-branch {
+    flex-direction: row;
+    align-items: center;
+}
+
+.flow-branch .flow-step {
+    flex-shrink: 1;
+    margin-left: 4px;
+    font-size: 15px;
+    padding: 4px 8px;
+}
+
+.flow-main .flow-step {
+    max-width: 112px;
+    font-size: 15px;
+    padding: 4px 8px;
+}
+
+.flow-step {
+    white-space: normal;
+}
+
+.flow-small {
+    font-size: 13px;
+    flex-shrink: 0;
+    color: rgb(150, 105, 55);
+    -unity-font-style: bold;
+    margin-left: 6px;
+}
+
+/* Karar: eşkenar dörtgen (FlowDiamond, Painter2D) */
+.flow-diamond {
+    width: 112px;
+    height: 72px;
+    justify-content: center;
+    align-items: center;
+    border-color: rgb(150, 105, 55);
+    --diamond-fill: rgb(255, 236, 190);
+}
+
+.flow-diamond-text {
+    font-size: 15px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    max-width: 72px;
+    color: rgb(58, 44, 32);
+}
+
 .btn-flow {
     display: none;
 }
@@ -871,6 +1023,9 @@
 .root .palette-block-text,
 .root .block-label,
 .root .chip,
+.root .cond-result,
+.root .loop-turn,
+.root .counter-sign,
 .root .else-label,
 .root .defne-name,
 .root .btn,
@@ -1436,4 +1591,33 @@
 
 .root .quiz-submit.waiting {
     opacity: 0;
+}
+
+/* ---- Yön oku (Kicky Soccer tutorial oku): sahnedeki bir şeyi aşağı doğru gösterir, yukarı aşağı sallanır.
+   Konumu TaskScreenUI.ShowGuideArrow her karede verir. Resim 256 x 512 (aşağı bakan). */
+.guide-arrow {
+    position: absolute;
+    width: 80px;
+    height: 160px;
+    background-image: url("tutorial_arrow_down.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* Bölüm 4: paket kutusunun üstündeki sayaç tabelası */
+.counter-sign {
+    position: absolute;
+    padding: 6px 18px;
+    border-radius: 14px;
+    border-width: 3px;
+    border-color: rgb(80, 50, 20);
+    background-color: rgb(255, 214, 92);
+    color: rgb(80, 50, 20);
+    font-size: 30px;
+    -unity-text-align: middle-center;
+    transition-property: scale;
+    transition-duration: 0.15s;
+}
+
+.counter-sign.bump {
+    scale: 1.3 1.3;
 }

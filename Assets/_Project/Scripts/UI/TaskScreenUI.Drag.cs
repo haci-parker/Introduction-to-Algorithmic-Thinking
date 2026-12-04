@@ -27,7 +27,7 @@ public partial class TaskScreenUI
     }
 
     const float DragThreshold = 8f;
-    const float PreviewHeight = 40f;
+    const float PreviewHeight = 44f;
     const float PreviewMargin = 2f;
 
     readonly Dictionary<List<Block>, VisualElement> listViews = new();
@@ -152,6 +152,10 @@ public partial class TaskScreenUI
         if (pos.y < r.yMin + 40f) o.y -= 10f;
         else if (pos.y > r.yMax - 40f) o.y += 10f;
         else return;
+        // Sınırların dışına kaydırma: en üstteyken (Başla'nın üstünde) içerik aşağı kayıyordu.
+        float max = Mathf.Max(0f, programScroll.contentContainer.layout.height - programScroll.contentViewport.layout.height);
+        o.y = Mathf.Clamp(o.y, 0f, max);
+        if (o == programScroll.scrollOffset) return;
         programScroll.scrollOffset = o;
     }
 
@@ -215,7 +219,7 @@ public partial class TaskScreenUI
         {
             if (b == drag.block || !b.HasBody) continue; // kendi içine bırakılmasın
             CollectList(b.body);
-            if (b.type == BlockType.If) CollectList(b.elseBody);
+            if (b.HasElse) CollectList(b.elseBody);
         }
     }
 
@@ -227,7 +231,7 @@ public partial class TaskScreenUI
         bool over = pos.x > area.xMin - 30f && pos.x < area.xMax + 30f && pos.y > area.yMin - 30f && pos.y < area.yMax + 30f;
         if (!over || dropSpots.Count == 0) { SetDropTarget(null); return; }
 
-        // İmlecin yerini önizleme yokmuş gibi hesapla: önizleme altındaki her şeyi aşağı itiyor.
+        // İmlecin yerini önizleme yokmuş gibi hesapla: önizleme altındaki blokları bir blok aşağı itiyor.
         float y = LocalY(pos.y);
         if (dropTarget is DropSpot cur)
         {
@@ -243,6 +247,9 @@ public partial class TaskScreenUI
             float d = Mathf.Abs(s.y - y);
             if (d < bestD) { bestD = d; best = s; }
         }
+        // Sınırda gidip gelmesin: yeni yer, eskisinden belirgin şekilde yakın değilse önizleme yerinde kalır.
+        if (dropTarget is DropSpot keep && dropSpots.Exists(x => x.list == keep.list && x.index == keep.index)
+            && Mathf.Abs(keep.y - y) < bestD + 8f) return;
         SetDropTarget(best);
     }
 
@@ -253,13 +260,19 @@ public partial class TaskScreenUI
         dropPreview?.RemoveFromHierarchy();
         if (spot is not DropSpot s || !listViews.TryGetValue(s.list, out VisualElement container)) return;
 
+        // Bırakılacak yere yarı saydam yapboz gölgesi girer; altındaki bloklar bir blok aşağı kayar.
         if (dropPreview == null)
         {
             dropPreview = new VisualElement { pickingMode = PickingMode.Ignore };
             dropPreview.AddToClassList("drop-preview");
             PuzzleShape.Attach(dropPreview, false);
+            var text = new Label { pickingMode = PickingMode.Ignore };
+            text.AddToClassList("palette-block-text");
+            dropPreview.Add(text);
         }
         dropPreview.EnableInClassList("puzzle-hat", drag.type == BlockType.Start);
+        foreach (VisualElement ch in dropPreview.Children())
+            if (ch is Label l) l.text = drag.block != null ? (MainText(drag.block) + " " + (ParamText(drag.block) ?? "")).Trim() : PaletteText(drag.type);
         container.Insert(Mathf.Min(s.index, container.childCount), dropPreview);
     }
 

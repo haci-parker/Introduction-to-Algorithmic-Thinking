@@ -35,6 +35,12 @@ public class Interpreter : MonoBehaviour
     public event Action<Block> OnBlockStarted;
     /// <summary>Program bittiğinde (başarılı, hatalı ya da durdurulmuş).</summary>
     public event Action<RunResult> OnFinished;
+    /// <summary>Eğer bloğunun koşulu hesaplandı (editör "evet / hayır" etiketini gösterir).</summary>
+    public event Action<Block, bool> OnConditionEvaluated;
+    /// <summary>Döngünün yeni turu başladı: (blok, tur 1'den, toplam tur; bant boşalana kadar ise -1).</summary>
+    public event Action<Block, int, int> OnLoopTurn;
+    /// <summary>Sayaç değişti (Bölüm 4: tabela ve rozet güncellenir).</summary>
+    public event Action<int> OnCounterChanged;
 
     public bool IsRunning { get; private set; }
     public bool StepMode { get; set; }
@@ -61,6 +67,7 @@ public class Interpreter : MonoBehaviour
         options = runOptions ?? new RunOptions();
         result = new RunResult();
         Counter = 0;
+        OnCounterChanged?.Invoke(Counter);
         stepRequested = stopRequested = false;
 
         if (program == null || !program.StartsWithStart)
@@ -164,18 +171,23 @@ public class Interpreter : MonoBehaviour
             case BlockType.Mold: yield return Command(b, factory.Mold(b.toyType)); break;
             case BlockType.Paint: yield return Command(b, factory.Paint(b.color)); break;
             case BlockType.Send: yield return Command(b, factory.Send(b.bin)); break;
+            case BlockType.Stamp: yield return Command(b, factory.Stamp()); break;
+            case BlockType.CloseBox: yield return Command(b, factory.CloseBox()); break;
 
             case BlockType.Increment:
                 Counter++;
+                OnCounterChanged?.Invoke(Counter);
                 yield return null;
                 break;
 
             case BlockType.ResetCounter:
                 Counter = 0;
+                OnCounterChanged?.Invoke(Counter);
                 yield return null;
                 break;
 
             case BlockType.If:
+            case BlockType.IfElse:
             {
                 if (b.condition == null) { Fail(b, "Eğer bloğunun koşulu boş."); yield break; }
                 if (b.condition.NeedsToy && factory.OnTable == null)
@@ -184,6 +196,8 @@ public class Interpreter : MonoBehaviour
                     yield break;
                 }
                 bool ok = b.condition.Evaluate(factory.OnTable, Counter);
+                OnConditionEvaluated?.Invoke(b, ok);
+                if (b.condition.NeedsToy) yield return factory.Scan(ok); // tarayıcı ışını: evet yeşil, hayır kırmızı
                 yield return WaitStep();
                 yield return RunList(ok ? b.body : b.elseBody);
                 yield break; // alt bloklar kendi adımlarını bekledi
@@ -193,6 +207,7 @@ public class Interpreter : MonoBehaviour
                 yield return WaitStep();
                 for (int i = 0; i < b.count && !Aborted; i++)
                 {
+                    OnLoopTurn?.Invoke(b, i + 1, b.count);
                     yield return RunList(b.body);
                     yield return null; // boş gövdede bile her turda bir kare bekle
                 }
@@ -200,8 +215,10 @@ public class Interpreter : MonoBehaviour
 
             case BlockType.RepeatUntilEmpty:
                 yield return WaitStep();
+                int turn = 0;
                 while (!Aborted && factory.BeltCount > 0)
                 {
+                    OnLoopTurn?.Invoke(b, ++turn, -1);
                     int before = factory.BeltCount;
                     yield return RunList(b.body);
                     if (!Aborted && factory.BeltCount >= before)

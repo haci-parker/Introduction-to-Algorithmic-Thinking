@@ -47,6 +47,7 @@ MonoBehaviour:
     - Algoritma
     - Makine
     - Oyuncak
+    - Kutu
     correct: 0
     explanations:
     - "Evet! Bir i\u015Fi yapmak i\xE7in s\u0131ralanm\u0131\u015F ad\u0131mlara
@@ -55,6 +56,8 @@ MonoBehaviour:
       algoritma diyoruz."
     - "Oyuncak fabrikan\u0131n \xFCretti\u011Fi \u015Fey. S\u0131ral\u0131 ad\u0131mlara
       algoritma diyoruz."
+    - "Kutu oyuncaklar\u0131n gitti\u011Fi yer. S\u0131ral\u0131 ad\u0131mlara algoritma
+      diyoruz."
   - prompt: "Fabrikam\u0131za ne giriyor, fabrikadan ne \xE7\u0131k\u0131yor?"
     figure: 0
     figureLines: []
@@ -62,11 +65,14 @@ MonoBehaviour:
     - "Oyuncak girer, ham plastik \xE7\u0131kar"
     - "Ham plastik girer, oyuncak \xE7\u0131kar"
     - "Boya girer, kutu \xE7\u0131kar"
+    - "Kutu girer, ham plastik \xE7\u0131kar"
     correct: 1
     explanations:
     - "Tam tersi! Bant ham plastik getirir, makinelerden ge\xE7ince oyuncak olur."
     - "Do\u011Fru! Girdi ham plastik, \xE7\u0131kt\u0131 oyuncak."
     - "Boyay\u0131 makine kullan\u0131r. Girdi ham plastik, \xE7\u0131kt\u0131 oyuncak."
+    - "Kutular oyuncaklar\u0131n gitti\u011Fi yer. Girdi ham plastik, \xE7\u0131kt\u0131
+      oyuncak."
   - prompt: "Bu program \xE7al\u0131\u015F\u0131nca ne olur?"
     figure: 2
     figureLines:
@@ -78,13 +84,16 @@ MonoBehaviour:
     options:
     - "K\u0131rm\u0131z\u0131 araba A kutusuna gider"
     - "Boyas\u0131z araba A kutusuna gider"
+    - "K\u0131rm\u0131z\u0131 araba B kutusuna gider"
     - "Boya makinesi durur, \xE7\xFCnk\xFC ham plastik boyanamaz"
-    correct: 2
+    correct: 3
     explanations:
     - "S\u0131ra yanl\u0131\u015F olunca \xF6yle olmuyor. Boya kal\u0131ptan \xF6nce
       gelmi\u015F, ham plastik boyanamaz."
     - "Program oraya kadar gelemiyor. Boya ad\u0131m\u0131nda durur, \xE7\xFCnk\xFC
       ham plastik boyanamaz."
+    - "Programda B yok, G\xF6nder \u2192 A yaz\u0131yor. Zaten boya ad\u0131m\u0131nda
+      durur, \xE7\xFCnk\xFC ham plastik boyanamaz."
     - "Evet! \xD6nce kal\u0131ba d\xF6kmek gerek. Ad\u0131mlar\u0131n s\u0131ras\u0131
       \xF6nemli."
   - prompt: "Bu ak\u0131\u015F \u015Femas\u0131na uyan program hangisi?"
@@ -102,6 +111,8 @@ MonoBehaviour:
       \u2192 B"
     - "Al \u2192 Kal\u0131ba d\xF6k: \xF6rdek \u2192 G\xF6nder \u2192 B \u2192 Boya:
       mavi"
+    - "Al \u2192 G\xF6nder \u2192 B \u2192 Kal\u0131ba d\xF6k: \xF6rdek \u2192 Boya:
+      mavi"
     correct: 1
     explanations:
     - "\u015Eemada \xF6nce kal\u0131ba d\xF6kme var, sonra boya. Bu programda boya
@@ -109,3 +120,5 @@ MonoBehaviour:
     - "Do\u011Fru! \u015Eemadaki ad\u0131mlar ayn\u0131 s\u0131rayla."
     - "Bu programda \xF6rdek boyanmadan g\xF6nderiliyor. \u015Eemada boya, g\xF6nderden
       \xF6nce."
+    - "Bu programda malzeme daha oyuncak olmadan g\xF6nderiliyor. \u015Eemada g\xF6nder
+      en sonda."

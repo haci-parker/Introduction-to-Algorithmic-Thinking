@@ -36,12 +36,28 @@ public struct ConditionTest
         _ => false
     };
 
+    /// <summary>Soru biçimi (koşul çipinde): "kırmızı mı?", "top mu?", "bozuk mu?".</summary>
+    public string Question => kind == TestKind.Counter
+        ? "sayaç " + OpSymbol + " " + TrNames.AskNumber(number)
+        : TrNames.Ask(Label);
+
+    string OpSymbol => compare switch { CompareOp.Less => "<", CompareOp.Greater => ">", _ => "=" };
+
+    public bool SameAs(ConditionTest o) =>
+        kind == o.kind && kind switch
+        {
+            TestKind.ColorIs => color == o.color,
+            TestKind.TypeIs => toyType == o.toyType,
+            TestKind.ConditionIs => toyCondition == o.toyCondition,
+            _ => compare == o.compare && number == o.number
+        };
+
     public string Label => kind switch
     {
         TestKind.ColorIs => TrNames.Of(color),
         TestKind.TypeIs => TrNames.Of(toyType),
         TestKind.ConditionIs => TrNames.Of(toyCondition),
-        TestKind.Counter => "sayaç " + (compare switch { CompareOp.Less => "<", CompareOp.Greater => ">", _ => "=" }) + " " + number,
+        TestKind.Counter => "sayaç " + OpSymbol + " " + number,
         _ => "?"
     };
 }

@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc64d92bb5d2d4be0affbf9c4104c808, type: 3}
+  m_Name: 4-U
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  id: 4-U
+  stageName: Usta
+  isMaster: 1
+  cardTitle: "Usta G\xF6revi: Sevkiyat"
+  cardText: "Kural: bozuklar C'ye, sa\u011Flamlar A'daki 3'l\xFC kutulara. \u0130ki
+    kutu kapan\u0131nca kamyon yola \xE7\u0131kacak. Dedemin program\u0131nda iki
+    hata var!"
+  belt:
+  - type: 1
+    color: 1
+    condition: 0
+  - type: 2
+    color: 3
+    condition: 2
+  - type: 3
+    color: 2
+    condition: 0
+  - type: 2
+    color: 1
+    condition: 0
+  - type: 1
+    color: 2
+    condition: 2
+  - type: 3
+    color: 3
+    condition: 0
+  - type: 1
+    color: 3
+    condition: 0
+  - type: 2
+    color: 2
+    condition: 0
+  goal:
+    bins:
+    - bin: 0
+      type: 1
+      color: 1
+      count: 1
+      condition: 0
+      stamped: 0
+    - bin: 2
+      type: 2
+      color: 3
+      count: 1
+      condition: 2
+      stamped: 0
+    - bin: 0
+      type: 3
+      color: 2
+      count: 1
+      condition: 0
+      stamped: 0
+    - bin: 0
+      type: 2
+      color: 1
+      count: 1
+      condition: 0
+      stamped: 0
+    - bin: 2
+      type: 1
+      color: 2
+      count: 1
+      condition: 2
+      stamped: 0
+    - bin: 0
+      type: 3
+      color: 3
+      count: 1
+      condition: 0
+      stamped: 0
+    - bin: 0
+      type: 1
+      color: 3
+      count: 1
+      condition: 0
+      stamped: 0
+    - bin: 0
+      type: 2
+      color: 2
+      count: 1
+      condition: 0
+      stamped: 0
+    requireEmptyBelt: 1
+    counter: -1
+    closedBoxes: 2
+    boxSize: 3
+  repeatForEachToy: 0
+  shuffleBelt: 0
+  rounds: []
+  stepLimit: 500
+  targetBlockCount: 10
+  palette: 0000000001000000070000000b000000050000000400000008000000090000000c000000
+  conditionOptions:
+  - kind: 2
+    color: 0
+    toyType: 0
+    toyCondition: 2
+    compare: 0
+    number: 0
+  - kind: 3
+    color: 0
+    toyType: 0
+    toyCondition: 0
+    compare: 0
+    number: 2
+  - kind: 3
+    color: 0
+    toyType: 0
+    toyCondition: 0
+    compare: 0
+    number: 3
+  - kind: 3
+    color: 0
+    toyType: 0
+    toyCondition: 0
+    compare: 0
+    number: 4
+  allowLogic: 0
+  starterProgramJson: '{"items":[{"block":{"type":0,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":-1,"inElse":false},{"block":{"type":9,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":-1,"inElse":false},{"block":{"type":7,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":-1,"inElse":false},{"block":{"type":1,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":2,"inElse":false},{"block":{"type":8,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":2,"inElse":false},{"block":{"type":11,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":2,"color":0,"toyType":0,"toyCondition":2,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":2,"inElse":false},{"block":{"type":4,"toyType":0,"color":0,"bin":2,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":5,"inElse":false},{"block":{"type":4,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":5,"inElse":true},{"block":{"type":5,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":3,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":3},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":2,"inElse":false},{"block":{"type":12,"toyType":0,"color":0,"bin":0,"count":0,"condition":{"first":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0},"op":0,"second":{"kind":0,"color":0,"toyType":0,"toyCondition":0,"compare":0,"number":0}},"locked":false},"parent":8,"inElse":false}]}'
+  intro: "Dedemin sevkiyat program\u0131 burada ama kutular hep yanl\u0131\u015F
+    kapan\u0131yordu! Ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131r:
+    saya\xE7 ne zaman artmal\u0131, ne zaman s\u0131f\u0131rlanmal\u0131?"
+  introAction: 
+  success: "\u0130ki kutu da tam \xFC\xE7 oyuncakla kapand\u0131! Kamyon y\xFCkleniyor..."
+  hints:
+  - "Ad\u0131m ad\u0131m \xE7al\u0131\u015Ft\u0131r ve tabelay\u0131 izle. Bozuk
+    oyuncak C'ye giderken saya\xE7 art\u0131yor mu? Artmal\u0131 m\u0131?"
+  - "Parlayan blok 'Sayac\u0131 art\u0131r': yaln\u0131zca sa\u011Flam oyuncakta
+    \xE7al\u0131\u015Fmal\u0131. 'Sayac\u0131 s\u0131f\u0131rla' da yanl\u0131\u015F
+    yerde: her kutu kapan\u0131nca \xE7al\u0131\u015Fmal\u0131."
+  - "'Sayac\u0131 art\u0131r'\u0131 de\u011Filse k\u0131sm\u0131na, 'G\xF6nder \u2192
+    A'n\u0131n arkas\u0131na ta\u015F\u0131. 'Sayac\u0131 s\u0131f\u0131rla'y\u0131
+    'Kutuyu kapat'\u0131n arkas\u0131na ta\u015F\u0131."
+  hintBlock: 8
+  flowchart:
+  - "Ba\u015Fla"
+  - "Oyunca\u011F\u0131 al"
+  - "?Bozuk mu?|C'ye g\xF6nder"
+  - "A'ya g\xF6nder, sayac\u0131 art\u0131r"
+  - "?Saya\xE7 = 3 m\xFC?|Kutuyu kapat, sayac\u0131 s\u0131f\u0131rla"
+  - "Bant bo\u015Falana kadar ba\u015Fa d\xF6n"
+  - Bitti

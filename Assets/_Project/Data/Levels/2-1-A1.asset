@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc64d92bb5d2d4be0affbf9c4104c808, type: 3}
+  m_Name: 2-1-A1
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  id: 2-1-A1
+  stageName: "A\u015Fama 1"
+  isMaster: 0
+  cardTitle: "Bug\xFCn\xFCn i\u015Fi"
+  cardText: "3 oyuncak geliyor ama s\u0131ras\u0131 her seferinde kar\u0131\u015F\u0131k!
+    K\u0131rm\u0131z\u0131lar A'ya, ye\u015Filler B'ye gitsin. Her oyunca\u011F\u0131
+    al, e\u011Fer ile rengine bak, g\xF6nder."
+  belt:
+  - type: 1
+    color: 1
+    condition: 0
+  - type: 2
+    color: 2
+    condition: 0
+  - type: 3
+    color: 1
+    condition: 0
+  goal:
+    bins:
+    - bin: 0
+      type: 1
+      color: 1
+      count: 1
+      condition: 0
+      stamped: 0
+    - bin: 0
+      type: 3
+      color: 1
+      count: 1
+      condition: 0
+      stamped: 0
+    - bin: 1
+      type: 2
+      color: 2
+      count: 1
+      condition: 0
+      stamped: 0
+    requireEmptyBelt: 1
+    counter: -1
+    closedBoxes: -1
+    boxSize: 0
+  repeatForEachToy: 0
+  shuffleBelt: 1
+  rounds: []
+  stepLimit: 500
+  targetBlockCount: 13
+  palette: 00000000010000000b00000004000000
+  conditionOptions:
+  - kind: 0
+    color: 1
+    toyType: 0
+    toyCondition: 0
+    compare: 0
+    number: 0
+  - kind: 0
+    color: 2
+    toyType: 0
+    toyCondition: 0
+    compare: 0
+    number: 0
+  allowLogic: 0
+  starterProgramJson: 
+  intro: "Buras\u0131 Kalite Odas\u0131! Oyuncaklar kar\u0131\u015F\u0131k s\u0131rayla
+    geliyor. K\xF6\u015Fedeki taray\u0131c\u0131 her oyunca\u011Fa bak\u0131p nereye
+    gidece\u011Fine karar vermeli."
+  introAction: "E\u011Fer blo\u011Fuyla taray\u0131c\u0131ya soru sordur, cevaba
+    g\xF6re kutuyu se\xE7."
+  success: "Makine art\u0131k renkleri ay\u0131rt ediyor! \u015Eimdi iki soruyu birlikte
+    soral\u0131m."
+  hints:
+  - "Makine her oyuncak i\xE7in ne sormal\u0131? \xD6nce rengine bak."
+  - "Parlayan blok 'e\u011Fer \u2026 ise / de\u011Filse'. Cevap 'evet' ise \xFCst
+    k\u0131s\u0131m, 'hay\u0131r' ise de\u011Filse k\u0131sm\u0131 \xE7al\u0131\u015F\u0131r."
+  - "\u0130lk oyuncak: Al \u2192 e\u011Fer k\u0131rm\u0131z\u0131 m\u0131? ise G\xF6nder
+    A, de\u011Filse G\xF6nder B. Sonra ayn\u0131s\u0131n\u0131 2. ve 3. oyuncak i\xE7in
+    yaz."
+  hintBlock: 11
+  flowchart: []
