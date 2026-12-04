@@ -237,7 +237,7 @@
     position: absolute;
     width: 0;
     height: 0;
-    align-items: center;
+    /* align-items: center yok: mutlak çocukları da ortalar ve translate -50% ile iki kez kayardı. */
     transition-property: opacity;
     transition-duration: 0.2s;
 }

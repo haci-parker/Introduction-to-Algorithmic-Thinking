@@ -149,6 +149,7 @@ public class HubScreen : MonoBehaviour
         if (i < 0 || i >= chapters.Count) return;
         selected = i;
         for (int k = 0; k < markers.Count; k++) markers[k].chip.EnableInClassList("selected", k == i);
+        for (int k = 0; k < rooms.Count; k++) rooms[k].SetSelected(k == i);
 
         ChapterData c = chapters[i];
         HubRoom.State s = StateOf(i);

@@ -28,6 +28,8 @@ public class HubRoom : MonoBehaviour
     [SerializeField] Renderer window;
     [SerializeField] Material windowOn;
     [SerializeField] Material windowOff;
+    [Tooltip("Seçili odanın çerçevesi (outline). Kilitliyken de gri olmaz.")]
+    [SerializeField] GameObject selectFrame;
 
     readonly Dictionary<Renderer, Material[]> original = new();
     float[] lightIntensity;
@@ -39,9 +41,15 @@ public class HubRoom : MonoBehaviour
     {
         restScale = transform.localScale;
         foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
-            if (!bulbs.Contains(r) && r != window) original[r] = r.sharedMaterials;
+            if (!bulbs.Contains(r) && r != window && (selectFrame == null || !r.transform.IsChildOf(selectFrame.transform)))
+                original[r] = r.sharedMaterials;
         lightIntensity = new float[lights.Count];
         for (int i = 0; i < lights.Count; i++) lightIntensity[i] = lights[i].intensity;
+    }
+
+    public void SetSelected(bool on)
+    {
+        if (selectFrame != null) selectFrame.SetActive(on);
     }
 
     public void SetState(State s)
