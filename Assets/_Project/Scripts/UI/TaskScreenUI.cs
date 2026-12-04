@@ -122,8 +122,18 @@ public partial class TaskScreenUI : MonoBehaviour
         {
             if (stageIndex + 1 < stages.Count) LoadStage(stageIndex + 1);
             else if (HasQuiz && !GoesToNextChapter) OpenQuiz(); // Usta'dan sonra: Test
-            else if (HasNextChapter) LoadChapter(chapterIndex + 1);
+            else if (HasNextChapter)
+            {
+                if (GameFlow.HubAvailable) ReturnToHub(true); // bölüm bitti: maketine dön, oda canlansın
+                else LoadChapter(chapterIndex + 1);
+            }
         };
+        Button homeBtn = root.Q<Button>("home");
+        if (homeBtn != null)
+        {
+            homeBtn.style.display = GameFlow.HubAvailable ? DisplayStyle.Flex : DisplayStyle.None;
+            homeBtn.clicked += () => ReturnToHub(false);
+        }
         flowBtn.clicked += () =>
         {
             flowchart.ToggleInClassList("visible");
@@ -157,6 +167,10 @@ public partial class TaskScreenUI : MonoBehaviour
         }
 
         int startChapter = FirstUnfinishedChapter(), startStage = -1;
+        // Hub'dan gelindiyse öğrencinin seçtiği oda; giriş her gelişte oynar (kamera geri çekilir, Defne anlatır).
+        bool fromHub = GameFlow.RequestedChapter >= 0 && GameFlow.RequestedChapter < chapterList.Count;
+        if (fromHub) startChapter = GameFlow.RequestedChapter;
+        GameFlow.RequestedChapter = -1;
 #if UNITY_EDITOR
         string debugId = UnityEditor.SessionState.GetString(DebugStartKey, "");
         UnityEditor.SessionState.EraseString(DebugStartKey);
@@ -170,7 +184,28 @@ public partial class TaskScreenUI : MonoBehaviour
 #endif
         SetChapter(startChapter);
         LoadStage(startStage >= 0 ? startStage : FirstUnfinished());
-        if (!introPlayed) StartCoroutine(PlayIntro());
+        if (!introPlayed || fromHub) StartCoroutine(PlayIntro());
+    }
+
+    /// <summary>
+    /// Hub'a dön (Docs/UI.md "Geçişler"). Yarıda bırakınca perde Fabrika düğmesinin üstünde,
+    /// bölüm bitince ekranın ortasında kapanır; Hub'da kamera odaya yakın başlayıp geri çekilir.
+    /// </summary>
+    void ReturnToHub(bool chapterDone)
+    {
+        if (SceneTransition.Busy || !GameFlow.HubAvailable) return;
+        if (running) interpreter.Abort();
+        SaveNow();
+        GameFlow.ReturnRoom = chapterIndex;
+        Vector2 at = new(0.5f, 0.5f);
+        Button home = uiRoot.Q<Button>("home");
+        if (!chapterDone && home != null && uiRoot.panel != null)
+        {
+            Rect screen = uiRoot.panel.visualTree.layout, b = home.worldBound;
+            if (screen.width > 0f && screen.height > 0f)
+                at = new Vector2(b.center.x / screen.width, 1f - b.center.y / screen.height);
+        }
+        SceneTransition.Go(GameFlow.HubScene, at, "Maket masası", "Fabrikaya dönüyoruz", new Vector2(0.5f, 0.5f));
     }
 
     // ================= Giriş =================
@@ -1430,7 +1465,7 @@ public partial class TaskScreenUI : MonoBehaviour
         bool toChapter = last && GoesToNextChapter;
         bool toTest = last && !toChapter;
         nextBtn.text = toChapter
-            ? TrUpper(chapterList[chapterIndex + 1].chapterName + " →")
+            ? TrUpper(GameFlow.HubAvailable ? "Fabrikaya dön →" : chapterList[chapterIndex + 1].chapterName + " →")
             : toTest
                 ? TrUpper("Test")
                 : TrUpper(stages[stageIndex + 1].isMaster ? "Usta Görevi →" : "Sonraki aşama →");

@@ -1715,3 +1715,95 @@
 .reporter-ghost {
     padding: 0;
 }
+
+/* Fabrika (Hub'a dönüş): sol üstte, iş kartının önünde. Hub yoksa kod gizler. */
+.root .btn-home {
+    flex-shrink: 0;
+    height: 56px;
+    margin: 0 14px 0 0;
+    padding: 0 22px;
+    border-width: 3px;
+    border-color: rgb(58, 44, 32);
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+}
+
+.root .card {
+    margin-right: auto;
+}
+
+/* ---- Mühendis Karnesi (ReportPanel): Puanlama kutusunu kullanır ---- */
+.report-box {
+    width: 980px;
+}
+.root .report-cell {
+    font-size: 19px;
+    padding: 10px 12px;
+    -unity-text-align: middle-left;
+}
+.root .report-cell.first {
+    flex-grow: 2;
+}
+.root .report-cell.num {
+    -unity-text-align: middle-center;
+}
+.report-stars {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+.root .report-star {
+    width: 26px;
+    height: 26px;
+    margin: 0 3px;
+    transition-duration: 0s;
+}
+.report-total {
+    background-color: rgb(251, 231, 181);
+    border-top-width: 2px;
+}
+.root .report-total .report-cell {
+    font-size: 22px;
+    -unity-font-style: bold;
+}
+.root .report-total .report-cell.num {
+    flex-grow: 4;
+    -unity-text-align: middle-right;
+    padding-right: 24px;
+}
+.report-badges, .report-code {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+.root .report-label {
+    font-size: 19px;
+    -unity-font-style: bold;
+    color: rgb(58, 44, 32);
+    margin-right: 12px;
+}
+.root .report-badge {
+    font-size: 17px;
+    -unity-font-style: bold;
+    padding: 5px 16px;
+    margin: 4px 8px 4px 0;
+    border-radius: 18px;
+    border-width: 2px;
+    border-color: rgb(200, 190, 172);
+    background-color: rgb(232, 226, 214);
+    color: rgb(140, 128, 112);
+}
+.root .report-badge.earned {
+    border-color: rgb(181, 101, 29);
+    background-color: rgb(242, 193, 78);
+    color: rgb(58, 44, 32);
+}
+.root .report-code-value {
+    font-size: 30px;
+    letter-spacing: 4px;
+    padding: 4px 18px;
+    border-radius: 12px;
+    background-color: rgb(58, 44, 32);
+    color: rgb(242, 193, 78);
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+}

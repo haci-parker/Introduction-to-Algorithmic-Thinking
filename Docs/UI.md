@@ -12,7 +12,7 @@ Açılış → (ilk giriş: hikâye + kazanım kartı + arayüz turu) → Hub
 - Her ekranda tek bir ana eylem: Başla, Göreve geç, Çalıştır, Gönder.
 
 ## Hub (ana ekran)
-Masanın üstünde izometrik fabrika maketi; dört oda dört bölüm.
+Çimenli bir kaidenin üstünde, ağaçların arasında çatısız izometrik fabrika maketi; dört oda dört bölüm. Odaların içinde o odanın makinelerinin az detaylı minyatürleri görünür.
 
 | Bölge | İçerik |
 | --- | --- |
@@ -20,10 +20,15 @@ Masanın üstünde izometrik fabrika maketi; dört oda dört bölüm.
 | Orta sol | Fabrika maketi |
 | Orta sağ | Seçili bölümün paneli: kazanım kartı, video, görev, Usta Görevi, yansıtma; her adımın durumu (tamamlandı / devam ediyor / sırada) ve tek "Devam et" düğmesi |
 | Alt sol | Defne'nin portresi ve konuşma balonu ("Boya Odası çalışıyor! Sıradaki: Kalite Odası.") |
-| Alt sağ | Kısayollar: Videolar (arşiv), Soru Panosu, Karne ve test |
+| Alt sağ | Kısayollar: Kazanımlar, Karne (Mühendis Karnesi: oda başına yıldız, Usta Görevi ve test puanı, toplam /100, rozetler, doğrulama kodu). Videolar ayrı düğme değil; bölümün içinde. |
 
 - **Oda durumları:** Tamamlanan oda ışıklı ve sıcak; sıradaki oda vurgulu ve "buradasın" işaretli; kilitli odalar loş ve gri ama içleri hafifçe görünür.
-- **Oda canlanma anı:** Bölüm bitince kamera odaya yakınlaşır, ışıklar sırayla yanar, makineler çalışır, müziğe bir enstrüman eklenir. Bölümün asıl ödülü bu.
+- **Oda canlanma anı:** Bölüm bitince Hub'a dönülür, kamera odadan uzaklaşır, oda yaylanır, pencere ve lambalar sırayla yanar, Defne sevinir, konfeti; sonra sıradaki oda seçilir. (İleride: makineler çalışır, müziğe bir enstrüman eklenir.) Bölümün asıl ödülü bu.
+- **Etiketler:** Her odanın adı kendi zemininde, hep aynı yerde (kameraya yakın köşeye doğru) küçük bir çipte (numara + ad); odaya tıklayınca yalnızca o oda kısa bir an yaylanır; kilitli odanın ortasında kilit, sıradaki odanın üstünde zıplayan "Buradasın" işareti. Odaya ya da çipine tıklamak paneli o odaya çevirir.
+
+### Hub ↔ Görev geçişi
+- **Göreve giriş:** Yeşil düğme → paneller söner → kamera seçili odaya yakınlaşır → iris odanın üstünde kapanır → levhada bölüm ve oda adı → Task açılır, iris açılır, bölüm girişi oynar.
+- **Hub'a dönüş:** Görev ekranının sol üstündeki "Fabrika" düğmesi ya da bölüm / test sonundaki "Fabrikaya dön →". İris kapanır, levha "Fabrikaya dönüyoruz", Hub o odaya yakından açılır ve uzaklaşır. Kaldığı yer kaydedilir.
 
 ## Bölüm içi ekranlar
 Her ekranın üstünde ince bir ilerleme çubuğu: **Kazanım · Video · Görev · Usta · Test.**

@@ -9,8 +9,8 @@
 ## Sahneler
 | Sahne | İçerik |
 | --- | --- |
-| `Assets/_Project/Scenes/Hub.unity` | Ana sahne: masadaki fabrika maketi, bölüm paneli, kurs ekranları (kazanım kartı, video, yansıtma, test, karne) panel olarak. Hazır olunca Build Settings'te ilk sıraya alınacak. |
-| `Assets/_Project/Scenes/Task.unity` | Fabrika. Bütün görevler ve giriş hikâyesi burada. Şu an Build Settings'te ilk sırada. |
+| `Assets/_Project/Scenes/Hub.unity` | Ana sahne: çimenli kaide üstünde çatısız fabrika maketi (4 oda, ağaçlar, taş yol), sağda bölüm paneli, solda Defne. Build Settings'te ilk sırada. Kurs ekranları (kazanım kartı, video, yansıtma, karne) sonra panel olarak eklenecek. |
+| `Assets/_Project/Scenes/Task.unity` | Fabrika. Bütün görevler ve giriş hikâyesi burada. Build Settings'te ikinci. Hub yoksa eski davranışla (bölümden bölüme) çalışır. |
 
 Her görev için ayrı sahne yok: Task sahnesi açılınca görev verisi (`LevelData`) yüklenir ve sahne ona göre kurulur.
 
@@ -25,7 +25,7 @@ Assets/
 │   │   ├── Blocks/        Block, BlockType, Condition, BlockProgram
 │   │   ├── Interpreter/   Interpreter, ResultChecker, ProgramTestRunner (sahnede değil)
 │   │   ├── Levels/        LevelData, ChapterData
-│   │   ├── UI/            TaskScreenUI (görev ekranı + blok editörü), StarElement, ileride HubUI
+│   │   ├── UI/            TaskScreenUI (görev ekranı + blok editörü), StarElement, SceneTransition
 │   │   ├── Course/        OutcomeCard, VideoScreen, QuizScreen, ReflectionScreen
 │   │   └── Editor/        TaskSceneBuilder, CozyLookBuilder, LevelDataBuilder, BatchRunner
 │   ├── Data/              Levels/ (1-1-A1, 1-1-A2, 1-U), Chapters/ (Chapter1)
@@ -65,6 +65,14 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 - **`Interpreter.Abort()`:** Sıfırla ve aşama değişiminde hemen durdurur (fabrika coroutine'leri kesilince yorumlayıcı askıda kalmasın diye).
 - **`TaskSceneBuilder`** (Editor): Menü **Bant Ustası → Task sahnesini kur**. Materyalleri, `Toy.prefab`'ı ve Task sahnesini (zemin, bant, masa, makineler, A/B/C kutuları, noktalar, `Interpreter`, `TaskUI` (UIDocument + `TaskScreenUI`, `Art/UI/TaskPanelSettings.asset`, 1920×1080 referans), EventSystem + InputSystemUIInputModule) kurar, sonra `CozyLookBuilder`'ı çağırır. Sahneyi Build Settings'in başına ekler, `runInBackground` açar. Tekrar çalıştırılabilir.
 - **`CozyLookBuilder`** (Editor, menüsü yok): Sıcak ışık (gölgeli tek güneş, gölgesiz lamba), global Volume (`Art/CozyVolumeProfile.asset`: Color Adjustments, Bloom, Vignette, Gaussian DoF), oda kabuğu (zemin plakası, iki duvar, pencere), palet, kamera; PC / Mobile RP asset'lerini WebGL kısıtlarına göre ayarlar.
+- **Hub ve sahne geçişi:**
+  - **`GameFlow`** (`Core`): Sahneler arası statik not defteri. `RequestedChapter` (Hub'ın açtığı bölüm), `ReturnRoom` (Task'tan dönülen oda), `HubAvailable`, `ChapterFinished(c)` (görevler + test), `HasWoken` / `MarkWoken` (oda canlanması bir kez oynar; SaveSystem'de `"oda-"+chapter.id` kaydı, `completed = canlandı`).
+  - **`SceneTransition`** (`UI`): `Resources/SceneTransition.prefab` (DontDestroyOnLoad, kendi `TransitionPanelSettings`'i, sortingOrder 100). `SceneTransition.Go(sahne, kapanmaNoktası, üstYazı, başlık, açılmaNoktası)`: Painter2D ile çizilen iris (dikdörtgen + daire, `FillRule.OddEven`) kapanır, ortada levha (ör. "Fabrikaya dönüyoruz") görünür, sahne `LoadSceneAsync` ile yüklenir, iris açılır. Prefab yoksa düz `LoadScene`. `Busy` çift tıklamayı engeller.
+  - **`HubRoom`** (`Hub`): Odanın üç hali: Kilitli (bütün renderer'lar gri materyal), Sıradaki (renkli, lambalar sönük), Çalışıyor (ampuller parlak, nokta ışık, pencere yanık). `Wake()`: oda yaylanır, pencere yanar, ampuller sırayla büyüyüp yanar (~1,3 sn).
+  - **`HubScreen`** (`Hub`, `Art/UI/Hub.uxml` + `Hub.uss`, TaskScreen.uss'i de yükler): Odaların durumu (`i < sıradaki` çalışıyor, `=` sıradaki, `>` kilitli), maketin üstünde dünyaya bağlı etiket çipleri (her odanın zemininde, kameraya yakın köşeye doğru aynı noktada), kilit (`Art/UI/lock.png`) ve "Buradasın" işareti (`LateUpdate`), odaya tıklayınca seçim ve yalnızca o odanın kısa yaylanması (`HubRoom.Bounce`) (Input System raycast, UI üstündeyse yok sayılır). Panelde bölümün adımları (aşamalar, Usta Görevi, Test) ve tek düğme (Başla / Devam et / Tekrar oyna / Kilitli). Düğmeye basınca paneller söner, kamera odaya yakınlaşır (ortografik boyut / 2,4), iris kapanır, Task açılır. Dönüşte kamera yakından başlar ve uzaklaşır; bitmiş ama canlanmamış oda varsa `WakeRoom` (Defne sevinir, konfeti, sonra sıradaki oda seçilir). Birden çok oda bekliyorsa (eski kayıt) yalnızca sonuncusu oynar. Kısayollar: Kazanımlar (şimdilik "yakında") ve Karne. Ayrı Videolar düğmesi yok; video bölümün içinde.
+  - **`ReportPanel`** (`UI`) + **`CourseScore`** (`Core`): Mühendis Karnesi. Her oda için yıldız (Usta Görevi), Usta Görevi (/15), Test (/10), satır toplamı; Toplam /100; konu rozetleri (bitirilen bölüm altın); 6 haneli doğrulama kodu (puanlar ve yıldızlardan FNV-1a, `CourseScore.VerificationCode`). Bitmemiş satırlar "—". Puanlama panelinin kutusunu kullanır, stiller `TaskScreen.uss` içinde `report-` önekli. `CourseScore.ChapterPoints` görev ekranının puan ekranlarıyla ortak.
+  - **Task tarafı:** Üst bantta "Fabrika" düğmesi (yalnızca Hub varsa) → `ReturnToHub(false)`; bölüm sonu ve test sonrası düğmeler "Fabrikaya dön →" olur → `ReturnToHub(true)`. Hub'dan gelinince bölüm girişi her seferinde oynar.
+  - **`HubSceneBuilder`** (Editor): Menü **Bant Ustası → Hub sahnesini kur**. Kamera (ortografik, Euler 30/45, maket sola kaydırılmış), güneş, ortam ışığı, Task'ın Volume profili; kaide (toprak, çim, taş yol), 4 çatısız oda (dış duvarlar yüksek, iç bölmeler alçak, pencere, odanın makinelerinin minyatürleri, iki sarkık lamba + nokta ışık, oda başına tek BoxCollider), ağaçlar / çamlar / çalılar (`Art/Models/HubCone.asset`), UI ve EventSystem. Materyaller `Art/Materials/Hub/`. Geçiş prefab'ını kurar, Build Settings'i Hub, Task sırasına koyar (`SetBuildOrder`, Task kurucusu da çağırır). Çim rengi oyun verisi olan kırmızı / yeşil / maviyle karışmasın diye soluk zeytin.
 - **`BatchRunner`** + **`Tools/unity.sh`:** Unity kapalıyken sahneyi komut satırından kurar (`Tools/unity.sh`, log `Logs/batch.log`).
 
 ## Planlanan yapı
@@ -81,7 +89,7 @@ Docs/                          (Unity dışı dokümanlar, Assets dışında)
 | 2 | Program ve yorumlayıcı: Başla, Block, Program, Interpreter, adım adım, sonuç kontrolü | **Tamam** (12/12 test senaryosu Unity'de geçti) |
 | 3 | Görev ekranı arayüzü ve blok editörü; Görev 1-1 Aşama 1 oynanabilir | **Tamam** (Aşama 1 ve 2 Unity'de fareyle oynandı). Sürükle-bırak ve koşul düzenleme arayüzü sonraki katmanlarda. |
 | 4 | Görev verileri (`LevelData`), Bölüm 1'in tamamı, ipuçları, yıldızlar, Defne replikleri | **Tamam** (Bölüm 1 baştan sona Unity'de oynandı; kayıt Play yeniden başlatılınca korundu) |
-| 5 | Hub sahnesi ve kurs ekranları (kazanım kartı, video, yansıtma, test, karne) | |
+| 5 | Hub sahnesi ve kurs ekranları (kazanım kartı, video, yansıtma, test, karne) | Hub gri kutusu ve geçiş yapıldı: Unity'de Hub → oda seçimi → iris → Task, "Fabrika" ile dönüş ve oda canlanması denendi. Kilitli oda görünümü (yeni kayıtla) ve bölüm bitince "Fabrikaya dön" yolu henüz elle denenmedi. Kurs ekranları (kazanım kartı, video, yansıtma, karne) yok. |
 | 6 | Bölüm 2-4: koşul, döngü, değişken blokları ve görevleri | Bölüm 2 ve 3 yapıldı. Bölüm 4 yapıldı (oval sayaç ve "◯ kere tekrarla" boşluğuyla): duman testi 6/6, Aşama 1 fareyle oynandı, kamyonun saydamlaşması ve genel puan ekranı Unity'de denendi; oval sayacın elle sürüklenmesi ve görevlerin tamamı fareyle baştan sona denenmedi |
 | 7 | Cila: modeller, Defne portresi, sesler, efektler | |
 | 8 | WebGL build, performans ölçümü, kullanıcı testi | |

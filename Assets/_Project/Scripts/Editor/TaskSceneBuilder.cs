@@ -146,6 +146,7 @@ public static class TaskSceneBuilder
         EditorSceneManager.SaveScene(scene, ScenePath);
         LevelDataBuilder.WireChaptersInOpenScene(); // Bölüm 1, 2, … listesi
         AddSceneToBuildSettingsFirst(ScenePath);
+        HubSceneBuilder.SetBuildOrder(); // Hub kurulduysa oyun ondan açılır
 
         Selection.activeGameObject = factoryRoot;
         Debug.Log("Task sahnesi kuruldu: " + ScenePath);

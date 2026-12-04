@@ -418,7 +418,13 @@ public partial class TaskScreenUI
 
         quizSubmit.RemoveFromClassList("waiting");
         quizSubmit.SetEnabled(true);
-        if (HasNextChapter) quizSubmit.clicked += CloseQuiz;
+        if (HasNextChapter && GameFlow.HubAvailable)
+        {
+            // Bölüm bitti: Hub'a dönülür, oda orada canlanır.
+            quizSubmit.text = TrUpper("Fabrikaya dön →");
+            quizSubmit.clicked += () => ReturnToHub(true);
+        }
+        else if (HasNextChapter) quizSubmit.clicked += CloseQuiz;
         else
         {
             // Son bölüm: bölüm puanından sonra bütün kursun genel puanı gelir.
@@ -428,15 +434,7 @@ public partial class TaskScreenUI
     }
 
     /// <summary>Bir bölümün puanı: Usta Görevi (15'e ölçekli rubrik) ve test (ilk çözüş). Yapılmadıysa 0.</summary>
-    static (float master, float test) ChapterPoints(ChapterData c)
-    {
-        LevelData master = c.levels.Find(l => l != null && l.isMaster);
-        LevelProgress mp = master != null ? SaveSystem.Get(master.id) : null;
-        float masterPts = mp != null && mp.rubricRaw >= 0f ? Rubric.ToMasterPoints(mp.rubricRaw) : 0f;
-        int correct = Mathf.Max(0, SaveSystem.Get(c.QuizId).testCorrect);
-        float testPts = c.quiz != null && c.quiz.Count > 0 ? Rubric.TestPoints * correct / (float)c.quiz.Count : 0f;
-        return (masterPts, testPts);
-    }
+    static (float master, float test) ChapterPoints(ChapterData c) => CourseScore.ChapterPoints(c);
 
     // ---------- Genel puan (son bölümün testinden sonra) ----------
 
@@ -529,7 +527,12 @@ public partial class TaskScreenUI
 
         quizSubmit.RemoveFromClassList("waiting");
         quizSubmit.SetEnabled(true);
-        quizSubmit.clicked += CloseQuiz;
+        if (GameFlow.HubAvailable)
+        {
+            quizSubmit.text = TrUpper("Fabrikaya dön →");
+            quizSubmit.clicked += () => ReturnToHub(true);
+        }
+        else quizSubmit.clicked += CloseQuiz;
     }
 
     // Puanlar: satır belirir, sayı sıfırdan birer birer artar, her adımda hafif büyüyüp küçülür, sonunda büyük "pat".

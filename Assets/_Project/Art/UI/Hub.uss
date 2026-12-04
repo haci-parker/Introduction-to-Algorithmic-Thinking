@@ -1,0 +1,287 @@
+/* Hub (ana ekran): solda fabrika maketi (3D), sağda seçili bölümün paneli, sol altta Defne,
+   sağ altta kısayollar. Ölçüler 1920 x 1080 referansına göre. Görev ekranının .btn, yazı tipi
+   ve Puanlama paneli kuralları TaskScreen.uss'den gelir; buradaki sınıflar "hub-" ile başlar. */
+
+.hub {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+/* Kamera odaya dalarken ve dönüşte paneller kaybolur. */
+.hub-fade {
+    transition-property: opacity;
+    transition-duration: 0.2s;
+}
+.hub.diving .hub-fade,
+.hub.diving .hub-marker {
+    opacity: 0;
+}
+
+/* ---- Üst bant ---- */
+.hub-top {
+    position: absolute;
+    left: 0; top: 0; right: 0;
+    height: 96px;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 36px;
+}
+.root .hub-logo {
+    -unity-font-definition: url("../../Fonts/LuckiestGuy-Regular SDF.asset");
+    font-size: 46px;
+    letter-spacing: 1px;
+    color: rgb(58, 44, 32);
+    margin-right: 16px;
+}
+.hub-sub {
+    font-size: 21px;
+    color: rgb(107, 84, 64);
+    -unity-font-style: bold;
+    margin-right: 36px;
+}
+.hub-pill {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgb(246, 235, 213);
+    border-width: 3px;
+    border-color: rgb(214, 190, 150);
+    border-radius: 30px;
+    padding: 8px 20px;
+}
+.hub-dots { flex-direction: row; }
+.hub-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    margin-right: 10px;
+    border-width: 3px;
+    background-color: rgb(214, 203, 184);
+    border-color: rgb(189, 176, 154);
+}
+.hub-dot.on {
+    background-color: rgb(242, 193, 78);
+    border-color: rgb(181, 101, 29);
+}
+.root .hub-pill-text { font-size: 21px; -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset"); }
+.hub-spacer { flex-grow: 1; }
+.hub-stars {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgb(58, 44, 32);
+    border-radius: 30px;
+    padding: 6px 20px 6px 12px;
+    margin-right: 14px;
+}
+.hub-stars .star {
+    width: 30px;
+    height: 30px;
+    margin-right: 8px;
+}
+.root .hub-stars-text {
+    color: rgb(242, 193, 78);
+    font-size: 24px;
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+}
+
+/* ---- Sağ panel ---- */
+.hub-panel {
+    position: absolute;
+    right: 36px;
+    top: 120px;
+    width: 600px;
+    background-color: rgb(253, 246, 228);
+    border-width: 4px;
+    border-color: rgb(214, 190, 150);
+    border-radius: 30px;
+    padding: 30px 34px;
+}
+.hub-panel-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+.root .hub-chapter-line {
+    font-size: 21px;
+    color: rgb(107, 84, 64);
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+}
+.root .hub-status {
+    font-size: 19px;
+    padding: 4px 16px;
+    border-radius: 20px;
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+    background-color: rgb(58, 44, 32);
+    color: rgb(242, 193, 78);
+}
+.hub-status.lit { background-color: rgb(242, 193, 78); color: rgb(58, 44, 32); }
+.hub-status.locked { background-color: rgb(226, 219, 207); color: rgb(107, 95, 82); }
+.root .hub-room-name {
+    font-size: 42px;
+    margin: 6px 0 14px 0;
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+    white-space: normal;
+}
+.hub-steps { margin-bottom: 18px; }
+.hub-step {
+    flex-direction: row;
+    align-items: center;
+    height: 56px;
+    padding: 0 14px;
+    border-radius: 14px;
+}
+.hub-step.current { background-color: rgb(251, 231, 181); }
+.hub-step-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    border-width: 4px;
+    border-color: rgb(203, 182, 143);
+    margin-right: 16px;
+    align-items: center;
+    justify-content: center;
+}
+.hub-step.done .hub-step-icon { background-color: rgb(63, 122, 82); border-color: rgb(63, 122, 82); }
+.hub-step.current .hub-step-icon { border-color: rgb(226, 160, 40); }
+.hub-step-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    background-color: rgb(226, 160, 40);
+    display: none;
+}
+.hub-step.current .hub-step-dot { display: flex; }
+.root .hub-step-check {
+    color: rgb(255, 255, 255);
+    font-size: 20px;
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+    display: none;
+}
+.hub-step.done .hub-step-check { display: flex; }
+.root .hub-step-name { font-size: 24px; flex-grow: 1; -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset"); }
+.root .hub-step-state { font-size: 19px; color: rgb(107, 84, 64); }
+
+.root .hub-go, .root .hub-go:hover, .root .hub-go:active {
+    height: 92px;
+    width: auto;
+    margin: 0;
+    font-size: 32px;
+    -unity-slice-scale: 0.108px;
+}
+.root .hub-go.locked {
+    opacity: 0.45;
+    -unity-background-image-tint-color: rgb(200, 200, 200);
+}
+
+/* ---- Defne (sol alt) ---- */
+.hub-defne {
+    position: absolute;
+    left: 36px;
+    bottom: 36px;
+    flex-direction: row;
+    align-items: flex-end;
+    max-width: 900px;
+}
+.hub-defne-portrait {
+    flex-shrink: 0;
+    width: 132px;
+    height: 132px;
+    border-radius: 66px;
+    border-width: 5px;
+    border-color: rgb(253, 246, 228);
+    background-color: rgb(244, 232, 205);
+    background-image: url("Defne/defne_calm.png");
+    -unity-background-scale-mode: scale-and-crop;
+    margin-right: 18px;
+}
+.root .hub-bubble {
+    background-color: rgb(253, 246, 228);
+    border-width: 4px;
+    border-color: rgb(58, 44, 32);
+    border-radius: 26px;
+    border-bottom-left-radius: 6px;
+    padding: 18px 24px;
+    margin-bottom: 30px;
+    font-size: 26px;
+    white-space: normal;
+    max-width: 560px;
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+}
+
+/* ---- Kısayollar (sağ alt) ---- */
+.hub-shortcuts {
+    position: absolute;
+    right: 29px;
+    bottom: 36px;
+    width: 410px;
+    flex-direction: row;
+}
+.root .hub-shortcut {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 80px;
+    margin: 0 7px;
+    font-size: 23px;
+    border-width: 3px;
+}
+.root .hub-shortcut.ready {
+    background-color: rgb(242, 193, 78);
+    border-color: rgb(58, 44, 32);
+}
+
+/* ---- Maketin üstündeki işaretler (kod konumlar) ---- */
+.hub-markers {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+.hub-marker {
+    position: absolute;
+    width: 0;
+    height: 0;
+    align-items: center;
+    transition-property: opacity;
+    transition-duration: 0.2s;
+}
+.hub-chip {
+    position: absolute;
+    flex-direction: row;
+    align-items: center;
+    background-color: rgb(253, 246, 228);
+    border-width: 3px;
+    border-color: rgb(214, 190, 150);
+    border-radius: 24px;
+    padding: 4px 18px 4px 4px;
+    translate: -50% -50%;
+}
+.hub-chip.selected { border-color: rgb(52, 70, 110); }
+.root .hub-chip-no {
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    margin-right: 10px;
+    -unity-text-align: middle-center;
+    font-size: 19px;
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+    background-color: rgb(207, 200, 189);
+    color: rgb(107, 95, 82);
+}
+.hub-chip.lit .hub-chip-no { background-color: rgb(242, 193, 78); color: rgb(58, 44, 32); }
+.hub-chip.next .hub-chip-no { background-color: rgb(58, 44, 32); color: rgb(242, 193, 78); }
+.root .hub-chip-name { font-size: 21px; -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset"); white-space: nowrap; }
+.hub-lock {
+    position: absolute;
+    width: 72px;
+    height: 72px;
+    translate: -50% -50%;
+}
+.root .hub-pin {
+    position: absolute;
+    translate: -50% -100%;
+    background-color: rgb(242, 193, 78);
+    border-width: 3px;
+    border-color: rgb(58, 44, 32);
+    border-radius: 14px;
+    padding: 8px 18px;
+    font-size: 23px;
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+    white-space: nowrap;
+}

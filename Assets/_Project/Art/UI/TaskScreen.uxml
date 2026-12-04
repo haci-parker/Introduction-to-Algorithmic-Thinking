@@ -3,6 +3,7 @@
     <ui:VisualElement name="root" class="root" picking-mode="Ignore">
 
         <ui:VisualElement name="top-bar" class="top-bar">
+            <ui:Button name="home" text="Fabrika" class="btn btn-home" />
             <ui:VisualElement name="card" class="card">
                 <ui:VisualElement class="card-portrait" picking-mode="Ignore" />
                 <ui:VisualElement class="card-body">

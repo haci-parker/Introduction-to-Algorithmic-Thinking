@@ -1,0 +1,42 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="TaskScreen.uss" />
+    <Style src="Hub.uss" />
+    <ui:VisualElement name="root" class="root hub" picking-mode="Ignore">
+
+        <ui:VisualElement name="markers" class="hub-markers" picking-mode="Ignore" />
+
+        <ui:VisualElement name="top-bar" class="hub-top" picking-mode="Ignore">
+            <ui:Label text="BANT USTASI" class="hub-logo" picking-mode="Ignore" />
+            <ui:Label text="Çarkçı Oyuncak Fabrikası" class="hub-sub" picking-mode="Ignore" />
+            <ui:VisualElement name="progress" class="hub-pill hub-fade" picking-mode="Ignore">
+                <ui:VisualElement name="progress-dots" class="hub-dots" picking-mode="Ignore" />
+                <ui:Label name="progress-text" class="hub-pill-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hub-spacer" picking-mode="Ignore" />
+            <ui:VisualElement name="stars" class="hub-stars hub-fade" picking-mode="Ignore">
+                <ui:Label name="stars-text" class="hub-stars-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Button name="rubric-open" text="Puanlama" class="btn hub-fade" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="panel" class="hub-panel hub-fade">
+            <ui:VisualElement class="hub-panel-head" picking-mode="Ignore">
+                <ui:Label name="chapter-line" class="hub-chapter-line" picking-mode="Ignore" />
+                <ui:Label name="status" class="hub-status" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="room-name" class="hub-room-name" picking-mode="Ignore" />
+            <ui:VisualElement name="steps" class="hub-steps" picking-mode="Ignore" />
+            <ui:Button name="go" class="btn btn-run btn-next visible hub-go" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="defne" class="hub-defne hub-fade" picking-mode="Ignore">
+            <ui:VisualElement name="defne-portrait" class="hub-defne-portrait" picking-mode="Ignore" />
+            <ui:Label name="defne-text" class="hub-bubble" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="shortcuts" class="hub-shortcuts hub-fade" picking-mode="Ignore">
+            <ui:Button name="outcomes" text="Kazanımlar" class="btn hub-shortcut" />
+            <ui:Button name="report" text="Karne" class="btn hub-shortcut" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
