@@ -17,11 +17,10 @@ MonoBehaviour:
   roomName: "Paket ve Sevkiyat Odas\u0131"
   topic: "De\u011Fi\u015Fkenler"
   outcomes:
-  - "De\u011Fi\u015Fkenin bir de\u011Feri akl\u0131nda tuttu\u011Funu a\xE7\u0131klar."
-  - "De\u011Fi\u015Fkene de\u011Fer verir."
-  - "De\u011Fi\u015Fkeni d\xF6ng\xFCn\xFCn tekrar say\u0131s\u0131 olarak kullan\u0131r."
-  - "De\u011Fer vermenin s\u0131ras\u0131n\u0131n sonucu nas\u0131l de\u011Fi\u015Ftirdi\u011Fini
-    a\xE7\u0131klar."
+  - "De\u011Fi\u015Fkenin bir de\u011Feri saklamak i\xE7in kullan\u0131ld\u0131\u011F\u0131n\u0131 a\xE7\u0131klar."
+  - "Bir de\u011Fi\u015Fkene de\u011Fer atar."
+  - "Bir de\u011Fi\u015Fkeni d\xF6ng\xFCn\xFCn tekrar say\u0131s\u0131n\u0131 belirlemek i\xE7in kullan\u0131r."
+  - "Bir algoritmada de\u011Fi\u015Fkenin de\u011Ferini ad\u0131m ad\u0131m izler ve sonucu tahmin eder."
   videoFile: bolum4.mp4
   levels:
   - {fileID: 11400000, guid: ae2f189ada8ce42a5ab15a01269aa671, type: 2}

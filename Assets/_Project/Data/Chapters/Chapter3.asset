@@ -17,10 +17,10 @@ MonoBehaviour:
   roomName: "Seri \xDCretim Odas\u0131"
   topic: "D\xF6ng\xFCler"
   outcomes:
-  - "Tekrar eden ad\u0131mlar\u0131 tan\u0131r."
-  - "Say\u0131l\u0131 ve ko\u015Fullu d\xF6ng\xFC kullan\u0131r."
-  - "D\xF6ng\xFCn\xFCn i\xE7inde ko\u015Ful kullan\u0131r."
-  - "D\xF6ng\xFCl\xFC ve d\xF6ng\xFCs\xFCz \xE7\xF6z\xFCm\xFC kar\u015F\u0131la\u015Ft\u0131r\u0131r."
+  - "Bir algoritmada tekrar eden ad\u0131mlar\u0131 fark eder."
+  - "Belirli say\u0131da tekrar eden ve bir ko\u015Ful sa\u011Flanana kadar tekrar eden d\xF6ng\xFCleri kullan\u0131r."
+  - "D\xF6ng\xFC ile ko\u015Fulu bir arada kullan\u0131r."
+  - "D\xF6ng\xFCl\xFC ve d\xF6ng\xFCs\xFCz \xE7\xF6z\xFCmleri uzunluk ve okunabilirlik a\xE7\u0131s\u0131ndan kar\u015F\u0131la\u015Ft\u0131r\u0131r."
   videoFile: bolum3.mp4
   levels:
   - {fileID: 11400000, guid: e9728a48c33e947928b01eaf54223d6a, type: 2}

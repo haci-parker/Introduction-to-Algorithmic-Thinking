@@ -199,10 +199,14 @@ Bütün odalar bir arada; sıra, koşul, döngü ve değişken. Bitince kamyon k
 - **İsteğe bağlı (kesin değil):** Yansıtma cevaplarına LLM ile tek cümlelik geri bildirim. LLM puan vermez. API anahtarı oyunda durmaz (araya küçük bir sunucu), kişisel veri gönderilmez, servis çalışmazsa oyun takılmaz.
 
 ## Kazanımlar (Bloom fiilleriyle)
-- **Bölüm 1:** Algoritmayı günlük bir örnekle tanımlar · Bir işin girdisini, çıktısını ve adımlarını belirler · Adımları doğru sırayla dizerek program oluşturur · Basit bir akış şemasını blok programa dönüştürür.
-- **Bölüm 2:** Koşul kavramını açıklar · Renge, türe ve duruma göre eğer-değilse kurar · VE / VEYA ile birleşik koşul yazar · Koşullu bir programın sonucunu tahmin eder.
-- **Bölüm 3:** Tekrar eden adımları tanır · Sayılı ve koşullu döngü kullanır · Döngünün içinde koşul kullanır · Döngülü ve döngüsüz çözümü karşılaştırır.
-- **Bölüm 4:** Değişkenin ne olduğunu açıklar · Sayaç oluşturur, artırır ve sıfırlar · Değişkenin değerine göre karar verir · Programdaki değişkenin değerini adım adım takip eder.
+Kazanımlar oyuna (oyuncak, fabrika) bağlı değil, genel ifadelerle yazıldı. Her bölümde fiiller tanımlama/açıklamadan uygulamaya, sonra analiz/karşılaştırmaya ilerler. Oyundaki metinler `LevelDataBuilder` ve `Data/Chapters/ChapterN.asset` içinde.
+
+**Genel amaç:** Öğrenci bir problemi adımlara böler. Sıra, koşul, döngü ve değişken kullanarak algoritma tasarlar ve algoritmadaki hataları ayıklar.
+
+- **Bölüm 1 · Algoritma:** Algoritmayı günlük hayattan bir örnekle tanımlar · Bir problemin girdisini, çıktısını ve adımlarını belirler · Adımları doğru sırayla dizerek bir algoritma oluşturur · Bir algoritmayı akış şemasıyla karşılaştırarak hatalarını bulur ve düzeltir.
+- **Bölüm 2 · Koşullar:** Koşul kavramını günlük bir örnekle açıklar · Bir duruma göre farklı adımlar seçen "eğer… ise / değilse" yapısını kullanır · VE / VEYA ile birleşik koşul yazar ve aralarındaki farkı ayırt eder · Koşulların sırasının sonucu nasıl etkilediğini analiz eder.
+- **Bölüm 3 · Döngüler:** Bir algoritmada tekrar eden adımları fark eder · Belirli sayıda tekrar eden ve bir koşul sağlanana kadar tekrar eden döngüleri kullanır · Döngü ile koşulu bir arada kullanır · Döngülü ve döngüsüz çözümleri uzunluk ve okunabilirlik açısından karşılaştırır.
+- **Bölüm 4 · Değişkenler:** Değişkenin bir değeri saklamak için kullanıldığını açıklar · Bir değişkene değer atar · Bir değişkeni döngünün tekrar sayısını belirlemek için kullanır · Bir algoritmada değişkenin değerini adım adım izler ve sonucu tahmin eder.
 
 ## Ders yönergesiyle ilişki
 - **Yöntemler (3):** Doğrudan anlatım (videolar) · Simülasyon ve rol oynama (fabrika, baş mühendis rolü) · Problem tabanlı öğrenme (iş kartları, Usta Görevleri).

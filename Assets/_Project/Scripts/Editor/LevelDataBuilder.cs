@@ -118,9 +118,10 @@ public static class LevelDataBuilder
             chapter.topic = "Algoritma";
             chapter.outcomes = new List<string>
             {
-                "Bir işi sıralı adımlara bölerek algoritma yazar.",
-                "Adımların sırası değişince sonucun nasıl değiştiğini açıklar.",
-                "Akış şemasıyla karşılaştırarak hatalı bir algoritmayı düzeltir.",
+                "Algoritmayı günlük hayattan bir örnekle tanımlar.",
+                "Bir problemin girdisini, çıktısını ve adımlarını belirler.",
+                "Adımları doğru sırayla dizerek bir algoritma oluşturur.",
+                "Bir algoritmayı akış şemasıyla karşılaştırarak hatalarını bulur ve düzeltir.",
             };
             chapter.videoFile = "bolum1.mp4";
             chapter.levels = new List<LevelData> { a1, a2, master };
@@ -355,10 +356,10 @@ public static class LevelDataBuilder
             chapter.topic = "Koşullar";
             chapter.outcomes = new List<string>
             {
-                "Koşul kavramını açıklar.",
-                "Renge, türe ve duruma göre eğer-değilse kurar.",
-                "VE / VEYA ile birleşik koşul yazar.",
-                "Koşullu bir programın sonucunu tahmin eder.",
+                "Koşul kavramını günlük bir örnekle açıklar.",
+                "Bir duruma göre farklı adımlar seçen \"eğer… ise / değilse\" yapısını kullanır.",
+                "VE / VEYA ile birleşik koşul yazar ve aralarındaki farkı ayırt eder.",
+                "Koşulların sırasının sonucu nasıl etkilediğini analiz eder.",
             };
             chapter.videoFile = "bolum2.mp4";
             chapter.levels = new List<LevelData> { a1, a2, a3, master };
@@ -670,10 +671,10 @@ public static class LevelDataBuilder
             chapter.topic = "Döngüler";
             chapter.outcomes = new List<string>
             {
-                "Tekrar eden adımları tanır.",
-                "Sayılı ve koşullu döngü kullanır.",
-                "Döngünün içinde koşul kullanır.",
-                "Döngülü ve döngüsüz çözümü karşılaştırır.",
+                "Bir algoritmada tekrar eden adımları fark eder.",
+                "Belirli sayıda tekrar eden ve bir koşul sağlanana kadar tekrar eden döngüleri kullanır.",
+                "Döngü ile koşulu bir arada kullanır.",
+                "Döngülü ve döngüsüz çözümleri uzunluk ve okunabilirlik açısından karşılaştırır.",
             };
             chapter.videoFile = "bolum3.mp4";
             chapter.levels = new List<LevelData> { a1, a2, master };
@@ -942,10 +943,10 @@ public static class LevelDataBuilder
             chapter.topic = "Değişkenler";
             chapter.outcomes = new List<string>
             {
-                "Değişkenin bir değeri aklında tuttuğunu açıklar.",
-                "Değişkene değer verir.",
-                "Değişkeni döngünün tekrar sayısı olarak kullanır.",
-                "Değer vermenin sırasının sonucu nasıl değiştirdiğini açıklar.",
+                "Değişkenin bir değeri saklamak için kullanıldığını açıklar.",
+                "Bir değişkene değer atar.",
+                "Bir değişkeni döngünün tekrar sayısını belirlemek için kullanır.",
+                "Bir algoritmada değişkenin değerini adım adım izler ve sonucu tahmin eder.",
             };
             chapter.videoFile = "bolum4.mp4";
             chapter.levels = new List<LevelData> { a1, a2, master };

@@ -17,10 +17,10 @@ MonoBehaviour:
   roomName: "Kalite Odas\u0131"
   topic: "Ko\u015Fullar"
   outcomes:
-  - "Ko\u015Ful kavram\u0131n\u0131 a\xE7\u0131klar."
-  - "Renge, t\xFCre ve duruma g\xF6re e\u011Fer-de\u011Filse kurar."
-  - "VE / VEYA ile birle\u015Fik ko\u015Ful yazar."
-  - "Ko\u015Fullu bir program\u0131n sonucunu tahmin eder."
+  - "Ko\u015Ful kavram\u0131n\u0131 g\xFCnl\xFCk bir \xF6rnekle a\xE7\u0131klar."
+  - "Bir duruma g\xF6re farkl\u0131 ad\u0131mlar se\xE7en \"e\u011Fer\u2026 ise / de\u011Filse\" yap\u0131s\u0131n\u0131 kullan\u0131r."
+  - "VE / VEYA ile birle\u015Fik ko\u015Ful yazar ve aralar\u0131ndaki fark\u0131 ay\u0131rt eder."
+  - "Ko\u015Fullar\u0131n s\u0131ras\u0131n\u0131n sonucu nas\u0131l etkiledi\u011Fini analiz eder."
   videoFile: bolum2.mp4
   levels:
   - {fileID: 11400000, guid: 2175b9ce0d50c4d1babd3369471ea533, type: 2}
