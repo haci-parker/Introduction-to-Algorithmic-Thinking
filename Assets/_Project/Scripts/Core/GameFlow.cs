@@ -12,6 +12,11 @@ public static class GameFlow
     /// <summary>Hub'dan Task'a geçerken açılacak bölümün sırası (0'dan). -1: Task kendisi seçer.</summary>
     public static int RequestedChapter = -1;
 
+    /// <summary>Hub'da bitmiş bir adıma tıklanınca açılacak aşama (bölüm içindeki sıra, 0'dan).
+    /// -1: Task ilk bitmemiş aşamayı açar. QuizStage: son aşama açılır ve giriş bitince test kâğıdı gelir.</summary>
+    public static int RequestedStage = -1;
+    public const int QuizStage = -2;
+
     /// <summary>Task'tan Hub'a dönülürken kameranın yakından başlayacağı oda. -1: Hub uzaktan açılır.</summary>
     public static int ReturnRoom = -1;
 

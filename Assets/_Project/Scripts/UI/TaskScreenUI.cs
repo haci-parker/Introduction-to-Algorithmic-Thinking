@@ -170,7 +170,12 @@ public partial class TaskScreenUI : MonoBehaviour
         // Hub'dan gelindiyse öğrencinin seçtiği oda; giriş her gelişte oynar (kamera geri çekilir, Defne anlatır).
         bool fromHub = GameFlow.RequestedChapter >= 0 && GameFlow.RequestedChapter < chapterList.Count;
         if (fromHub) startChapter = GameFlow.RequestedChapter;
+        int requestedStage = fromHub ? GameFlow.RequestedStage : -1;
         GameFlow.RequestedChapter = -1;
+        GameFlow.RequestedStage = -1;
+        int startLevels = chapterList[startChapter].levels.Count;
+        if (requestedStage >= 0 && requestedStage < startLevels) startStage = requestedStage;
+        else if (requestedStage == GameFlow.QuizStage) { startStage = startLevels - 1; openQuizAfterIntro = true; }
 #if UNITY_EDITOR
         string debugId = UnityEditor.SessionState.GetString(DebugStartKey, "");
         UnityEditor.SessionState.EraseString(DebugStartKey);
@@ -215,6 +220,7 @@ public partial class TaskScreenUI : MonoBehaviour
 
     static bool introPlayed;
     bool introActive, introContinue;
+    bool openQuizAfterIntro; // Hub'da "Test" adımına tıklandı
 
     // İlk kareler (yükleme) takılabilir: adımı 1/30 sn ile sınırla ki animasyon atlamasın.
     IEnumerator ZoomIn(Camera cam, float seconds)
@@ -281,6 +287,12 @@ public partial class TaskScreenUI : MonoBehaviour
         }
         introActive = false;
         introPlayed = true;
+        if (openQuizAfterIntro)
+        {
+            openQuizAfterIntro = false;
+            OpenQuiz();
+            yield break;
+        }
         // Paneller artık görünüyor: talimat şimdi anlamlı.
         if (!string.IsNullOrEmpty(Level.introAction)) Say(Level.introAction, DefneMood.Calm);
         else ScheduleCollapse();
