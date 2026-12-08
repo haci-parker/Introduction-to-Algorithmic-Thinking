@@ -72,4 +72,8 @@ MonoBehaviour:
   - "Ba\u015Fla \u2192 Tekrarla: 6 kez { Al \u2192 Kal\u0131ba d\xF6k: top \u2192
     Boya: mavi \u2192 G\xF6nder \u2192 A }."
   hintBlock: 6
+  learnedDid: "Ayn\u0131 d\xF6rt ad\u0131m\u0131 6 kez yazmak yerine \"6 kez tekrarla\"
+    blo\u011Funun i\xE7ine koyduk."
+  learnedWhat: "D\xF6ng\xFC, tekrar eden ad\u0131mlar\u0131 bir kez yaz\u0131p \xE7ok
+    kez \xE7al\u0131\u015Ft\u0131r\u0131r. Program k\u0131sal\u0131r."
   flowchart: []

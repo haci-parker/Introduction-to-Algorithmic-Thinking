@@ -73,6 +73,10 @@ MonoBehaviour:
     kutuya gidiyor? Ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131r."
   - "\u0130kinci oyuncakta 'Boya' ile 'Kal\u0131ba d\xF6k' yer de\u011Fi\u015Ftirmeli."
   hintBlock: 4
+  learnedDid: "Dedemin program\u0131n\u0131 ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131r\u0131p
+    yeri kar\u0131\u015Fm\u0131\u015F ad\u0131mlar\u0131 d\xFCzelttik."
+  learnedWhat: "Hata ay\u0131klamak, planla program\u0131 ad\u0131m ad\u0131m kar\u015F\u0131la\u015Ft\u0131r\u0131p
+    fark\u0131 bulmakt\u0131r."
   flowchart:
   - "Ba\u015Fla"
   - Malzemeyi al

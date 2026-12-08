@@ -125,4 +125,8 @@ MonoBehaviour:
   - "Ba\u015Fla \u2192 Bant bo\u015Falana kadar tekrarla { Al \u2192 Kal\u0131ba
     d\xF6k: araba \u2192 Boya: k\u0131rm\u0131z\u0131 \u2192 G\xF6nder \u2192 B }."
   hintBlock: 7
+  learnedDid: "\xD6nce 4, sonra 7 malzeme geldi; \"bant bo\u015Falana kadar tekrarla\"
+    ikisinde de \xE7al\u0131\u015Ft\u0131."
+  learnedWhat: "Ka\xE7 kez tekrar edece\u011Fini bilmiyorsak ko\u015Fullu d\xF6ng\xFC
+    kullan\u0131r\u0131z: ko\u015Ful bitene kadar d\xF6ner."
   flowchart: []

@@ -61,6 +61,8 @@ public partial class TaskScreenUI : MonoBehaviour
     // UI
     VisualElement palette, programArea, defne, stagesBar, card;
     VisualElement flowchart, results, resultsStars, resultsRows;
+    VisualElement learnedOverlay;                 // Defne'nin notu / bölüm özeti (LearnedPanel)
+    IVisualElementScheduledItem learnedSchedule;
     ScrollView programScroll, flowSteps;
     Label programNote, paletteTitle;
 
@@ -454,6 +456,7 @@ public partial class TaskScreenUI : MonoBehaviour
         if (Progress.completed && HasNextStep) ShowNextButton();
         else SetCornerNext(false); // yeni etkinlik: ipucu büyüyerek geri gelsin
         results.RemoveFromClassList("visible");
+        CloseLearned();
 
         // Kayıtlı program varsa onu aç; yoksa görevin başlangıç programı (Usta: hatalı tarif).
         program = !string.IsNullOrEmpty(Progress.programJson)
@@ -1371,7 +1374,12 @@ public partial class TaskScreenUI : MonoBehaviour
             // Kamyon görünsün diye sonuç kartı kamyon yola çıkınca gelir.
             if (Level.isMaster && firstTime && truck) uiRoot.schedule.Execute(ShowResults).StartingIn(5500);
             else if (Level.isMaster && firstTime) ShowResults();
-            else ShowNextButton();
+            else
+            {
+                ShowNextButton();
+                // Damga ve Defne'nin sevinci görünsün, sonra not ortada açılır (Usta'da ilk kez: yıldız kartından sonra).
+                ShowLearnedNote(truck ? 5500 : 1100);
+            }
         }
         else
         {
@@ -1570,12 +1578,55 @@ public partial class TaskScreenUI : MonoBehaviour
     void CloseResults()
     {
         results.RemoveFromClassList("visible");
+        if (Level.HasLearned)
+        {
+            ShowLearnedNote(0, AfterMasterResults);
+            return;
+        }
+        AfterMasterResults();
+    }
+
+    void AfterMasterResults()
+    {
         // Usta'dan sonra sıra Test'te (görevler arası geçiş gibi, sağ alttaki düğmeyle).
         if (HasQuiz && SaveSystem.Get(chapter.QuizId).testCorrect < 0)
             Say("Usta Görevi tamam! Sırada son bir iş var: Test. Hazır olunca sağ alttaki düğmeye bas.", DefneMood.Happy);
         else if (chapter != null && !string.IsNullOrEmpty(chapter.completeMessage))
             Say(chapter.completeMessage, DefneMood.Cheer);
         ShowNextButton();
+    }
+
+    // ================= Defne'nin notu: ne yaptık → ne öğrendik =================
+
+    /// <summary>Aşama bitince ortada açılan not. Not yazılmamışsa yalnızca onClose çalışır.</summary>
+    void ShowLearnedNote(int delayMs, System.Action onClose = null)
+    {
+        CloseLearned();
+        if (!Level.HasLearned) { onClose?.Invoke(); return; }
+        LevelData level = Level;
+        learnedSchedule = uiRoot.schedule.Execute(() =>
+        {
+            learnedSchedule = null;
+            if (level != Level) return; // bu arada başka aşamaya geçildi
+            learnedOverlay = LearnedPanel.ShowNote(uiRoot, level, () => { learnedOverlay = null; onClose?.Invoke(); });
+        });
+        learnedSchedule.StartingIn(delayMs);
+    }
+
+    /// <summary>Bölüm sonu: "Bu bölümde neler öğrendik?" Özet yazılmamışsa yalnızca onClose çalışır.</summary>
+    void ShowChapterSummary(System.Action onClose = null)
+    {
+        CloseLearned();
+        if (chapter == null || chapter.learned == null || chapter.learned.Count == 0) { onClose?.Invoke(); return; }
+        learnedOverlay = LearnedPanel.ShowSummary(uiRoot, chapter, () => { learnedOverlay = null; onClose?.Invoke(); });
+    }
+
+    void CloseLearned()
+    {
+        learnedSchedule?.Pause();
+        learnedSchedule = null;
+        learnedOverlay?.RemoveFromHierarchy();
+        learnedOverlay = null;
     }
 
     // ================= Kayıt =================

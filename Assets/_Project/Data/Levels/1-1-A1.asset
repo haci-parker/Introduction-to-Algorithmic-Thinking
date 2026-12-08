@@ -73,4 +73,8 @@ MonoBehaviour:
   - "\u0130lk ad\u0131mlar: Ba\u015Fla \u2192 S\u0131radaki malzemeyi al \u2192 Kal\u0131ba
     d\xF6k: araba \u2192 G\xF6nder \u2192 A"
   hintBlock: 1
+  learnedDid: "Her ham plasti\u011Fi \xF6nce ald\u0131k, sonra kal\u0131ba d\xF6kt\xFCk,
+    en son g\xF6nderdik."
+  learnedWhat: "Algoritma, bir i\u015Fi yapmak i\xE7in s\u0131rayla izlenen ad\u0131mlard\u0131r.
+    Ham plastik girdi, oyuncak \xE7\u0131kt\u0131yd\u0131."
   flowchart: []

@@ -93,4 +93,8 @@ MonoBehaviour:
   - "Ba\u015Fla \u2192 saya\xE7 = 4 \u2192 saya\xE7 kere tekrarla { Al \u2192 G\xF6nder
     \u2192 A }."
   hintBlock: 14
+  learnedDid: "Sayaca 4 verdik, d\xF6ng\xFC \"saya\xE7\" kere d\xF6nd\xFC ve kutuya
+    tam 4 oyuncak girdi."
+  learnedWhat: "De\u011Fi\u015Fken, i\xE7inde bir de\u011Fer saklayan bir kutu gibidir.
+    Ad\u0131n\u0131 kullan\u0131nca de\u011Ferini verir."
   flowchart: []

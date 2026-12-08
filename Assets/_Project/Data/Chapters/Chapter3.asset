@@ -18,9 +18,11 @@ MonoBehaviour:
   topic: "D\xF6ng\xFCler"
   outcomes:
   - "Bir algoritmada tekrar eden ad\u0131mlar\u0131 fark eder."
-  - "Belirli say\u0131da tekrar eden ve bir ko\u015Ful sa\u011Flanana kadar tekrar eden d\xF6ng\xFCleri kullan\u0131r."
+  - "Belirli say\u0131da tekrar eden ve bir ko\u015Ful sa\u011Flanana kadar tekrar
+    eden d\xF6ng\xFCleri kullan\u0131r."
   - "D\xF6ng\xFC ile ko\u015Fulu bir arada kullan\u0131r."
-  - "D\xF6ng\xFCl\xFC ve d\xF6ng\xFCs\xFCz \xE7\xF6z\xFCmleri uzunluk ve okunabilirlik a\xE7\u0131s\u0131ndan kar\u015F\u0131la\u015Ft\u0131r\u0131r."
+  - "D\xF6ng\xFCl\xFC ve d\xF6ng\xFCs\xFCz \xE7\xF6z\xFCmleri uzunluk ve okunabilirlik
+    a\xE7\u0131s\u0131ndan kar\u015F\u0131la\u015Ft\u0131r\u0131r."
   videoFile: bolum3.mp4
   levels:
   - {fileID: 11400000, guid: e9728a48c33e947928b01eaf54223d6a, type: 2}
@@ -105,3 +107,16 @@ MonoBehaviour:
       d\u0131\u015F\u0131nda."
     - "Do\u011Fru! 'Al' bir kez \xE7al\u0131\u015F\u0131r, bant hi\xE7 azalmaz. 'Al'
       d\xF6ng\xFCn\xFCn i\xE7ine girmeli."
+  learned:
+  - did: "Her oyuncak i\xE7in ayn\u0131 bloklar\u0131 yazd\u0131\u011F\u0131m\u0131z\u0131
+      fark ettik."
+    what: "Tekrar eden ad\u0131mlar\u0131 bulmak, d\xF6ng\xFC kurman\u0131n ilk ad\u0131m\u0131d\u0131r."
+  - did: "\"6 kez tekrarla\" ve \"bant bo\u015Falana kadar tekrarla\" bloklar\u0131n\u0131
+      kulland\u0131k."
+    what: "D\xF6ng\xFC ya belli say\u0131da ya da bir ko\u015Ful sa\u011Flanana kadar
+      d\xF6ner."
+  - did: "D\xF6ng\xFCn\xFCn i\xE7ine \"e\u011Fer\" blo\u011Fu koyduk."
+    what: "D\xF6ng\xFC ile ko\u015Ful birlikte her oyunca\u011Fa ayr\u0131 karar
+      verir."
+  - did: "24 blokluk i\u015Fi birka\xE7 blokla yapt\u0131k."
+    what: "D\xF6ng\xFCl\xFC program daha k\u0131sa ve daha kolay okunur."

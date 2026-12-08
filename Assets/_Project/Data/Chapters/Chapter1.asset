@@ -18,9 +18,11 @@ MonoBehaviour:
   topic: Algoritma
   outcomes:
   - "Algoritmay\u0131 g\xFCnl\xFCk hayattan bir \xF6rnekle tan\u0131mlar."
-  - "Bir problemin girdisini, \xE7\u0131kt\u0131s\u0131n\u0131 ve ad\u0131mlar\u0131n\u0131 belirler."
+  - "Bir problemin girdisini, \xE7\u0131kt\u0131s\u0131n\u0131 ve ad\u0131mlar\u0131n\u0131
+    belirler."
   - "Ad\u0131mlar\u0131 do\u011Fru s\u0131rayla dizerek bir algoritma olu\u015Fturur."
-  - "Bir algoritmay\u0131 ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131rarak hatalar\u0131n\u0131 bulur ve d\xFCzeltir."
+  - "Bir algoritmay\u0131 ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131rarak
+    hatalar\u0131n\u0131 bulur ve d\xFCzeltir."
   videoFile: bolum1.mp4
   levels:
   - {fileID: 11400000, guid: 88f5d5e887d2e4073b182e34f45ec0d0, type: 2}
@@ -121,3 +123,14 @@ MonoBehaviour:
       \xF6nce."
     - "Bu programda malzeme daha oyuncak olmadan g\xF6nderiliyor. \u015Eemada g\xF6nder
       en sonda."
+  learned:
+  - did: "Videoda tost yapman\u0131n ad\u0131mlar\u0131n\u0131 izledik."
+    what: "Algoritma, bir i\u015Fi yapmak i\xE7in s\u0131rayla izlenen ad\u0131mlard\u0131r."
+  - did: "Ham plastikten oyuncak yapt\u0131k."
+    what: "Her algoritman\u0131n bir girdisi, ad\u0131mlar\u0131 ve bir \xE7\u0131kt\u0131s\u0131
+      vard\u0131r."
+  - did: "Al, kal\u0131ba d\xF6k, boya, g\xF6nder diye ad\u0131mlar\u0131 dizdik."
+    what: "Ad\u0131mlar\u0131n s\u0131ras\u0131 de\u011Fi\u015Firse sonu\xE7 bozulur."
+  - did: "Dedemin tarifini ak\u0131\u015F \u015Femas\u0131yla kar\u015F\u0131la\u015Ft\u0131rd\u0131k."
+    what: "Planla program\u0131 kar\u015F\u0131la\u015Ft\u0131rarak hatalar\u0131
+      bulur ve d\xFCzeltiriz."

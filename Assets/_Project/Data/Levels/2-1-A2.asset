@@ -118,4 +118,7 @@ MonoBehaviour:
   - "Her oyuncak i\xE7in: Al \u2192 e\u011Fer k\u0131rm\u0131z\u0131 m\u0131? VE
     araba m\u0131? ise G\xF6nder A, de\u011Filse G\xF6nder B."
   hintBlock: 11
+  learnedDid: "\u0130ki soruyu VE ile birle\u015Ftirdik: yaln\u0131zca hem k\u0131rm\u0131z\u0131
+    hem araba olan A'ya gitti."
+  learnedWhat: "VE'de iki ko\u015Fulun da do\u011Fru olmas\u0131 gerekir."
   flowchart: []

@@ -133,6 +133,10 @@ MonoBehaviour:
     gelsin. \u0130\xE7teki e\u011Fer 'boyas\u0131z m\u0131?' sorsun; boya, damga
     ve G\xF6nder \u2192 A onun i\xE7ine gitsin."
   hintBlock: 11
+  learnedDid: "Bozuk oyuncak yanl\u0131\u015F kutuya gidiyordu; \"bozuk mu?\" sorusunu
+    en ba\u015Fa ald\u0131k."
+  learnedWhat: "Ko\u015Fullar\u0131n s\u0131ras\u0131 \xF6nemlidir: ilk \"evet\"
+    diyen soru karar\u0131 verir."
   flowchart:
   - "Ba\u015Fla"
   - "Oyunca\u011F\u0131 al"

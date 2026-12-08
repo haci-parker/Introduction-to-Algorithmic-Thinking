@@ -82,4 +82,8 @@ MonoBehaviour:
   - "\u0130lk oyuncak: Al \u2192 Kal\u0131ba d\xF6k: araba \u2192 Boya: k\u0131rm\u0131z\u0131
     \u2192 G\xF6nder \u2192 A"
   hintBlock: 3
+  learnedDid: "B\xFCy\xFCk i\u015Fi k\xFC\xE7\xFCk ad\u0131mlara b\xF6ld\xFCk: al,
+    kal\u0131ba d\xF6k, boya, g\xF6nder."
+  learnedWhat: "B\xFCy\xFCk bir problemi k\xFC\xE7\xFCk ad\u0131mlara b\xF6l\xFCnce
+    \xE7\xF6zmek kolayla\u015F\u0131r. Ad\u0131mlar\u0131n s\u0131ras\u0131 da \xF6nemlidir."
   flowchart: []

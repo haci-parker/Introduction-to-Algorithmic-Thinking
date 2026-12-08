@@ -591,7 +591,12 @@ public partial class TaskScreenUI
         quizOverlay = null;
         quizSubmitted = false;
         BuildStages();
-        if (finished && !string.IsNullOrEmpty(chapter.completeMessage)) Say(chapter.completeMessage, DefneMood.Cheer);
+        // Test bitince bölümün özeti ortada açılır; kapanınca Defne bölüm sonu sözünü söyler.
+        if (finished)
+            ShowChapterSummary(() =>
+            {
+                if (!string.IsNullOrEmpty(chapter.completeMessage)) Say(chapter.completeMessage, DefneMood.Cheer);
+            });
         if (Progress.completed) ShowNextButton(); // "Test →" yerinde kalır, tekrar açılabilir
         else SetCornerNext(false);
     }

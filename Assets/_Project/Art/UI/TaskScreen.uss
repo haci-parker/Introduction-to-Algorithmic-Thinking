@@ -1157,6 +1157,34 @@
     color: rgb(150, 90, 20);
 }
 
+/* Kazanımlar paneli: kazanımın geçtiği yerler */
+.outcome-places {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 0 8px 22px;
+}
+
+.root .outcome-places-label {
+    font-size: 14px;
+    color: rgb(130, 110, 90);
+    margin-right: 6px;
+}
+
+.root .outcome-chip {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(90, 70, 50);
+    background-color: rgb(242, 228, 200);
+    border-radius: 9px;
+    padding: 1px 9px;
+    margin: 2px 5px 2px 0;
+}
+
+.root .outcome-chip.video { background-color: rgb(222, 232, 245); color: rgb(50, 80, 130); }
+.root .outcome-chip.usta { background-color: rgb(250, 222, 170); color: rgb(150, 90, 20); }
+.root .outcome-chip.test { background-color: rgb(222, 240, 222); color: rgb(46, 110, 60); }
+
 .rubric-table {
     border-radius: 10px;
     overflow: hidden;
@@ -1816,4 +1844,180 @@
     background-color: rgb(58, 44, 32);
     color: rgb(242, 193, 78);
     -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+}
+
+/* ---- Defne'nin notu ve bölüm sonu özeti (LearnedPanel) ----
+   Ortada açılır: arka plan kararır, kart küçükten yaylanarak büyür. */
+.learned-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(40, 28, 18, 0);
+    transition-property: background-color;
+    transition-duration: 0.25s;
+}
+
+.learned-overlay.visible {
+    background-color: rgba(40, 28, 18, 0.55);
+}
+
+.learned-box {
+    padding: 24px 30px 22px 30px;
+    background-color: rgb(253, 246, 228);
+    border-radius: 18px;
+    border-width: 3px;
+    border-color: rgb(242, 193, 78);
+    scale: 0.6 0.6;
+    opacity: 0;
+    transition-property: scale, opacity;
+    transition-duration: 0.35s;
+    transition-timing-function: ease-out-back;
+}
+
+.learned-overlay.visible .learned-box {
+    scale: 1 1;
+    opacity: 1;
+}
+
+.learned-box.note { width: 640px; }
+.learned-box.summary { width: 940px; max-height: 94%; }
+
+.learned-head {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.learned-portrait {
+    flex-shrink: 0;
+    width: 96px;
+    height: 96px;
+    margin-right: 18px;
+    border-radius: 48px;
+    border-width: 3px;
+    border-color: rgb(242, 193, 78);
+    background-color: rgb(255, 244, 205);
+    background-image: url("Defne/defne_happy.png");
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.learned-portrait.cheer { background-image: url("Defne/defne_cheer.png"); }
+
+.learned-head-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.root .learned-title {
+    font-size: 30px;
+    color: rgb(150, 90, 20);
+    white-space: normal;
+    letter-spacing: 1px;
+    -unity-font-definition: url("../../Fonts/LuckiestGuy-Regular SDF.asset");
+}
+
+.learned-sub {
+    font-size: 18px;
+    color: rgb(140, 120, 100);
+    white-space: normal;
+}
+
+.learned-part {
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background-color: rgb(246, 236, 214);
+}
+
+.learned-part.strong {
+    background-color: rgb(255, 240, 190);
+    border-width: 2px;
+    border-color: rgb(242, 193, 78);
+}
+
+.root .learned-label {
+    font-size: 17px;
+    color: rgb(150, 105, 55);
+    margin-bottom: 2px;
+    -unity-font-definition: url("../../Fonts/Nunito-Bold SDF.asset");
+}
+
+.learned-text {
+    font-size: 22px;
+    color: rgb(58, 44, 32);
+    white-space: normal;
+}
+
+.learned-part.strong .learned-text {
+    -unity-font-style: bold;
+}
+
+.learned-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 9px 6px;
+    border-top-width: 1px;
+    border-color: rgb(236, 220, 190);
+    transition-property: opacity, translate;
+    transition-duration: 0.3s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.learned-row.header {
+    border-top-width: 0;
+    padding-top: 0;
+}
+
+.learned-row.hidden {
+    opacity: 0;
+    translate: 0 12px;
+}
+
+.learned-check {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    margin-right: 12px;
+    border-radius: 17px;
+    font-size: 18px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+    background-color: rgb(80, 160, 90);
+}
+
+.learned-row.header .learned-check { background-color: rgba(0, 0, 0, 0); }
+
+.learned-did,
+.learned-what {
+    flex-grow: 1;
+    flex-basis: 0;
+    font-size: 18px;
+    color: rgb(58, 44, 32);
+    white-space: normal;
+}
+
+.learned-what { -unity-font-style: bold; }
+
+.learned-row.header .learned-did,
+.learned-row.header .learned-what {
+    font-size: 17px;
+    color: rgb(150, 105, 55);
+}
+
+.learned-arrow {
+    flex-shrink: 0;
+    width: 36px;
+    font-size: 22px;
+    color: rgb(150, 105, 55);
+    -unity-text-align: middle-center;
+}
+
+.root .learned-close {
+    align-self: center;
+    margin: 12px 0 0 0;
 }

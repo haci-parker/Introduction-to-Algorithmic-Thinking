@@ -119,6 +119,10 @@ MonoBehaviour:
   - "'saya\xE7 = 5'i en \xFCste, Ba\u015Fla'n\u0131n alt\u0131na ta\u015F\u0131.
     \u0130kinci d\xF6ng\xFCdeki G\xF6nder'i B yap."
   hintBlock: 13
+  learnedDid: "Tabeladaki sayac\u0131 ad\u0131m ad\u0131m izleyip sayaca de\u011Ferin
+    ne zaman verilmesi gerekti\u011Fini bulduk."
+  learnedWhat: "De\u011Fi\u015Fkenin de\u011Ferini ad\u0131m ad\u0131m izlersek program\u0131n
+    sonucunu \xF6nceden tahmin edebiliriz."
   flowchart:
   - "Ba\u015Fla"
   - "saya\xE7 = 5"

@@ -71,6 +71,14 @@ public class LevelData : ScriptableObject
     [TextArea(2, 4)] public string[] hints = new string[0];
     public BlockType hintBlock;       // 2. ipucunda listede parlayan blok
 
+    [Header("Defne'nin notu (aşama bitince ortada açılır)")]
+    [Tooltip("Ne yaptık? Öğrencinin bu aşamada yaptığı iş, somut.")]
+    [TextArea(2, 4)] public string learnedDid;
+    [Tooltip("Ne öğrendik? Bu işten çıkan genel fikir.")]
+    [TextArea(2, 4)] public string learnedWhat;
+
+    public bool HasLearned => !string.IsNullOrEmpty(learnedWhat);
+
     [Header("Akış şeması (Usta Görevi 1)")]
     public List<string> flowchart = new();
 

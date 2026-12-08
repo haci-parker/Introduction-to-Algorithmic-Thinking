@@ -89,4 +89,8 @@ MonoBehaviour:
     A, de\u011Filse G\xF6nder B. Sonra ayn\u0131s\u0131n\u0131 2. ve 3. oyuncak i\xE7in
     yaz."
   hintBlock: 11
+  learnedDid: "Taray\u0131c\u0131ya \"k\u0131rm\u0131z\u0131 m\u0131?\" diye sordurduk,
+    cevaba g\xF6re A'y\u0131 ya da B'yi se\xE7tik."
+  learnedWhat: "\"E\u011Fer \u2026 ise / de\u011Filse\" ile program duruma g\xF6re
+    farkl\u0131 yol se\xE7er."
   flowchart: []

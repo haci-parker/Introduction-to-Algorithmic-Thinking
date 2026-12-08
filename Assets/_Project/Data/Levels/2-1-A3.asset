@@ -117,4 +117,8 @@ MonoBehaviour:
   - "Her oyuncak i\xE7in: Al \u2192 e\u011Fer k\u0131rm\u0131z\u0131 m\u0131? VEYA
     araba m\u0131? ise G\xF6nder A, de\u011Filse G\xF6nder B."
   hintBlock: 11
+  learnedDid: "Ayn\u0131 oyuncaklarda VE yerine VEYA yazd\u0131k; A'ya giden oyuncak
+    say\u0131s\u0131 artt\u0131."
+  learnedWhat: "VEYA'da ko\u015Fullardan biri do\u011Fruysa yeter. Tek kelime sonucu
+    de\u011Fi\u015Ftirir."
   flowchart: []

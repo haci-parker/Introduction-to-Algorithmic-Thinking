@@ -102,4 +102,8 @@ MonoBehaviour:
   - "Ba\u015Fla \u2192 saya\xE7 = 3 \u2192 saya\xE7 kere tekrarla { Al \u2192 G\xF6nder
     \u2192 A } \u2192 saya\xE7 kere tekrarla { Al \u2192 G\xF6nder \u2192 B }."
   hintBlock: 14
+  learnedDid: "Say\u0131y\u0131 bir kez yazd\u0131k, iki d\xF6ng\xFCde de sayac\u0131
+    kulland\u0131k."
+  learnedWhat: "De\u011Fi\u015Fken sayesinde bir de\u011Feri bir yerden de\u011Fi\u015Ftirirsin,
+    onu kullanan her yer uyar."
   flowchart: []

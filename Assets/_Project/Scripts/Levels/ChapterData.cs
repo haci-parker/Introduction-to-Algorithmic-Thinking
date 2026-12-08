@@ -24,5 +24,19 @@ public class ChapterData : ScriptableObject
     [TextArea(2, 4)] public string quizHandOver;      // kâğıdı verirken Defne
     public List<QuizQuestion> quiz = new();
 
+    [Header("Bölüm sonu: \"Bu bölümde neler öğrendik?\" (kazanım sırasıyla)")]
+    public List<LearnedLine> learned = new();
+
     public string QuizId => id + "-test";             // kayıt anahtarı
+}
+
+/// <summary>Bölüm sonu özetinde bir satır: ne yaptık → ne öğrendik.</summary>
+[System.Serializable]
+public class LearnedLine
+{
+    [TextArea(1, 3)] public string did;
+    [TextArea(1, 3)] public string what;
+
+    public LearnedLine() { }
+    public LearnedLine(string did, string what) { this.did = did; this.what = what; }
 }

@@ -132,6 +132,7 @@ public static class LevelDataBuilder
         }
         // Test sonradan eklendi: eski dosyada yoksa doldur (metin düzenlemelerine dokunmaz).
         if (create || overwrite || QuizOutdated(chapter)) Quiz1(chapter);
+        LearnedTexts.Fill(chapter, overwrite); // bölüm özeti: yalnızca boşsa
         if (create) AssetDatabase.CreateAsset(chapter, Chapter1Path);
         EditorUtility.SetDirty(chapter);
         AssetDatabase.SaveAssets();
@@ -368,6 +369,7 @@ public static class LevelDataBuilder
             Quiz2(chapter);
         }
         else if (QuizOutdated(chapter) || chapter.quiz.Count != 4) Quiz2(chapter); // test 4 soru, 4 şık
+        LearnedTexts.Fill(chapter, overwrite); // bölüm özeti: yalnızca boşsa
         if (create) AssetDatabase.CreateAsset(chapter, Chapter2Path);
         EditorUtility.SetDirty(chapter);
         AssetDatabase.SaveAssets();
@@ -683,6 +685,7 @@ public static class LevelDataBuilder
             Quiz3(chapter);
         }
         else if (QuizOutdated(chapter)) Quiz3(chapter);
+        LearnedTexts.Fill(chapter, overwrite); // bölüm özeti: yalnızca boşsa
         if (create) AssetDatabase.CreateAsset(chapter, Chapter3Path);
         EditorUtility.SetDirty(chapter);
         AssetDatabase.SaveAssets();
@@ -956,6 +959,7 @@ public static class LevelDataBuilder
             Quiz4(chapter);
         }
         else if (QuizOutdated(chapter)) Quiz4(chapter);
+        LearnedTexts.Fill(chapter, overwrite); // bölüm özeti: yalnızca boşsa
         if (create) AssetDatabase.CreateAsset(chapter, Chapter4Path);
         EditorUtility.SetDirty(chapter);
         AssetDatabase.SaveAssets();
@@ -1180,6 +1184,7 @@ public static class LevelDataBuilder
             level.repeatForEachToy = false;
             fill(level);
         }
+        LearnedTexts.Fill(level); // Defne'nin notu: yalnızca boşsa
         if (create) AssetDatabase.CreateAsset(level, path);
         EditorUtility.SetDirty(level);
         return level;

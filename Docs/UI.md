@@ -55,6 +55,8 @@ Her ekranın üstünde ince bir ilerleme çubuğu: **Kazanım · Video · Görev
 - **Başla eksikse:** Program alanı kısa sallanır, Defne uyarır: "Makine nereden başlayacağını bilmiyor! Programın en üstüne Başla bloğunu koy."
 - **Sonuç kontrolü:** Program bitince fabrikanın son hali hedefle karşılaştırılır. Doğruysa iş kartına "Tamamlandı ✓" damgası; değilse Defne neyin tutmadığını söyler ("Bir ördek hâlâ bantta bekliyor!").
 - **Aşama geçişi:** Tam ekran sonuç yok; küçük kutlama, Defne sevinir, "Aşama 1 tamam! Şimdi boya makinesi açılıyor." Yeni açılan blok listede parlayarak belirir.
+- **Defne'nin notu:** Aşama bitince (damga ve Defne'nin sevinci göründükten ~1 sn sonra) ekranın ortasında küçük bir kart açılır: **Ne yaptık?** (o aşamada yapılan somut iş) ve **Ne öğrendik?** (genel fikir, vurgulu). "Devam" ile kapanır. Usta Görevi'nde yıldız kartından sonra gelir. Metinler `LevelData.learnedDid / learnedWhat`, ilk sürümleri `Editor/LearnedTexts.cs`.
+- **Bölüm sonu özeti:** Test bitip kâğıt kapanınca ortada "Bu bölümde neler öğrendik?" kartı açılır: kazanım sırasıyla 4 satır, her satır "ne yaptık → ne öğrendik"; satırlar tek tek belirir, numaraları yeşil yanar. "Tamam" ile kapanınca Defne bölüm sonu sözünü söyler. Metinler `ChapterData.learned`.
 - **İpucu:** 3 kademe: (1) bir soru, (2) ilgili bloğu işaretleme, (3) çözümün ilk adımı. Menüde ayrıca "Videoyu tekrar izle".
 - Blok ekleme önce tıklayarak, sonra sürükle-bırak.
 
