@@ -54,3 +54,106 @@ export const GameBlock: React.FC<{
     </div>
   );
 };
+
+// ---- Eğer bloğu (Bölüm 2): iki ağızlı C biçimi. Renkler oyundaki .cat-control ve .cond ----
+const IF_FILL = "#CE803C";
+const COND_FILL = "#4EA05C";
+const COND_EDGE = "rgba(40,90,50,0.9)";
+
+// Koşul yuvasındaki çip: soru ("kırmızı mı?"), boş soru ("soru seç ▼") ya da VE / VEYA.
+export const CondChip: React.FC<{ text: string; kind?: "q" | "empty" | "op" | "opEmpty"; glow?: number; size?: number }> = ({
+  text,
+  kind = "q",
+  glow = 0,
+  size = 28,
+}) => {
+  const bg = kind === "q" ? "rgba(255,255,255,0.94)" : kind === "empty" ? "rgba(255,255,255,0.3)" : kind === "op" ? "#285A32" : "rgba(40,90,50,0.45)";
+  const col = kind === "q" ? C.ink : "#fff";
+  return (
+    <div
+      style={{
+        padding: "4px 14px",
+        borderRadius: 14,
+        backgroundColor: bg,
+        color: col,
+        fontWeight: 800,
+        fontSize: kind === "opEmpty" ? size * 0.75 : size,
+        border: kind === "empty" ? "3px solid rgba(255,255,255,0.95)" : "3px solid transparent",
+        whiteSpace: "nowrap",
+        boxShadow: glow > 0 ? `0 0 0 ${5 * glow}px rgba(255,196,46,${glow}), 0 0 ${26 * glow}px rgba(255,196,46,${0.8 * glow})` : "none",
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+export const IfBlock: React.FC<{
+  cond: React.ReactNode; // CondChip'ler
+  then?: React.ReactNode;
+  otherwise?: React.ReactNode; // yoksa yalnızca "eğer … ise"
+  width?: number;
+  glowThen?: number; // 0-1: üst ağız parlar
+  glowElse?: number;
+  glowHead?: number;
+  state?: "normal" | "running" | "error";
+  scale?: number;
+}> = ({ cond, then, otherwise, width = 560, glowThen = 0, glowElse = 0, glowHead = 0, state = "normal", scale = 1 }) => {
+  const fill = state === "running" ? "#FFC42E" : state === "error" ? "#784032" : IF_FILL;
+  const text = state === "running" ? C.ink : C.white;
+  const edge = state === "error" ? "#DC3232" : "rgba(30,22,16,0.55)";
+  const arm = 34; // sol kol genişliği
+  const bar: React.CSSProperties = {
+    backgroundColor: fill,
+    border: `3px solid ${edge}`,
+    display: "flex",
+    alignItems: "center",
+    gap: 12,
+    color: text,
+    fontWeight: 800,
+    fontSize: 32 * 1,
+    padding: "10px 18px",
+  };
+  const mouth = (g: number, content: React.ReactNode) => (
+    <div style={{ display: "flex" }}>
+      <div style={{ width: arm, backgroundColor: fill, borderLeft: `3px solid ${edge}`, borderRight: `3px solid ${edge}` }} />
+      <div
+        style={{
+          flex: 1,
+          minHeight: 74,
+          padding: "6px 0 6px 6px",
+          borderRadius: 10,
+          backgroundColor: g > 0 ? `rgba(255,196,46,${0.28 * g})` : "transparent",
+          boxShadow: g > 0 ? `inset 0 0 0 ${4 * g}px rgba(255,196,46,${g})` : "none",
+        }}
+      >
+        {content}
+      </div>
+    </div>
+  );
+  return (
+    <div style={{ width, transform: `scale(${scale})`, transformOrigin: "0 0" }}>
+      <div
+        style={{
+          ...bar,
+          borderRadius: "14px 14px 14px 0",
+          boxShadow: glowHead > 0 ? `0 0 ${30 * glowHead}px rgba(255,196,46,${glowHead})` : "none",
+        }}
+      >
+        eğer
+        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 8px", borderRadius: 22, backgroundColor: COND_FILL, border: `3px solid ${COND_EDGE}` }}>
+          {cond}
+        </div>
+        ise
+      </div>
+      {mouth(glowThen, then)}
+      {otherwise !== undefined && (
+        <>
+          <div style={{ ...bar, borderRadius: "0 12px 12px 0", padding: "6px 18px" }}>değilse</div>
+          {mouth(glowElse, otherwise)}
+        </>
+      )}
+      <div style={{ ...bar, height: 30, padding: 0, borderRadius: "0 12px 12px 12px" }} />
+    </div>
+  );
+};

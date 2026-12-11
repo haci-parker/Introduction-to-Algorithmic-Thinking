@@ -1,0 +1,100 @@
+[
+  { "id": "B2-01", "sentences": [
+    ["merhaba", "Tekrar merhaba baş mühendis!"],
+    ["calisiyor", "Kalıp ve Boya Odası artık çalışıyor."],
+    ["yeniOda", "Oyuncaklar bantla yeni bir odaya geliyor: Kalite Odası."],
+    ["tarayici", "Buradaki tarayıcı her oyuncağa bakabiliyor."],
+    ["goruyor", "Rengini, türünü, bozuk olup olmadığını görüyor."],
+    ["bilmiyor", "Ama neye göre karar vereceğini bilmiyor."],
+    ["karisik", "Üstelik oyuncaklar her seferinde karışık sırayla geliyor."],
+    ["karar", "O zaman makineye sırayı değil, nasıl karar vereceğini öğretmeliyiz."]
+  ]},
+  { "id": "B2-02", "sentences": [
+    ["sabah", "Sabah evden çıkmadan önce pencereden bakarsın."],
+    ["yagiyorsa", "Yağmur yağıyorsa şemsiyeni alırsın."],
+    ["yagmiyorsa", "Yağmıyorsa almazsın."],
+    ["verdin", "İşte az önce bir koşula göre karar verdin!"],
+    ["tanim", "Koşul, cevabı evet ya da hayır olan bir sorudur."],
+    ["soru", "Yağmur yağıyor mu?"],
+    ["evetHayir", "Evet ya da hayır."],
+    ["farkli", "Cevaba göre farklı bir şey yaparız."]
+  ]},
+  { "id": "B2-03", "sentences": [
+    ["eger", "Programda koşulu \"eğer\" bloğuyla yazarız."],
+    ["agiz", "Bu bloğun iki ağzı var."],
+    ["evet", "Cevap evet ise üstteki bloklar çalışır."],
+    ["hayir", "Cevap hayır ise \"değilse\" kısmındaki bloklar çalışır."],
+    ["fabrika", "Fabrikada şöyle: Eğer oyuncak kırmızı ise, A kutusuna gönder."],
+    ["degilse", "Değilse, B kutusuna gönder."],
+    ["tik", "Tarayıcı oyuncağa bakar, cevap evet ise yeşil bir tik yanar, hayır ise bir çarpı."],
+    ["sira", "Oyuncakların sırası her seferinde değiştiği için, her oyuncağı alınca ona ayrı ayrı soru sorarız."],
+    ["dogru", "Böylece program, hangi sırayla gelirse gelsin doğru çalışır."]
+  ]},
+  { "id": "B2-04", "sentences": [
+    ["yetmez", "Bazen tek bir soru yetmez."],
+    ["anne", "Mesela annen şöyle diyor: Ödevin bittiyse ve hava güzelse parka gidebilirsin."],
+    ["yagiyor", "Ödevin bitti ama yağmur yağıyor."],
+    ["park", "Parka gidebilir misin?"],
+    ["hayir", "Hayır!"],
+    ["ve", "\"Ve\" dediğimizde iki cevabın da evet olması gerekir."],
+    ["fabrika", "Fabrikada: Eğer oyuncak kırmızı ve araba ise, A kutusuna gönder."],
+    ["top", "Kırmızı top A'ya gider mi?"],
+    ["topHayir", "Hayır, çünkü top araba değil."],
+    ["mavi", "Mavi araba da gitmez, çünkü kırmızı değil."],
+    ["yalniz", "A'ya yalnızca kırmızı arabalar gider."]
+  ]},
+  { "id": "B2-05", "sentences": [
+    ["veya", "Şimdi \"ve\" yerine \"veya\" diyelim."],
+    ["cumartesi", "Cumartesi veya pazar ise okul yok."],
+    ["bugun", "Bugün cumartesi, okul var mı?"],
+    ["yok", "Yok!"],
+    ["yeter", "\"Veya\" dediğimizde bir cevabın evet olması yeter."],
+    ["deneyelim", "Aynı oyuncaklarla deneyelim: Eğer oyuncak kırmızı veya araba ise, A kutusuna gönder."],
+    ["buSefer", "Bu sefer kırmızı araba da, kırmızı top da, mavi araba da A'ya gider."],
+    ["gordun", "Gördün mü?"],
+    ["fark", "\"Ve\" ile A kutusuna bir oyuncak gitti, \"veya\" ile üç."],
+    ["kelime", "Tek bir kelime sonucu tamamen değiştirdi."]
+  ]},
+  { "id": "B2-06", "sentences": [
+    ["daha", "Bir şey daha var: Soruları hangi sırayla sorduğun da önemli."],
+    ["bozuk", "Bozuk bir kırmızı araba geldiğini düşün."],
+    ["once", "Program önce \"Kırmızı ve araba mı?\" diye sorarsa cevap evet olur."],
+    ["musteri", "Bozuk araba A kutusuna, yani müşteriye gider!"],
+    ["yukaridan", "Program soruları yukarıdan aşağıya sorar."],
+    ["bozukMu", "Önce \"Bozuk mu?\" diye sorarsan, bozuk araba hemen C kutusuna gider ve diğer sorulara hiç sıra gelmez."],
+    ["basa", "Bu yüzden en önemli soru en başa gelmeli."]
+  ]},
+  { "id": "B2-07", "sentences": [
+    ["hatirla", "İlk odada bir şekil görmüştük, hatırladın mı?"],
+    ["eskenar", "Eşkenar dörtgen."],
+    ["icine", "Akış şemasında soru bu şeklin içine yazılır."],
+    ["ok", "Ondan iki ok çıkar: biri evet, biri hayır."],
+    ["belirler", "Hangi oku izleyeceğini cevap belirler."]
+  ]},
+  { "id": "B2-08", "sentences": [
+    ["toparla", "Hadi toparlayalım."],
+    ["kosul", "Koşul, cevabı evet ya da hayır olan bir sorudur."],
+    ["eger", "Eğer bloğu cevaba göre farklı bloklar çalıştırır."],
+    ["veVeya", "\"Ve\" ile iki cevap da evet olmalı, \"veya\" ile biri yeter."],
+    ["sira", "Ve soruların sırası sonucu değiştirir."]
+  ]},
+  { "id": "B2-09", "sentences": [
+    ["asamalar", "Bu odada seni üç aşama ve bir Usta Görevi bekliyor."],
+    ["birinci", "Birinci aşamada kırmızıları A'ya, yeşilleri B'ye ayıracaksın."],
+    ["ikinci", "İkinci aşamada \"ve\" ile, üçüncü aşamada aynı oyuncaklarla \"veya\" ile çalışacaksın."],
+    ["bos", "Eğer bloğunu programa koyunca soru boş gelir."],
+    ["sec", "\"Soru seç\" yazan yere basıp soruyu sen seçersin."],
+    ["birlestir", "İki soruyu birleştirmek için bloğun ortasındaki \"ve veya\" düğmesine basıp birini seçersin."],
+    ["ikinciSoru", "O zaman ikinci soru da belirir."],
+    ["usta", "Usta Görevinde dedenin kalite programını düzelteceksin."],
+    ["kural", "Kural şu: Bozuklar C'ye gider."],
+    ["boyasiz", "Boyasızlar kırmızıya boyanır, damgalanır, A'ya gider."],
+    ["kalan", "Kalanlar damgalanıp B'ye gider."],
+    ["hata", "Programda iki hata var."],
+    ["ekleme", "Yine yeni blok ekleyemez, blok silemezsin."],
+    ["degistir", "Blokların yerini ve ayarını değiştirirsin."],
+    ["adim", "Takılırsan Adım adım düğmesine bas ve tarayıcının hangi soruya ne cevap verdiğini izle."],
+    ["oda", "Kalite Odası seni bekliyor, baş mühendis."],
+    ["hadi", "Hadi makineye karar vermeyi öğretelim!"]
+  ]}
+]

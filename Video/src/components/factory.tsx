@@ -23,7 +23,7 @@ export const FX = {
 const s = { stroke: C.ink, strokeWidth: 5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 
 export type ToyColor = "white" | "red" | "green" | "blue";
-const TOY_FILL: Record<ToyColor, string> = { white: "#F4F1EA", red: "#B8322A", green: "#5CC9A7", blue: "#2E6FD1" };
+export const TOY_FILL: Record<ToyColor, string> = { white: "#F4F1EA", red: "#B8322A", green: "#5CC9A7", blue: "#2E6FD1" };
 
 // Renk körlüğü için semboller: kırmızı üçgen, yeşil daire, mavi kare.
 const Symbol: React.FC<{ color: ToyColor; x: number; y: number }> = ({ color, x, y }) => {
@@ -33,32 +33,73 @@ const Symbol: React.FC<{ color: ToyColor; x: number; y: number }> = ({ color, x,
   return null;
 };
 
-// Oyuncak ya da ham plastik. (x, y) alt orta noktası.
-export const Item: React.FC<{ kind: "raw" | "car"; color?: ToyColor; x: number; y: number; scale?: number; opacity?: number }> = ({
-  kind,
-  color = "white",
-  x,
-  y,
-  scale = 1,
-  opacity = 1,
-}) => {
+export type ItemKind = "raw" | "car" | "duck" | "ball";
+
+// Oyuncak ya da ham plastik. (x, y) alt orta noktası. broken: çatlak, stamped: onay damgası.
+export const Item: React.FC<{
+  kind: ItemKind;
+  color?: ToyColor;
+  x: number;
+  y: number;
+  scale?: number;
+  opacity?: number;
+  broken?: boolean;
+  stamped?: boolean;
+}> = ({ kind, color = "white", x, y, scale = 1, opacity = 1, broken, stamped }) => {
+  let body: React.ReactNode;
   if (kind === "raw") {
-    return (
-      <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity}>
+    body = (
+      <>
         <rect x={-34} y={-56} width={68} height={56} rx={18} fill={TOY_FILL.white} {...s} />
         <path d="M-18 -40 Q-6 -46 6 -40" stroke="#D8D2C4" strokeWidth={5} fill="none" strokeLinecap="round" />
-      </g>
+      </>
+    );
+  } else if (kind === "car") {
+    body = (
+      <>
+        <path d="M-52 -18 L-52 -34 Q-50 -42 -40 -42 L-26 -42 L-14 -62 L22 -62 L36 -42 L46 -42 Q54 -40 54 -32 L54 -18 Z" fill={TOY_FILL[color]} {...s} />
+        <path d="M-8 -56 L18 -56 L26 -44 L-16 -44 Z" fill="#DCE6EE" stroke="none" />
+        <circle cx={-30} cy={-14} r={13} fill={C.ink} />
+        <circle cx={32} cy={-14} r={13} fill={C.ink} />
+        <circle cx={-30} cy={-14} r={5} fill="#9AA" />
+        <circle cx={32} cy={-14} r={5} fill="#9AA" />
+        <Symbol color={color} x={2} y={-28} />
+      </>
+    );
+  } else if (kind === "duck") {
+    body = (
+      <>
+        <path d="M-46 -30 Q-46 -4 -10 -2 L30 -2 Q50 -4 50 -26 Q40 -16 20 -24 Q8 -30 -10 -30 Z" fill={TOY_FILL[color]} {...s} />
+        <circle cx={22} cy={-46} r={20} fill={TOY_FILL[color]} {...s} />
+        <path d="M40 -48 L58 -42 L40 -38 Z" fill="#E8A13A" {...s} strokeWidth={4} />
+        <circle cx={26} cy={-50} r={4} fill={C.ink} />
+        <Symbol color={color} x={-8} y={-18} />
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <circle cx={0} cy={-34} r={34} fill={TOY_FILL[color]} {...s} />
+        <path d="M-30 -48 Q0 -30 30 -48" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth={6} strokeLinecap="round" />
+        <Symbol color={color} x={0} y={-26} />
+      </>
     );
   }
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity}>
-      <path d="M-52 -18 L-52 -34 Q-50 -42 -40 -42 L-26 -42 L-14 -62 L22 -62 L36 -42 L46 -42 Q54 -40 54 -32 L54 -18 Z" fill={TOY_FILL[color]} {...s} />
-      <path d="M-8 -56 L18 -56 L26 -44 L-16 -44 Z" fill="#DCE6EE" stroke="none" />
-      <circle cx={-30} cy={-14} r={13} fill={C.ink} />
-      <circle cx={32} cy={-14} r={13} fill={C.ink} />
-      <circle cx={-30} cy={-14} r={5} fill="#9AA" />
-      <circle cx={32} cy={-14} r={5} fill="#9AA" />
-      <Symbol color={color} x={2} y={-28} />
+      {body}
+      {broken && (
+        <g>
+          <path d="M-14 -64 L-4 -46 L-16 -34 L-2 -20 L-8 -6" fill="none" stroke={C.ink} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M18 -60 L26 -52" stroke={C.ink} strokeWidth={4} strokeLinecap="round" />
+        </g>
+      )}
+      {stamped && (
+        <g transform="translate(30 -62)">
+          <circle r={15} fill={C.navy} stroke="#fff" strokeWidth={3} />
+          <path d="M-7 0 L-2 6 L8 -6" fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
     </g>
   );
 };
@@ -69,8 +110,11 @@ export type FactoryState = {
   press?: number; // 0 yukarıda → 1 masada
   spray?: number; // 0 kapalı → 1 boya püskürtüyor
   paintColor?: ToyColor;
-  highlight?: "belt" | "press" | "paint" | "boxes" | null;
+  highlight?: "belt" | "press" | "paint" | "boxes" | "scanner" | null;
   boxCounts?: Partial<Record<"A" | "B" | "C", number>>;
+  room?: "mold" | "quality"; // quality: kalıp presi yerine damga makinesi, sağ üstte tarayıcı
+  scan?: number; // 0-1, tarayıcının ışını
+  scanResult?: "yes" | "no" | "?" | null; // tarayıcının üstünde yanan cevap
   children?: React.ReactNode; // oyuncaklar (FX koordinatlarında <Item/>)
 };
 
@@ -83,6 +127,9 @@ export const Factory: React.FC<FactoryState & { style?: React.CSSProperties }> =
   highlight,
   children,
   style,
+  room = "mold",
+  scan = 0,
+  scanResult = null,
 }) => {
   const frame = useCurrentFrame();
   const shift = beltRunning ? (frame * 4) % 60 : 0;
@@ -116,11 +163,18 @@ export const Factory: React.FC<FactoryState & { style?: React.CSSProperties }> =
         <rect x={FX.tableX0 + 24} y={FX.tableY + 34} width={26} height={96} rx={8} fill={C.woodDark} {...s} />
         <rect x={FX.tableX1 - 50} y={FX.tableY + 34} width={26} height={96} rx={8} fill={C.woodDark} {...s} />
 
-        {/* Kalıp presi */}
+        {/* Kalıp presi (Kalite Odası'nda damga makinesi) */}
         <g style={hl("press")}>
           <rect x={FX.pressX - 80} y={30} width={160} height={60} rx={18} fill={C.navy} {...s} />
           <rect x={FX.pressX - 10} y={88} width={20} height={Math.max(0, pressY - 88)} fill="#8A8F96" {...s} strokeWidth={3} />
-          <rect x={FX.pressX - 56} y={pressY} width={112} height={44} rx={12} fill={C.sage} {...s} />
+          {room === "quality" ? (
+            <g>
+              <rect x={FX.pressX - 40} y={pressY} width={80} height={30} rx={8} fill={C.sage} {...s} />
+              <rect x={FX.pressX - 28} y={pressY + 30} width={56} height={14} rx={4} fill={C.navy} {...s} strokeWidth={4} />
+            </g>
+          ) : (
+            <rect x={FX.pressX - 56} y={pressY} width={112} height={44} rx={12} fill={C.sage} {...s} />
+          )}
         </g>
 
         {/* Boya makinesi: tavandan inen kol ve başlık */}
@@ -136,6 +190,32 @@ export const Factory: React.FC<FactoryState & { style?: React.CSSProperties }> =
             />
           )}
         </g>
+
+        {/* Tarayıcı: tavandan inen kolda kamera, masadaki oyuncağa çapraz bakar */}
+        {room === "quality" && (
+          <g style={hl("scanner")}>
+            {scan > 0 && (
+              <path d={`M986 214 L${FX.pressX + 20} ${FX.tableY - 4} L${FX.paintX + 40} ${FX.tableY - 4} Z`} fill="#9FD6F0" opacity={0.45 * scan} />
+            )}
+            <rect x={1036} y={0} width={20} height={170} rx={8} fill="#8A8F96" {...s} strokeWidth={3} />
+            <g transform="rotate(-28 1010 200)">
+              <rect x={972} y={176} width={84} height={50} rx={14} fill={C.navy} {...s} />
+              <circle cx={982} cy={201} r={16} fill="#9FD6F0" {...s} strokeWidth={4} />
+            </g>
+            {scanResult && (
+              <g transform="translate(1090 160)">
+                <circle r={34} fill={scanResult === "yes" ? "#3FA45B" : scanResult === "no" ? "#C2452D" : C.paper} {...s} />
+                {scanResult === "yes" && <path d="M-15 1 L-4 13 L16 -11" fill="none" stroke="#fff" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />}
+                {scanResult === "no" && <path d="M-12 -12 L12 12 M12 -12 L-12 12" stroke="#fff" strokeWidth={8} strokeLinecap="round" />}
+                {scanResult === "?" && (
+                  <text y={16} textAnchor="middle" fontFamily={F.title} fontSize={48} fill={C.ink}>
+                    ?
+                  </text>
+                )}
+              </g>
+            )}
+          </g>
+        )}
 
         {/* Kutular */}
         <g style={hl("boxes")}>
