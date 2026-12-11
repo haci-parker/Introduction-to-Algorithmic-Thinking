@@ -161,7 +161,7 @@ export const IfBlock: React.FC<{
 // ---- Döngü blokları (Bölüm 3): "6 kez tekrarla" ve "Bant boşalana kadar tekrarla" ----
 // count: sayı çipi (null → "( )" boş çip). counter: yanındaki tur sayacı ("3 / 6" ya da "3. tur").
 export const LoopBlock: React.FC<{
-  label?: string; // verilirse sayı çipi yerine düz yazı (ör. "Bant boşalana kadar tekrarla")
+  label?: React.ReactNode; // verilirse sayı çipi yerine bu yazılır (ör. "Bant boşalana kadar tekrarla")
   count?: number | null;
   countGlow?: number;
   children?: React.ReactNode;

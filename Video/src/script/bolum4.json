@@ -1,0 +1,91 @@
+[
+  { "id": "B4-01", "sentences": [
+    ["merhaba", "Hoş geldin baş mühendis!"],
+    ["seri", "Seri Üretim Odası artık çalışıyor."],
+    ["son", "Şimdi son odadayız: Paket ve Sevkiyat Odası."],
+    ["kamyon", "Kapıda bir kamyon bekliyor."],
+    ["kasaba", "Oyuncaklar kutulara konup kasabaya gidecek."],
+    ["sorun", "Ama dedenin paketleme makinesinin bir sorunu var: Kutuya kaç oyuncak koyacağını aklında tutamıyor."],
+    ["defne", "Defne'ye göre çözüm basit: Makinenin aklında bir sayı tutması lazım."]
+  ] },
+  { "id": "B4-02", "sentences": [
+    ["skor", "Oyun oynarken skorun nerede durur?"],
+    ["kose", "Ekranın köşesinde, bir sayı olarak."],
+    ["sifir", "Oyun başlarken sıfırdır."],
+    ["bir", "Bir altın toplarsın, bir olur."],
+    ["iki", "Bir altın daha, iki olur."],
+    ["ayni", "Sayı değişir ama hep aynı yerde saklanır."],
+    ["yer", "Programda da böyle bir yer var."],
+    ["ad", "Adı değişken."],
+    ["kutu", "Değişkeni, üstünde etiket olan bir kutu gibi düşün."],
+    ["saklanir", "Kutunun içinde bir sayı saklanır."],
+    ["degis", "İstersen o sayıyı değiştirirsin."]
+  ] },
+  { "id": "B4-03", "sentences": [
+    ["tek", "Bizim fabrikamızda tek bir değişken var."],
+    ["sayac", "Adı: sayaç."],
+    ["tabela", "Paket kutusunun üstündeki tabelada sayacın değeri her an görünür."],
+    ["blok", "Sayaca bir sayı vermek için \"sayaç eşittir\" bloğunu kullanırız."],
+    ["oval", "Bloğun içindeki ovale sayıyı sen yazarsın."],
+    ["dort", "\"Sayaç eşittir dört\" dersen, kutunun içine dört konur."],
+    ["yedi", "Sonra \"sayaç eşittir yedi\" dersen, dört çıkar, yedi girer."],
+    ["tekSayi", "Kutuda aynı anda tek bir sayı durur."]
+  ] },
+  { "id": "B4-04", "sentences": [
+    ["peki", "Peki sayaç ne işe yarar?"],
+    ["once", "Seri Üretim Odası'nda tekrarla bloğunun sayısını kendimiz seçiyorduk."],
+    ["kere", "Şimdi döngüye \"sayaç kere tekrarla\" diyebiliriz."],
+    ["sorar", "Döngü kaç kez döneceğini sayaca sorar."],
+    ["dortBes", "Sayaç dörtse dört kez, beşse beş kez döner."],
+    ["guzel", "Bunun güzel yanı şu: Sayıyı bir kez yazarsın, birçok yerde kullanırsın."],
+    ["iki", "Diyelim ki iki döngün var ve ikisi de üç kez dönecek."],
+    ["yarin", "Yarın sipariş dörde çıkarsa, iki döngüyü tek tek değiştirmezsin."],
+    ["yalniz", "Yalnızca sayacı değiştirirsin, iki döngü de ona uyar."]
+  ] },
+  { "id": "B4-05", "sentences": [
+    ["dikkat", "Dikkat etmen gereken bir şey var: Sayaca değeri ne zaman verdiğin."],
+    ["yukari", "Program yukarıdan aşağıya çalışır ve sayaç başta sıfırdır."],
+    ["altinda", "\"Sayaç eşittir dört\" bloğu döngünün altında kalırsa, döngü çalışırken sayaç hâlâ sıfırdır."],
+    ["sifirKez", "Döngü sıfır kez döner, yani hiç çalışmaz!"],
+    ["sonra", "Dört değeri ancak döngü bittikten sonra gelir."],
+    ["kural", "Bu yüzden kural basit: Önce değer ver, sonra kullan."]
+  ] },
+  { "id": "B4-06", "sentences": [
+    ["tahmin", "Bir programın ne yapacağını, çalıştırmadan da tahmin edebilirsin."],
+    ["takip", "Sayacın değerini adım adım takip etmen yeter."],
+    ["yedi", "Bantta yedi oyuncak var."],
+    ["program", "Program şöyle: Sayaç eşittir dört, sonra sayaç kere tekrarla: al, A'ya gönder."],
+    ["dortKez", "Sayaç dört olduğu için döngü dört kez döner."],
+    ["sonuc", "Dört oyuncak A'ya gider, üç oyuncak bantta kalır."],
+    ["akis", "Akış şemasında değer vermeyi dikdörtgenin içine yazarız: \"sayaç eşittir dört\"."],
+    ["alt", "Döngü bu adımın altından başlar."]
+  ] },
+  { "id": "B4-07", "sentences": [
+    ["toparla", "Hadi toparlayalım."],
+    ["degisken", "Değişken, içinde bir değer saklayan kutudur."],
+    ["ad", "Bizimkinin adı sayaç."],
+    ["deger", "\"Sayaç eşittir\" bloğuyla ona değer verirsin."],
+    ["doner", "Döngü, sayacın değeri kadar döner."],
+    ["once", "Ve değer, kullanılmadan önce verilmelidir."]
+  ] },
+  { "id": "B4-08", "sentences": [
+    ["asamalar", "Bu odada seni iki aşama ve bir Usta Görevi bekliyor."],
+    ["birinci", "Birinci aşamada kutuya dört oyuncak koyacaksın."],
+    ["yaz", "\"Sayaç eşittir\" bloğunu programa koy ve ovale dört yaz."],
+    ["tekrar", "Sonra tekrarla bloğunu koy."],
+    ["surukle", "Döngüdeki boş ovale, oval \"sayaç\" bloğunu sürükle."],
+    ["olur", "Döngü artık \"sayaç kere tekrarla\" olur."],
+    ["kapanir", "İş bitince kutu kendiliğinden kapanır."],
+    ["ikinci", "İkinci aşamada altı oyuncak gelecek: üçü A'daki kutuya, üçü B'ye."],
+    ["birKez", "Sayıyı bir kez yaz, iki döngüde de sayacı kullan."],
+    ["usta", "Usta Görevinde dedenin sevkiyat programını düzelteceksin."],
+    ["kural", "Kural şu: İlk beş oyuncak A'daki kutuya, kalanlar B'ye gider."],
+    ["hata", "Programda iki hata var."],
+    ["ekleme", "Yine yeni blok ekleyemez, blok silemezsin."],
+    ["degistir", "Yalnızca blokların yerini ve ayarını değiştirirsin."],
+    ["adim", "Takılırsan Adım adım düğmesine bas ve döngü başlarken tabelada sayacın kaç olduğuna bak."],
+    ["kamyon", "Kutular dolunca kamyon kasabaya yola çıkacak."],
+    ["oda", "Paket ve Sevkiyat Odası seni bekliyor, baş mühendis."],
+    ["hadi", "Hadi makineye bir sayıyı aklında tutmayı öğretelim!"]
+  ] }
+]

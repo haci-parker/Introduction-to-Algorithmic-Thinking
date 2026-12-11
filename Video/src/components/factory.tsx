@@ -112,7 +112,9 @@ export type FactoryState = {
   paintColor?: ToyColor;
   highlight?: "belt" | "press" | "paint" | "boxes" | "scanner" | null;
   boxCounts?: Partial<Record<"A" | "B" | "C", number>>;
-  room?: "mold" | "quality" | "serial"; // quality: damga makinesi + tarayıcı; serial: kalıp presi + tarayıcı + hazne
+  room?: "mold" | "quality" | "serial" | "pack"; // quality: damga + tarayıcı; serial: + hazne; pack: A'da karton + sayaç tabelası
+  counter?: number | string | null; // pack: tabeladaki sayaç değeri
+  lid?: number; // pack: 0 açık karton → 1 kapalı
   hopper?: boolean; // bandın başında malzeme haznesi (Bölüm 3)
   scan?: number; // 0-1, tarayıcının ışını
   scanResult?: "yes" | "no" | "?" | null; // tarayıcının üstünde yanan cevap
@@ -132,6 +134,8 @@ export const Factory: React.FC<FactoryState & { style?: React.CSSProperties }> =
   scan = 0,
   scanResult = null,
   hopper,
+  counter = null,
+  lid = 0,
 }) => {
   const frame = useCurrentFrame();
   const shift = beltRunning ? (frame * 4) % 60 : 0;
@@ -203,7 +207,7 @@ export const Factory: React.FC<FactoryState & { style?: React.CSSProperties }> =
         </g>
 
         {/* Tarayıcı: tavandan inen kolda kamera, masadaki oyuncağa çapraz bakar */}
-        {room !== "mold" && (
+        {(room === "quality" || room === "serial") && (
           <g style={hl("scanner")}>
             {scan > 0 && (
               <path d={`M986 214 L${FX.pressX + 20} ${FX.tableY - 4} L${FX.paintX + 40} ${FX.tableY - 4} Z`} fill="#9FD6F0" opacity={0.45 * scan} />
@@ -232,6 +236,7 @@ export const Factory: React.FC<FactoryState & { style?: React.CSSProperties }> =
         <g style={hl("boxes")}>
           {(["A", "B", "C"] as const).map((k) => {
             const x = FX.boxes[k];
+            if (room === "pack" && k === "A") return null;
             return (
               <g key={k}>
                 <path d={`M${x - 70} 400 L${x + 70} 400 L${x + 60} 500 L${x - 60} 500 Z`} fill={C.wood} {...s} />
@@ -243,7 +248,39 @@ export const Factory: React.FC<FactoryState & { style?: React.CSSProperties }> =
           })}
         </g>
 
+        {/* Paket kutusu (Bölüm 4): A'nın yerinde açık karton, kapakları kapanır */}
+        {room === "pack" && (
+          <g>
+            <path d={`M${FX.boxes.A - 72} 392 L${FX.boxes.A + 72} 392 L${FX.boxes.A + 66} 500 L${FX.boxes.A - 66} 500 Z`} fill="#C9965A" {...s} />
+            <text x={FX.boxes.A} y={478} textAnchor="middle" fontFamily={F.title} fontSize={44} fill="#8A5E2E">
+              A
+            </text>
+          </g>
+        )}
+
         {children}
+
+        {room === "pack" && (
+          <g>
+            {/* Kapaklar: açıkken dışa yatık, kapanınca üstte birleşir */}
+            <g transform={`rotate(${-130 * (1 - lid)} ${FX.boxes.A - 72} 392)`}>
+              <rect x={FX.boxes.A - 72} y={384} width={72} height={16} rx={4} fill="#B7834A" {...s} strokeWidth={4} />
+            </g>
+            <g transform={`rotate(${130 * (1 - lid)} ${FX.boxes.A + 72} 392)`}>
+              <rect x={FX.boxes.A} y={384} width={72} height={16} rx={4} fill="#B7834A" {...s} strokeWidth={4} />
+            </g>
+            {lid > 0.95 && <rect x={FX.boxes.A - 14} y={380} width={28} height={40} fill="#E8C98A" opacity={0.9} />}
+            {counter !== null && (
+              <g transform={`translate(${FX.boxes.A} 300)`}>
+                <line x1={0} y1={40} x2={0} y2={84} stroke="#8A8F96" strokeWidth={8} />
+                <rect x={-104} y={-40} width={208} height={80} rx={18} fill={C.navy} {...s} />
+                <text y={16} textAnchor="middle" fontFamily={F.body} fontWeight={900} fontSize={40} fill="#fff">
+                  Sayaç: {counter}
+                </text>
+              </g>
+            )}
+          </g>
+        )}
 
         {/* Kutuların ön kenarı oyuncağın önünde kalsın */}
         {(["A", "B", "C"] as const).map((k) => (
