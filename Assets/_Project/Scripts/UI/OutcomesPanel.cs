@@ -5,6 +5,7 @@ using UnityEngine.UIElements;
 /// <summary>
 /// "Kazanımlar" paneli: kursun genel amacı ve her bölümün kazanımları (ChapterData.outcomes).
 /// Puanlama paneliyle aynı görünüm (TaskScreen.uss'teki rubric-* sınıfları).
+/// Her kazanımın altında kursun neresinde çalışıldığı küçük etiketlerle yazılır (Video, Aşama, Usta Görevi, Test).
 /// Kök, ".root" sınıflı öğe olmalı ki stiller uygulansın.
 /// </summary>
 public static class OutcomesPanel
@@ -12,6 +13,40 @@ public static class OutcomesPanel
     public const string CourseGoal =
         "Bir problemi adımlara bölersin. Sıra, koşul, döngü ve değişken kullanarak algoritma tasarlar, " +
         "algoritmadaki hataları ayıklarsın.";
+
+    // Bölüm id → her kazanım için (ChapterData.outcomes ile aynı sırada) geçtiği yerler.
+    // Kazanımlar ya da görevler değişirse burası da güncellenmeli (Docs/GameDesign.md "Kazanımlar").
+    static readonly Dictionary<string, string[][]> Places = new()
+    {
+        ["1"] = new[]
+        {
+            new[] { "Video", "Test 1. soru" },
+            new[] { "Video", "Aşama 2", "Test 2. soru" },
+            new[] { "Aşama 1", "Aşama 2", "Test 3. soru" },
+            new[] { "Usta Görevi", "Test 4. soru" },
+        },
+        ["2"] = new[]
+        {
+            new[] { "Video", "Test 1. soru" },
+            new[] { "Video", "Aşama 1" },
+            new[] { "Aşama 2", "Aşama 3", "Test 2. soru", "Test 3. soru" },
+            new[] { "Usta Görevi", "Test 4. soru" },
+        },
+        ["3"] = new[]
+        {
+            new[] { "Video", "Aşama 1", "Test 1. soru" },
+            new[] { "Aşama 1", "Aşama 2", "Test 2. soru", "Test 3. soru", "Test 4. soru" },
+            new[] { "Usta Görevi" },
+            new[] { "Aşama 1" },
+        },
+        ["4"] = new[]
+        {
+            new[] { "Video", "Test 1. soru" },
+            new[] { "Aşama 1" },
+            new[] { "Aşama 1", "Aşama 2", "Test 2. soru" },
+            new[] { "Usta Görevi", "Test 3. soru", "Test 4. soru" },
+        },
+    };
 
     public static VisualElement Show(VisualElement root, IList<ChapterData> chapters, Action onClose = null)
     {
@@ -46,8 +81,10 @@ public static class OutcomesPanel
             for (int i = 0; i < c.outcomes.Count; i++)
             {
                 Label line = Text((i + 1) + ". " + c.outcomes[i], "rubric-line");
-                line.style.marginBottom = 3;
+                line.style.marginBottom = 2;
                 scroll.Add(line);
+                if (Places.TryGetValue(c.id ?? "", out string[][] places) && i < places.Length)
+                    scroll.Add(PlaceChips(places[i]));
             }
         }
 
@@ -58,6 +95,23 @@ public static class OutcomesPanel
 
         root.Add(overlay);
         return overlay;
+    }
+
+    // "Nerede:" + küçük etiketler. Usta Görevi ve Test kendi renginde.
+    static VisualElement PlaceChips(string[] places)
+    {
+        var row = new VisualElement();
+        row.AddToClassList("outcome-places");
+        row.Add(Text("Nerede:", "outcome-places-label"));
+        foreach (string p in places)
+        {
+            Label chip = Text(p, "outcome-chip");
+            if (p.StartsWith("Usta")) chip.AddToClassList("usta");
+            else if (p.StartsWith("Test")) chip.AddToClassList("test");
+            else if (p == "Video") chip.AddToClassList("video");
+            row.Add(chip);
+        }
+        return row;
     }
 
     static Label Text(string text, string cls)

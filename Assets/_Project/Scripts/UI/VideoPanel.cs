@@ -1,21 +1,22 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.Video;
 
 /// <summary>
-/// Bölüm videosunun oynatıcısı. Videolar henüz hazır değil: siyah ekran, oynat simgesi ve
-/// "yakında" notu görünür, hiçbir şey oynamaz. Video gelince VideoPlayer + RenderTexture buraya bağlanır.
+/// Bölüm videosunun oynatıcısı. Video StreamingAssets/Videos altından URL ile oynar (WebGL'de de çalışır).
+/// VideoPlayer bir RenderTexture'a çizer, UI Toolkit o dokuyu ekranda gösterir.
+/// Ekrana tıklamak oynat / duraklat, çubuğa tıklamak o noktaya atlar. Dosya yoksa "yakında" notu görünür.
 /// Kök, ".root" sınıflı öğe olmalı ki stiller uygulansın (Hub.uss "video-*").
 /// </summary>
 public static class VideoPanel
 {
-    public static VisualElement Show(VisualElement root, string title)
+    public static VisualElement Show(VisualElement root, string title, string file)
     {
         var overlay = new VisualElement();
         overlay.AddToClassList("rubric-overlay");
         var box = new VisualElement();
         box.AddToClassList("video-box");
         overlay.Add(box);
-        overlay.RegisterCallback<ClickEvent>(e => { if (e.target == overlay) overlay.RemoveFromHierarchy(); });
 
         var t = new Label("Video · " + title);
         t.AddToClassList("video-title");
@@ -23,12 +24,18 @@ public static class VideoPanel
 
         var screen = new VisualElement();
         screen.AddToClassList("video-screen");
+        var image = new VisualElement();
+        image.AddToClassList("video-image");
+        image.pickingMode = PickingMode.Ignore;
+        screen.Add(image);
         var play = new VisualElement();
         play.AddToClassList("video-play");
+        play.pickingMode = PickingMode.Ignore;
         play.generateVisualContent += DrawPlay;
         screen.Add(play);
-        var note = new Label("Bu bölümün videosu yakında burada olacak.");
+        var note = new Label("Video yükleniyor...");
         note.AddToClassList("video-note");
+        note.pickingMode = PickingMode.Ignore;
         screen.Add(note);
         box.Add(screen);
 
@@ -39,18 +46,92 @@ public static class VideoPanel
         bar.Add(time0);
         var track = new VisualElement();
         track.AddToClassList("video-track");
+        var fill = new VisualElement();
+        fill.AddToClassList("video-fill");
+        fill.pickingMode = PickingMode.Ignore;
+        track.Add(fill);
         bar.Add(track);
         var time1 = new Label("--:--");
         time1.AddToClassList("video-time");
         bar.Add(time1);
-        var close = new Button(() => overlay.RemoveFromHierarchy()) { text = "Kapat" };
+        box.Add(bar);
+
+        // Oynatıcı: sahnede görünmeyen bir nesne; panel kapanınca silinir.
+        var go = new GameObject("VideoPanelPlayer");
+        var rt = new RenderTexture(1920, 1080, 0);
+        var vp = go.AddComponent<VideoPlayer>();
+        vp.playOnAwake = false;
+        vp.source = VideoSource.Url;
+        vp.url = Application.streamingAssetsPath + "/Videos/" + file;
+        vp.renderMode = VideoRenderMode.RenderTexture;
+        vp.targetTexture = rt;
+        vp.audioOutputMode = VideoAudioOutputMode.Direct;
+        vp.aspectRatio = VideoAspectRatio.FitInside;
+        bool failed = string.IsNullOrEmpty(file);
+        vp.errorReceived += (_, msg) =>
+        {
+            failed = true;
+            note.text = "Bu bölümün videosu yakında burada olacak.";
+            play.style.display = DisplayStyle.Flex;
+            Debug.LogWarning("Video açılamadı: " + msg);
+        };
+        vp.prepareCompleted += p =>
+        {
+            note.style.display = DisplayStyle.None;
+            image.style.backgroundImage = Background.FromRenderTexture(rt);
+            time1.text = Clock(p.length);
+            p.Play();
+        };
+        if (failed) note.text = "Bu bölümün videosu yakında burada olacak.";
+        else vp.Prepare();
+
+        void Close()
+        {
+            if (go != null) Object.Destroy(go);
+            rt.Release();
+            Object.Destroy(rt);
+            overlay.RemoveFromHierarchy();
+        }
+
+        var close = new Button(Close) { text = "Kapat" };
         close.AddToClassList("btn");
         close.AddToClassList("rubric-close");
         bar.Add(close);
-        box.Add(bar);
+        overlay.RegisterCallback<ClickEvent>(e => { if (e.target == overlay) Close(); });
+
+        // Ekrana tıkla: oynat / duraklat.
+        screen.RegisterCallback<ClickEvent>(_ =>
+        {
+            if (failed || !vp.isPrepared) return;
+            if (vp.isPlaying) vp.Pause();
+            else vp.Play();
+        });
+        // Çubuğa tıkla: o noktaya atla.
+        track.RegisterCallback<PointerDownEvent>(e =>
+        {
+            if (failed || !vp.isPrepared || !vp.canSetTime || track.resolvedStyle.width <= 0f) return;
+            float f = Mathf.Clamp01(e.localPosition.x / track.resolvedStyle.width);
+            vp.time = f * vp.length;
+        });
+
+        // Süre, çubuk ve oynat simgesi.
+        overlay.schedule.Execute(() =>
+        {
+            if (failed || go == null || !vp.isPrepared) return;
+            double len = vp.length > 0 ? vp.length : 1;
+            time0.text = Clock(vp.time);
+            fill.style.width = Length.Percent((float)(vp.time / len) * 100f);
+            play.style.display = vp.isPlaying ? DisplayStyle.None : DisplayStyle.Flex;
+        }).Every(100);
 
         root.Add(overlay);
         return overlay;
+    }
+
+    static string Clock(double sec)
+    {
+        int s = Mathf.Max(0, Mathf.FloorToInt((float)sec));
+        return (s / 60) + ":" + (s % 60).ToString("00");
     }
 
     // Oynat üçgeni (fontta ▶ olmayabilir).

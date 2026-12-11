@@ -210,7 +210,7 @@ public class HubScreen : MonoBehaviour
         if (busy || SceneTransition.Busy) return;
         if (target == VideoTarget)
         {
-            VideoPanel.Show(uiRoot, chapters[chapter].chapterName + " · " + chapters[chapter].topic);
+            VideoPanel.Show(uiRoot, chapters[chapter].chapterName + " · " + chapters[chapter].topic, chapters[chapter].videoFile);
             return;
         }
         // Sıradaki adım: yeşil düğmeyle aynı (Task ilk bitmemiş aşamayı açar).

@@ -1,0 +1,32 @@
+Merhaba baş mühendis! Burası Çarkçı Oyuncak Fabrikası. Makineler sağlam, bant yerinde, boya hazır. Ama hiçbiri çalışmıyor. Çünkü makinelerin programları silinmiş. Yani makineler ne yapacaklarını bilmiyorlar.
+İşte bu görev senin. Ama önce makinelere nasıl talimat verildiğini öğrenelim.
+
+Şimdi bir soru. Bir arkadaşın daha önce hiç tost yapmamış. Ona tost yapmayı nasıl anlatırsın?
+Muhtemelen adım adım anlatırsın. Önce makineyi açarsın, sonra ekmeği alırsın, sonra peyniri koyarsın. Tebrikler, az önce bir algoritma yazdın!
+Algoritma, bir işi yapmak için sırayla izlenen adımlardır. Aslında her gün algoritmalar kullanıyorsun. Dişlerini fırçalarken, ayakkabını bağlarken, hatta okula giderken bile adımları belli bir sırayla yaparsın.
+Bilgisayarlar ve makineler de algoritmalarla çalışır. Ama bir farkla: Onlar sadece söyleneni yapar. Bir adımı unutursan, o adımı asla kendileri tamamlamaz.
+
+Her algoritmanın bir başı ve bir sonu vardır. Başta elimizde olanlara girdi diyoruz. Tost için girdiler ekmek ve peynir. Sonunda elde ettiğimiz şeye de çıktı diyoruz. Burada çıktı, sıcacık bir tost.
+Fabrikamızda da aynısı geçerli. Girdi, beyaz bir ham plastik. Çıktı ise kutuya giden bir oyuncak. Aradaki her şey, bizim yazacağımız algoritma.
+
+"Oyuncak yap" demek, bir makine için çok büyük bir talimat. Makine bunu anlamaz. Ona ne yapacağını tek tek ve açıkça söylememiz gerekir. Bu yüzden büyük işi küçük adımlara bölüyoruz.
+Her program Başla bloğuyla başlar. Başla olmadan makine hiç çalışmaz. Sonra bant üzerindeki sıradaki malzemeyi al. Sonra kalıba dök, mesela araba yap. Sonra boya. En son da doğru kutuya gönder. Bantta üç malzeme varsa, bu adımları her biri için yeniden yazarsın.
+Gördün mü? Her adım küçük ve net. Her blok yalnızca tek bir iş yapıyor. Bu yüzden makine hiçbir adımda şaşırmıyor ve artık ne yapacağını biliyor.
+
+Peki adımların sırası değişirse ne olur? Tostu pişirip çıkardıktan sonra peyniri koymaya çalıştığını düşün. Peynir eriyecek mi? Hayır! Adımlar aynı, ama sıra yanlış olunca sonuç da yanlış olur.
+Fabrikada da öyle. Henüz kalıba dökülmemiş bir şeyi boyayamazsın. Ya da oyuncağı kalıba dökmeden kutuya gönderdiğini düşün. Kutuya oyuncak yerine şekilsiz bir ham plastik gider.
+Bu yüzden algoritma yazarken kendimize hep şunu soracağız: Bu adım, doğru yerde mi?
+
+Algoritmaları yazının yanında şekillerle de gösterebiliriz. Buna akış şeması diyoruz. Her şeklin bir anlamı var.
+Oval şekil başlangıcı ve bitişi gösterir. Her akış şeması "Başla" ile başlar, "Bitir" ile biter. Ama programında Bitir bloğu yok. Program son blokta kendiliğinden biter.
+Paralelkenar girdi ya da çıktıyı gösterir. Ekmek ve peyniri almak bir girdi.
+Dikdörtgen bir işlemi, yani yapılacak bir işi gösterir.
+Oklar da hangi adımdan sonra hangisinin geleceğini gösterir.
+Şimdi şemayı yukarıdan aşağıya, okları takip ederek okuyalım. Başla. Ekmek ve peyniri al. Peyniri koy. Makineye yerleştir. Pişir. Bitir. İşte tost algoritmamız!
+Bir şekil daha var: Bu eşkenar dörtgen. O, karar vermek için. Onu bir sonraki odada, Kalite Odası'nda kullanacağız.
+Fabrikada bazen sana bir akış şeması verilecek. Bloklarını ona bakarak dizeceksin.
+
+Hadi toparlayalım. Algoritma, bir işi yapmak için sırayla izlenen adımlardır. Her algoritmanın bir girdisi ve bir çıktısı vardır. Büyük bir işi küçük adımlara böleriz. Ve adımların sırası çok önemlidir. Bu dört fikir, fabrikanın bütün odalarında işine yarayacak.
+
+Bu odada seni iki aşama ve bir Usta Görevi bekliyor. Usta Görevinde, Defne'nin dedesinden kalan bozuk bir programı akış şemasına bakarak düzelteceksin. Usta Görevinde yeni blok ekleyemez, blok silemezsin. Yalnızca blokların yerini ve ayarını değiştirirsin. Takılırsan Adım adım düğmesine bas. Program blok blok çalışır, hatanın nerede olduğunu görürsün.
+Kalıp ve Boya Odası seni bekliyor, baş mühendis. Hadi ilk algoritmanı yazalım!

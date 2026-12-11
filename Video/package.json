@@ -1,0 +1,23 @@
+{
+  "name": "bant-ustasi-video",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Bant Ustası bölüm videoları (Remotion)",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render",
+    "still": "remotion still",
+    "browser": "remotion browser ensure && rm -rf ~/.cache/bant-ustasi/chrome && mkdir -p ~/.cache/bant-ustasi && cp -R \"$(dirname \"$(find node_modules/.remotion -name chrome-headless-shell -type f)\")\" ~/.cache/bant-ustasi/chrome"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/install-whisper-cpp": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
+  }
+}

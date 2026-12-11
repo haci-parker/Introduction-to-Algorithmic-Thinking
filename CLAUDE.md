@@ -13,6 +13,7 @@ Ayrıntılar `Docs/` klasöründe. Bir işe başlamadan önce ilgili dokümanı 
 | `Docs/UI.md` | Ekranlar, akış, görev ekranı yerleşimi, adım adım modu, Defne'nin tepkileri |
 | `Docs/VisualDirection.md` | Cozy minyatür maket görünümü, ışık, palet, WebGL kısıtları |
 | `Docs/TechnicalDesign.md` | Sahneler, klasörler, scriptler, veri yapısı, yapım katmanları ve şu anki durum |
+| `Docs/Videos/` | Bölüm videolarının metinleri (seslendirme + ekran notları), anlatıcı Berkay |
 | `Docs/References/` | Görsel referanslar (ör. `cozy-workshop.png`) |
 
 ## Teknik özet
@@ -20,6 +21,7 @@ Ayrıntılar `Docs/` klasöründe. Bir işe başlamadan önce ilgili dokümanı 
 - Yeni Input System (`activeInputHandler: 1`); `UnityEngine.Input` kullanma, `UnityEngine.InputSystem` kullan.
 - İki sahne: `Hub` (ana ekran, fabrika maketi) ve `Task` (fabrika, bütün görevler). Görevler veriyle (`LevelData`) yüklenir; her görev için ayrı sahne yok.
 - Kendi kodumuz `Assets/_Project/` altında; üçüncü parti `Assets/ThirdParty/` altında.
+- Bölüm videoları `Video/` altında, Remotion (React) ile kodla üretilir; ayrıntı `Video/README.md`.
 
 ## Çalışma kuralları
 - Kullanıcıyla **Türkçe** konuş. Oyundaki bütün metinler Türkçe ve 6. sınıf öğrencisinin anlayacağı sadelikte.

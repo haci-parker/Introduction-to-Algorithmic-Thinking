@@ -1,0 +1,27 @@
+Tekrar merhaba baş mühendis! Kalıp ve Boya Odası artık çalışıyor. Oyuncaklar bantla yeni bir odaya geliyor: Kalite Odası. Buradaki tarayıcı her oyuncağa bakabiliyor. Rengini, türünü, bozuk olup olmadığını görüyor. Ama neye göre karar vereceğini bilmiyor. Üstelik oyuncaklar her seferinde karışık sırayla geliyor. O zaman makineye sırayı değil, nasıl karar vereceğini öğretmeliyiz.
+
+Sabah evden çıkmadan önce pencereden bakarsın. Yağmur yağıyorsa şemsiyeni alırsın. Yağmıyorsa almazsın. İşte az önce bir koşula göre karar verdin!
+Koşul, cevabı evet ya da hayır olan bir sorudur. Yağmur yağıyor mu? Evet ya da hayır. Cevaba göre farklı bir şey yaparız.
+
+Programda koşulu "eğer" bloğuyla yazarız. Bu bloğun iki ağzı var. Cevap evet ise üstteki bloklar çalışır. Cevap hayır ise "değilse" kısmındaki bloklar çalışır.
+Fabrikada şöyle: Eğer oyuncak kırmızı ise, A kutusuna gönder. Değilse, B kutusuna gönder. Tarayıcı oyuncağa bakar, cevap evet ise yeşil bir tik yanar, hayır ise bir çarpı.
+Oyuncakların sırası her seferinde değiştiği için, her oyuncağı alınca ona ayrı ayrı soru sorarız. Böylece program, hangi sırayla gelirse gelsin doğru çalışır.
+
+Bazen tek bir soru yetmez. Mesela annen şöyle diyor: Ödevin bittiyse ve hava güzelse parka gidebilirsin. Ödevin bitti ama yağmur yağıyor. Parka gidebilir misin? Hayır! "Ve" dediğimizde iki cevabın da evet olması gerekir.
+Fabrikada: Eğer oyuncak kırmızı ve araba ise, A kutusuna gönder. Kırmızı top A'ya gider mi? Hayır, çünkü top araba değil. Mavi araba da gitmez, çünkü kırmızı değil. A'ya yalnızca kırmızı arabalar gider.
+
+Şimdi "ve" yerine "veya" diyelim. Cumartesi veya pazar ise okul yok. Bugün cumartesi, okul var mı? Yok! "Veya" dediğimizde bir cevabın evet olması yeter.
+Aynı oyuncaklarla deneyelim: Eğer oyuncak kırmızı veya araba ise, A kutusuna gönder. Bu sefer kırmızı araba da, kırmızı top da, mavi araba da A'ya gider.
+Gördün mü? "Ve" ile A kutusuna bir oyuncak gitti, "veya" ile üç. Tek bir kelime sonucu tamamen değiştirdi.
+
+Bir şey daha var: Soruları hangi sırayla sorduğun da önemli. Bozuk bir kırmızı araba geldiğini düşün. Program önce "Kırmızı ve araba mı?" diye sorarsa cevap evet olur. Bozuk araba A kutusuna, yani müşteriye gider!
+Program soruları yukarıdan aşağıya sorar. Önce "Bozuk mu?" diye sorarsan, bozuk araba hemen C kutusuna gider ve diğer sorulara hiç sıra gelmez. Bu yüzden en önemli soru en başa gelmeli.
+
+İlk odada bir şekil görmüştük, hatırladın mı? Eşkenar dörtgen. Akış şemasında soru bu şeklin içine yazılır. Ondan iki ok çıkar: biri evet, biri hayır. Hangi oku izleyeceğini cevap belirler.
+
+Hadi toparlayalım. Koşul, cevabı evet ya da hayır olan bir sorudur. Eğer bloğu cevaba göre farklı bloklar çalıştırır. "Ve" ile iki cevap da evet olmalı, "veya" ile biri yeter. Ve soruların sırası sonucu değiştirir.
+
+Bu odada seni üç aşama ve bir Usta Görevi bekliyor. Birinci aşamada kırmızıları A'ya, yeşilleri B'ye ayıracaksın. İkinci aşamada "ve" ile, üçüncü aşamada aynı oyuncaklarla "veya" ile çalışacaksın.
+Eğer bloğunu programa koyunca soru boş gelir. "Soru seç" yazan yere basıp soruyu sen seçersin. İki soruyu birleştirmek için bloğun ortasındaki "ve veya" düğmesine basıp birini seçersin. O zaman ikinci soru da belirir.
+Usta Görevinde dedenin kalite programını düzelteceksin. Kural şu: Bozuklar C'ye gider. Boyasızlar kırmızıya boyanır, damgalanır, A'ya gider. Kalanlar damgalanıp B'ye gider. Programda iki hata var. Yine yeni blok ekleyemez, blok silemezsin. Blokların yerini ve ayarını değiştirirsin. Takılırsan Adım adım düğmesine bas ve tarayıcının hangi soruya ne cevap verdiğini izle.
+Kalite Odası seni bekliyor, baş mühendis. Hadi makineye karar vermeyi öğretelim!

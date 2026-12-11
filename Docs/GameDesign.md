@@ -208,6 +208,15 @@ Kazanımlar oyuna (oyuncak, fabrika) bağlı değil, genel ifadelerle yazıldı.
 - **Bölüm 3 · Döngüler:** Bir algoritmada tekrar eden adımları fark eder · Belirli sayıda tekrar eden ve bir koşul sağlanana kadar tekrar eden döngüleri kullanır · Döngü ile koşulu bir arada kullanır · Döngülü ve döngüsüz çözümleri uzunluk ve okunabilirlik açısından karşılaştırır.
 - **Bölüm 4 · Değişkenler:** Değişkenin bir değeri saklamak için kullanıldığını açıklar · Bir değişkene değer atar · Bir değişkeni döngünün tekrar sayısını belirlemek için kullanır · Bir algoritmada değişkenin değerini adım adım izler ve sonucu tahmin eder.
 
+**Kazanımın geçtiği yer** (Hub'daki Kazanımlar panelinde her kazanımın altında etiket olarak görünür; veri `OutcomesPanel.Places`):
+
+| Kazanım | Bölüm 1 | Bölüm 2 | Bölüm 3 | Bölüm 4 |
+| --- | --- | --- | --- | --- |
+| 1 | Video · Test 1 | Video · Test 1 | Video · Aşama 1 · Test 1 | Video · Test 1 |
+| 2 | Video · Aşama 2 · Test 2 | Video · Aşama 1 | Aşama 1-2 · Test 2, 3, 4 | Aşama 1 |
+| 3 | Aşama 1-2 · Test 3 | Aşama 2-3 · Test 2, 3 | Usta Görevi | Aşama 1-2 · Test 2 |
+| 4 | Usta Görevi · Test 4 | Usta Görevi · Test 4 | Aşama 1 | Usta Görevi · Test 3, 4 |
+
 ## Ders yönergesiyle ilişki
 - **Yöntemler (3):** Doğrudan anlatım (videolar) · Simülasyon ve rol oynama (fabrika, baş mühendis rolü) · Problem tabanlı öğrenme (iş kartları, Usta Görevleri).
 - **Fırsat eşitliği:** Kurulumsuz WebGL ve masaüstü sürüm, altyazılı videolar ve PDF özet, renk körü desteği (semboller), kaldığı yerden devam, oyun içi SSS.
