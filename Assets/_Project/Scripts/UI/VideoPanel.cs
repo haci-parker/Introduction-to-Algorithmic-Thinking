@@ -8,11 +8,15 @@ using UnityEngine.Video;
 /// Ekrana tıklamak oynat / duraklat, çubuğa tıklamak o noktaya atlar. Dosya yoksa "yakında" notu görünür.
 /// Sarma kuralı: geri sarmak her zaman serbest; ileri sarmak yalnızca daha önce izlenen en ileri noktaya kadar.
 /// İlk kez izleyen ileri saramaz. İzlenen nokta SaveSystem'e ("video/" + dosya) yazılır, sayfa yenilenince kaybolmaz.
+/// Video sonuna kadar izlenince kayıt "completed" olur; Hub'daki Video adımı ancak o zaman tamamlanır.
+/// "Tam ekran" düğmesi oynatıcıyı bütün ekrana yayar (WebGL'de tarayıcıyı da tam ekrana alır).
 /// Kök, ".root" sınıflı öğe olmalı ki stiller uygulansın (Hub.uss "video-*").
 /// </summary>
 public static class VideoPanel
 {
-    public static VisualElement Show(VisualElement root, string title, string file)
+    public static string SaveId(string file) => "video/" + file;
+
+    public static VisualElement Show(VisualElement root, string title, string file, System.Action onClosed = null)
     {
         var overlay = new VisualElement();
         overlay.AddToClassList("rubric-overlay");
@@ -74,7 +78,7 @@ public static class VideoPanel
         vp.audioOutputMode = VideoAudioOutputMode.Direct;
         vp.aspectRatio = VideoAspectRatio.FitInside;
         bool failed = string.IsNullOrEmpty(file);
-        LevelProgress progress = failed ? null : SaveSystem.Get("video/" + file);
+        LevelProgress progress = failed ? null : SaveSystem.Get(SaveId(file));
         float savedAt = progress != null ? progress.videoWatched : 0f;
 
         // İzlenen en ileri noktayı güncelle; 5 saniyede bir ve kapanırken kaydet.
@@ -82,6 +86,12 @@ public static class VideoPanel
         {
             if (progress == null) return;
             progress.videoWatched = Mathf.Max(progress.videoWatched, (float)t);
+            // Sonuna kadar izlendi (son 1,5 saniye sayılmaz): Video adımı tamam.
+            if (!progress.completed && vp.length > 0 && progress.videoWatched >= vp.length - 1.5)
+            {
+                progress.completed = true;
+                force = true;
+            }
             if (force || progress.videoWatched - savedAt >= 5f)
             {
                 savedAt = progress.videoWatched;
@@ -91,6 +101,12 @@ public static class VideoPanel
         vp.errorReceived += (_, msg) =>
         {
             failed = true;
+            // Video açılamazsa öğrenci takılmasın: adım tamam sayılır.
+            if (progress != null && !progress.completed)
+            {
+                progress.completed = true;
+                SaveSystem.Save();
+            }
             note.text = "Bu bölümün videosu yakında burada olacak.";
             play.style.display = DisplayStyle.Flex;
             Debug.LogWarning("Video açılamadı: " + msg);
@@ -106,14 +122,32 @@ public static class VideoPanel
         if (failed) note.text = "Bu bölümün videosu yakında burada olacak.";
         else vp.Prepare();
 
+        bool full = false;
+        Button fullBtn = null;
+        void SetFull(bool on)
+        {
+            full = on;
+            overlay.EnableInClassList("video-full", on);
+            if (fullBtn != null) fullBtn.text = on ? "Küçült" : "Tam ekran";
+            // WebGL: tarayıcı tam ekranı bir tıklamanın ardından açılır/kapanır.
+            if (Screen.fullScreen != on) Screen.fullScreen = on;
+        }
+
         void Close()
         {
+            if (full) SetFull(false);
             if (go != null && vp.isPrepared) Remember(vp.time, true);
             if (go != null) Object.Destroy(go);
             rt.Release();
             Object.Destroy(rt);
             overlay.RemoveFromHierarchy();
+            onClosed?.Invoke();
         }
+
+        fullBtn = new Button(() => SetFull(!full)) { text = "Tam ekran" };
+        fullBtn.AddToClassList("btn");
+        fullBtn.AddToClassList("video-full-btn");
+        bar.Add(fullBtn);
 
         var close = new Button(Close) { text = "Kapat" };
         close.AddToClassList("btn");

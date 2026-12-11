@@ -167,9 +167,10 @@ public class HubScreen : MonoBehaviour
         {
             bool cur = s == HubRoom.State.Next && !done && currentStep == null;
             if (cur) currentStep = name;
-            if (target != VideoTarget) anyDone |= done; // video hep tik: "Başla" yazısını bozmasın
+            anyDone |= done;
             // Kilit: odanın kendisi kilitliyse ya da adıma henüz gelinmediyse. Bitmiş ve sıradaki adım tıklanır.
-            bool locked = roomLocked || (!done && !cur);
+            // Video, oda açıksa hep izlenebilir; aşamalar sırayla açılır.
+            bool locked = roomLocked || (!done && !cur && target != VideoTarget);
             System.Action click = !locked ? () => OpenStep(i, target, name, done)
                 : roomLocked ? () => Say("Bu oda hâlâ karanlık. Önce " + chapters[current].roomName + " çalışmalı.")
                 : () => Say("Bu adım kilitli. Önce sıradaki adımı bitirelim.");
@@ -190,12 +191,13 @@ public class HubScreen : MonoBehaviour
 
     const int VideoTarget = -3;
 
-    // Video ekranı henüz yok: adım listede durur ve izlenmiş sayılır (her zaman tik).
-    // Video oynatıcı yapılınca izlenme kaydı SaveSystem'den okunacak.
+    // Video adımı, video sonuna kadar izlenince tamamlanır (VideoPanel kaydeder). Videosu olmayan bölümde tik.
     // target: VideoTarget, aşamanın sırası (0'dan) ya da GameFlow.QuizStage.
+    static bool VideoWatched(ChapterData c) => string.IsNullOrEmpty(c.videoFile) || SaveSystem.IsCompleted(VideoPanel.SaveId(c.videoFile));
+
     static IEnumerable<(string name, bool done, int target)> StepsOf(ChapterData c)
     {
-        yield return ("Video", true, VideoTarget);
+        yield return ("Video", VideoWatched(c), VideoTarget);
         for (int k = 0; k < c.levels.Count; k++)
         {
             LevelData l = c.levels[k];
@@ -210,13 +212,32 @@ public class HubScreen : MonoBehaviour
         if (busy || SceneTransition.Busy) return;
         if (target == VideoTarget)
         {
-            VideoPanel.Show(uiRoot, chapters[chapter].chapterName + " · " + chapters[chapter].topic, chapters[chapter].videoFile);
+            OpenVideo(chapter);
             return;
         }
         // Sıradaki adım: yeşil düğmeyle aynı (Task ilk bitmemiş aşamayı açar).
         GameFlow.RequestedStage = done ? target : -1;
         Say(done ? name + " tekrar açılıyor..." : "Hadi başlayalım!");
         StartCoroutine(Dive(chapter));
+    }
+
+    // Video oynatıcı; kapanınca adım listesi yenilenir (video bittiyse sıradaki aşama açılır).
+    void OpenVideo(int chapter)
+    {
+        ChapterData c = chapters[chapter];
+        bool before = VideoWatched(c);
+        VideoPanel.Show(uiRoot, c.chapterName + " · " + c.topic, c.videoFile, () =>
+        {
+            Select(selected, quiet: true);
+            if (!before && VideoWatched(c)) Say("Videoyu izledin! Şimdi sıra " + StageAfterVideo(c) + " aşamasında.");
+        });
+    }
+
+    static string StageAfterVideo(ChapterData c)
+    {
+        foreach (LevelData l in c.levels)
+            if (l != null) return l.isMaster ? "Usta Görevi" : l.stageName;
+        return "ilk";
     }
 
     VisualElement StepRow(string name, bool done, bool cur, bool locked, System.Action onClick)
@@ -410,6 +431,12 @@ public class HubScreen : MonoBehaviour
         if (StateOf(selected) == HubRoom.State.Locked)
         {
             Say("Bu oda hâlâ karanlık. Önce " + chapters[current].roomName + " çalışmalı.");
+            return;
+        }
+        // Önce video: izlenmediyse yeşil düğme videoyu açar.
+        if (StateOf(selected) == HubRoom.State.Next && !VideoWatched(chapters[selected]))
+        {
+            OpenVideo(selected);
             return;
         }
         GameFlow.RequestedStage = -1;
