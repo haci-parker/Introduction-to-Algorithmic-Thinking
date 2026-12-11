@@ -1,0 +1,91 @@
+[
+  { "id": "B3-01", "sentences": [
+    ["merhaba", "Hoş geldin baş mühendis!"],
+    ["kalite", "Kalite Odası artık çalışıyor."],
+    ["sirada", "Şimdi sırada Seri Üretim Odası var."],
+    ["siparis", "Kasabadan büyük siparişler gelmeye başladı."],
+    ["hazne", "Bandın başındaki hazne, malzemeleri banda tek tek bırakıyor."],
+    ["hatirla", "Hatırlıyor musun?"],
+    ["tekrar", "Kalite Odası'nda her oyuncak için aynı blokları tekrar tekrar yazdık."],
+    ["yuz", "Peki ya yüz oyuncak gelirse?"],
+    ["fikir", "Defne'nin aklına güzel bir fikir geldi: Makineye \"tekrarla\" diyebilsek?"]
+  ]},
+  { "id": "B3-02", "sentences": [
+    ["merdiven", "Merdiven çıkarken ne yaparsın?"],
+    ["bas1", "Bir basamak çıkarsın."],
+    ["bas2", "Sonra bir basamak daha."],
+    ["bas3", "Sonra bir basamak daha."],
+    ["ayni", "Hep aynı adım!"],
+    ["ayri", "Her basamağı ayrı ayrı söylemeyiz."],
+    ["tekrarla", "\"Bir basamak çık, bunu tekrarla\" deriz."],
+    ["tanim", "Bir işi tekrar tekrar yaptırmaya döngü diyoruz."],
+    ["yeniden", "Döngü, aynı adımları yeniden yazmadan tekrar çalıştırır."]
+  ]},
+  { "id": "B3-03", "sentences": [
+    ["alti", "Fabrikada şöyle bir iş düşün: Altı ham plastik geliyor."],
+    ["mavi", "Hepsi mavi top olup A kutusuna gidecek."],
+    ["dort", "Her biri için dört blok gerekiyor: al, kalıba dök, boya, gönder."],
+    ["yirmidort", "Döngü olmadan bu, yirmi dört blok eder!"],
+    ["icine", "Döngüyle ise bu dört bloğu \"tekrarla\" bloğunun içine koyarız."],
+    ["altiKez", "Kaç kez olacağını da seçeriz: altı kez."],
+    ["bukadar", "Hepsi bu kadar!"],
+    ["tur", "Döngünün her tekrarına bir tur deriz."],
+    ["sayac", "Program çalışırken döngünün yanında bir sayaç kaçıncı turda olduğunu gösterir: altıda bir, altıda iki, diye ilerler."],
+    ["durur", "Altıncı tur bitince döngü durur."]
+  ]},
+  { "id": "B3-04", "sentences": [
+    ["bilemeyiz", "Ama bazen kaç malzeme geleceğini önceden bilemeyiz."],
+    ["bugun", "Mesela bugün dört malzeme geliyor, yarın yedi."],
+    ["dortKez", "Programa \"dört kez\" yazarsan, yedi malzemeli günde üç malzeme bantta kalır."],
+    ["yediKez", "\"Yedi kez\" yazarsan, dört malzemeli günde bant biter ve makine \"alınacak malzeme kalmadı\" der."],
+    ["yeni", "Bunun için başka bir döngü var: \"Bant boşalana kadar tekrarla.\" Bu döngü sayı sormaz."],
+    ["doner", "Bantta malzeme oldukça döner, bant bitince durur."],
+    ["yemek", "Yemek yerken de böyle yaparsın."],
+    ["kasik", "Tabakta yemek bitene kadar bir kaşık daha alırsın."],
+    ["saymazsin", "Kaç kaşık olacağını önceden saymazsın."]
+  ]},
+  { "id": "B3-05", "sentences": [
+    ["hangisi", "Peki hangisini ne zaman kullanacağız?"],
+    ["biliyorsan", "Kaç kez olacağını biliyorsan, sayılı döngüyü kullan."],
+    ["bilmiyorsan", "Bilmiyorsan, bir şey olana kadar dönen döngüyü kullan."]
+  ]},
+  { "id": "B3-06", "sentences": [
+    ["birlestir", "Şimdi iki fikri birleştirelim."],
+    ["karisik", "Oyuncaklar bantta karışık geliyor."],
+    ["kural", "Bozuklar C'ye, kırmızılar A'ya, diğerleri B'ye gidecek."],
+    ["eger", "Döngünün içine bir \"eğer\" bloğu koyarız."],
+    ["herTur", "Böylece döngünün her turunda yeni bir oyuncak alınır ve ona yeniden soru sorulur."],
+    ["secer", "Döngü işi tekrar eder, koşul doğru kutuyu seçer."]
+  ]},
+  { "id": "B3-07", "sentences": [
+    ["dikkat", "Dikkat etmen gereken bir şey var: Hangi blok döngünün içinde, hangisi dışında?"],
+    ["disinda", "\"Al\" bloğu döngünün dışında kalırsa, makine yalnızca bir kez malzeme alır."],
+    ["azalmaz", "Sonraki turlarda masada yeni oyuncak olmaz ve bant hiç azalmaz."],
+    ["ok", "Akış şemasında döngüyü geri dönen bir okla gösteririz."],
+    ["okDoner", "Ok, tekrar edilecek ilk adıma, yani \"Al\" adımına döner."],
+    ["herTurda", "Böylece her turda yeni bir oyuncak alınır."]
+  ]},
+  { "id": "B3-08", "sentences": [
+    ["toparla", "Hadi toparlayalım."],
+    ["dongu", "Döngü, aynı adımları tekrar tekrar çalıştırır."],
+    ["kez", "Sayıyı biliyorsan \"kez tekrarla\", bilmiyorsan \"bant boşalana kadar tekrarla\" kullanırsın."],
+    ["kosul", "Döngünün içine koşul koyarak her tura ayrı karar verdirebilirsin."],
+    ["icinde", "Ve tekrar edilecek her blok döngünün içinde olmalı."]
+  ]},
+  { "id": "B3-09", "sentences": [
+    ["asamalar", "Bu odada seni iki aşama ve bir Usta Görevi bekliyor."],
+    ["birinci", "Birinci aşamada altı mavi top yapacaksın."],
+    ["dugme", "Tekrarla bloğunu programa koyunca kaç kez döneceğini üstündeki düğmeden seçersin."],
+    ["ikinci", "İkinci aşamada iki sipariş gelecek: önce dört, sonra yedi malzeme."],
+    ["siparis", "Programın her çalışmasına sipariş diyoruz, tur ile karışmasın."],
+    ["ayniProgram", "Aynı program iki siparişte de doğru çalışmalı."],
+    ["usta", "Usta Görevinde dedenin programını düzelteceksin."],
+    ["kural", "Kural şu: Bozuklar C'ye, kırmızılar A'ya, diğerleri B'ye gider."],
+    ["hata", "Programda iki hata var."],
+    ["ekleme", "Yine yeni blok ekleyemez, blok silemezsin."],
+    ["degistir", "Yalnızca blokların yerini ve ayarını değiştirirsin."],
+    ["adim", "Takılırsan Adım adım düğmesine bas ve döngünün her turunda masaya yeni oyuncak gelip gelmediğine bak."],
+    ["oda", "Seri Üretim Odası seni bekliyor, baş mühendis."],
+    ["hadi", "Hadi makineye tekrar etmeyi öğretelim!"]
+  ]}
+]

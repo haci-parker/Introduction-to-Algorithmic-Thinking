@@ -157,3 +157,84 @@ export const IfBlock: React.FC<{
     </div>
   );
 };
+
+// ---- Döngü blokları (Bölüm 3): "6 kez tekrarla" ve "Bant boşalana kadar tekrarla" ----
+// count: sayı çipi (null → "( )" boş çip). counter: yanındaki tur sayacı ("3 / 6" ya da "3. tur").
+export const LoopBlock: React.FC<{
+  label?: string; // verilirse sayı çipi yerine düz yazı (ör. "Bant boşalana kadar tekrarla")
+  count?: number | null;
+  countGlow?: number;
+  children?: React.ReactNode;
+  width?: number;
+  counter?: string | null;
+  state?: "normal" | "running" | "error";
+  glowBody?: number;
+}> = ({ label, count = 6, countGlow = 0, children, width = 560, counter, state = "normal", glowBody = 0 }) => {
+  const fill = state === "running" ? "#FFC42E" : state === "error" ? "#784032" : "#CE803C";
+  const text = state === "running" ? C.ink : C.white;
+  const edge = state === "error" ? "#DC3232" : "rgba(30,22,16,0.55)";
+  const arm = 34;
+  const bar: React.CSSProperties = { backgroundColor: fill, border: `3px solid ${edge}`, display: "flex", alignItems: "center", gap: 12, color: text, fontWeight: 800, fontSize: 32, padding: "10px 18px" };
+  return (
+    <div style={{ width, position: "relative" }}>
+      <div style={{ ...bar, borderRadius: "14px 14px 14px 0" }}>
+        {label ?? (
+          <>
+            <div
+              style={{
+                padding: "2px 16px",
+                borderRadius: 14,
+                backgroundColor: count == null ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.94)",
+                border: count == null ? "3px solid #fff" : "3px solid transparent",
+                color: count == null ? "#fff" : C.ink,
+                boxShadow: countGlow > 0 ? `0 0 0 ${5 * countGlow}px rgba(255,196,46,${countGlow}), 0 0 ${26 * countGlow}px rgba(255,196,46,${0.8 * countGlow})` : "none",
+              }}
+            >
+              {count == null ? "( ) ▼" : `${count} ▼`}
+            </div>
+            kez tekrarla
+          </>
+        )}
+      </div>
+      <div style={{ display: "flex" }}>
+        <div style={{ width: arm, backgroundColor: fill, borderLeft: `3px solid ${edge}`, borderRight: `3px solid ${edge}` }} />
+        <div
+          style={{
+            flex: 1,
+            minHeight: 74,
+            padding: "6px 0 6px 6px",
+            borderRadius: 10,
+            backgroundColor: glowBody > 0 ? `rgba(255,196,46,${0.25 * glowBody})` : "transparent",
+            boxShadow: glowBody > 0 ? `inset 0 0 0 ${4 * glowBody}px rgba(255,196,46,${glowBody})` : "none",
+          }}
+        >
+          {children}
+        </div>
+      </div>
+      <div style={{ ...bar, height: 30, padding: 0, borderRadius: "0 12px 12px 12px" }} />
+      {counter && (
+        <div
+          style={{
+            position: "absolute",
+            right: -14,
+            top: -24,
+            padding: "6px 18px",
+            borderRadius: 16,
+            backgroundColor: C.navy,
+            color: "#fff",
+            border: `4px solid ${C.ink}`,
+            fontWeight: 900,
+            fontSize: 34,
+          }}
+        >
+          {counter}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Program blokları için kısa yol.
+export const Blk: React.FC<{ cat: BlockCat; label: string; width?: number; state?: "normal" | "running" | "error" }> = ({ cat, label, width = 400, state }) => (
+  <GameBlock cat={cat} label={label} width={width} state={state} style={{ marginTop: -2 }} />
+);

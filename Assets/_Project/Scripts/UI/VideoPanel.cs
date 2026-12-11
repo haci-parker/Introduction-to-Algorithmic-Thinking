@@ -6,6 +6,8 @@ using UnityEngine.Video;
 /// Bölüm videosunun oynatıcısı. Video StreamingAssets/Videos altından URL ile oynar (WebGL'de de çalışır).
 /// VideoPlayer bir RenderTexture'a çizer, UI Toolkit o dokuyu ekranda gösterir.
 /// Ekrana tıklamak oynat / duraklat, çubuğa tıklamak o noktaya atlar. Dosya yoksa "yakında" notu görünür.
+/// Sarma kuralı: geri sarmak her zaman serbest; ileri sarmak yalnızca daha önce izlenen en ileri noktaya kadar.
+/// İlk kez izleyen ileri saramaz. İzlenen nokta SaveSystem'e ("video/" + dosya) yazılır, sayfa yenilenince kaybolmaz.
 /// Kök, ".root" sınıflı öğe olmalı ki stiller uygulansın (Hub.uss "video-*").
 /// </summary>
 public static class VideoPanel
@@ -46,6 +48,10 @@ public static class VideoPanel
         bar.Add(time0);
         var track = new VisualElement();
         track.AddToClassList("video-track");
+        var seen = new VisualElement();
+        seen.AddToClassList("video-seen");
+        seen.pickingMode = PickingMode.Ignore;
+        track.Add(seen);
         var fill = new VisualElement();
         fill.AddToClassList("video-fill");
         fill.pickingMode = PickingMode.Ignore;
@@ -68,6 +74,20 @@ public static class VideoPanel
         vp.audioOutputMode = VideoAudioOutputMode.Direct;
         vp.aspectRatio = VideoAspectRatio.FitInside;
         bool failed = string.IsNullOrEmpty(file);
+        LevelProgress progress = failed ? null : SaveSystem.Get("video/" + file);
+        float savedAt = progress != null ? progress.videoWatched : 0f;
+
+        // İzlenen en ileri noktayı güncelle; 5 saniyede bir ve kapanırken kaydet.
+        void Remember(double t, bool force)
+        {
+            if (progress == null) return;
+            progress.videoWatched = Mathf.Max(progress.videoWatched, (float)t);
+            if (force || progress.videoWatched - savedAt >= 5f)
+            {
+                savedAt = progress.videoWatched;
+                SaveSystem.Save();
+            }
+        }
         vp.errorReceived += (_, msg) =>
         {
             failed = true;
@@ -82,11 +102,13 @@ public static class VideoPanel
             time1.text = Clock(p.length);
             p.Play();
         };
+        vp.loopPointReached += p => Remember(p.length, true);
         if (failed) note.text = "Bu bölümün videosu yakında burada olacak.";
         else vp.Prepare();
 
         void Close()
         {
+            if (go != null && vp.isPrepared) Remember(vp.time, true);
             if (go != null) Object.Destroy(go);
             rt.Release();
             Object.Destroy(rt);
@@ -106,12 +128,21 @@ public static class VideoPanel
             if (vp.isPlaying) vp.Pause();
             else vp.Play();
         });
-        // Çubuğa tıkla: o noktaya atla.
+        // Çubuğa tıkla: o noktaya atla. İzlenmemiş kısma geçilemez; en fazla izlenen yere kadar gider.
         track.RegisterCallback<PointerDownEvent>(e =>
         {
             if (failed || !vp.isPrepared || !vp.canSetTime || track.resolvedStyle.width <= 0f) return;
             float f = Mathf.Clamp01(e.localPosition.x / track.resolvedStyle.width);
-            vp.time = f * vp.length;
+            double target = f * vp.length;
+            double limit = Mathf.Max(progress.videoWatched, (float)vp.time);
+            if (target > limit)
+            {
+                target = limit;
+                note.text = "Henüz izlemediğin kısma geçemezsin.";
+                note.style.display = DisplayStyle.Flex;
+                note.schedule.Execute(() => note.style.display = DisplayStyle.None).ExecuteLater(1800);
+            }
+            vp.time = target;
         });
 
         // Süre, çubuk ve oynat simgesi.
@@ -119,7 +150,9 @@ public static class VideoPanel
         {
             if (failed || go == null || !vp.isPrepared) return;
             double len = vp.length > 0 ? vp.length : 1;
+            Remember(vp.time, false);
             time0.text = Clock(vp.time);
+            seen.style.width = Length.Percent(Mathf.Clamp01((float)(progress.videoWatched / len)) * 100f);
             fill.style.width = Length.Percent((float)(vp.time / len) * 100f);
             play.style.display = vp.isPlaying ? DisplayStyle.None : DisplayStyle.Flex;
         }).Every(100);

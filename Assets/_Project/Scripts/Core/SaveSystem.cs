@@ -15,6 +15,7 @@ public class LevelProgress
     public int testCorrect = -1;   // bölüm testi: ilk seçimde doğru sayısı (-1: yapılmadı)
     public float rubricRaw = -1f;  // Usta Görevi rubriği, 50 üzerinden (-1: hesaplanmadı). Öğrenciye testten sonra gösterilir.
     public string programJson;   // öğrencinin son programı
+    public float videoWatched;   // bölüm videosu: izlenen en ileri nokta (sn). İleri sarma buraya kadar serbest.
 }
 
 [Serializable]

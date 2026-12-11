@@ -112,7 +112,8 @@ export type FactoryState = {
   paintColor?: ToyColor;
   highlight?: "belt" | "press" | "paint" | "boxes" | "scanner" | null;
   boxCounts?: Partial<Record<"A" | "B" | "C", number>>;
-  room?: "mold" | "quality"; // quality: kalıp presi yerine damga makinesi, sağ üstte tarayıcı
+  room?: "mold" | "quality" | "serial"; // quality: damga makinesi + tarayıcı; serial: kalıp presi + tarayıcı + hazne
+  hopper?: boolean; // bandın başında malzeme haznesi (Bölüm 3)
   scan?: number; // 0-1, tarayıcının ışını
   scanResult?: "yes" | "no" | "?" | null; // tarayıcının üstünde yanan cevap
   children?: React.ReactNode; // oyuncaklar (FX koordinatlarında <Item/>)
@@ -130,6 +131,7 @@ export const Factory: React.FC<FactoryState & { style?: React.CSSProperties }> =
   room = "mold",
   scan = 0,
   scanResult = null,
+  hopper,
 }) => {
   const frame = useCurrentFrame();
   const shift = beltRunning ? (frame * 4) % 60 : 0;
@@ -157,6 +159,15 @@ export const Factory: React.FC<FactoryState & { style?: React.CSSProperties }> =
             <rect key={x} x={x - 12} y={FX.beltY + 44} width={24} height={56} rx={6} fill={C.navy} {...s} />
           ))}
         </g>
+
+        {/* Malzeme haznesi: bandın batı ucunda, malzemeleri banda tek tek bırakır */}
+        {(hopper || room === "serial") && (
+          <g>
+            <path d={`M${FX.beltX0 - 10} 150 L${FX.beltX0 + 150} 150 L${FX.beltX0 + 110} 290 L${FX.beltX0 + 30} 290 Z`} fill={C.sage} {...s} />
+            <rect x={FX.beltX0 + 40} y={290} width={60} height={40} rx={8} fill="#8A8F96" {...s} strokeWidth={4} />
+            <rect x={FX.beltX0 + 8} y={168} width={124} height={18} rx={9} fill="#F4F1EA" opacity={0.8} />
+          </g>
+        )}
 
         {/* Masa */}
         <rect x={FX.tableX0} y={FX.tableY} width={FX.tableX1 - FX.tableX0} height={34} rx={12} fill={C.wood} {...s} />
@@ -192,7 +203,7 @@ export const Factory: React.FC<FactoryState & { style?: React.CSSProperties }> =
         </g>
 
         {/* Tarayıcı: tavandan inen kolda kamera, masadaki oyuncağa çapraz bakar */}
-        {room === "quality" && (
+        {room !== "mold" && (
           <g style={hl("scanner")}>
             {scan > 0 && (
               <path d={`M986 214 L${FX.pressX + 20} ${FX.tableY - 4} L${FX.paintX + 40} ${FX.tableY - 4} Z`} fill="#9FD6F0" opacity={0.45 * scan} />

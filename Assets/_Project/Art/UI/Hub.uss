@@ -311,5 +311,6 @@
 .video-track { flex-grow: 1; height: 8px; border-radius: 4px; background-color: rgb(225, 212, 186); margin: 0 14px; }
 .root .video-time { font-size: 18px; color: rgb(107, 84, 64); }
 .video-bar .rubric-close { margin: 0 0 0 14px; }
+.video-seen { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; background-color: rgb(196, 178, 146); }
 .video-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; background-color: rgb(226, 160, 40); }
 .video-image { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-to-fit; }

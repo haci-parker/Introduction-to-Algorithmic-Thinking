@@ -1,0 +1,26 @@
+Hoş geldin baş mühendis! Kalite Odası artık çalışıyor. Şimdi sırada Seri Üretim Odası var. Kasabadan büyük siparişler gelmeye başladı. Bandın başındaki hazne, malzemeleri banda tek tek bırakıyor. Hatırlıyor musun? Kalite Odası'nda her oyuncak için aynı blokları tekrar tekrar yazdık. Peki ya yüz oyuncak gelirse? Defne'nin aklına güzel bir fikir geldi: Makineye "tekrarla" diyebilsek?
+
+Merdiven çıkarken ne yaparsın? Bir basamak çıkarsın. Sonra bir basamak daha. Sonra bir basamak daha. Hep aynı adım! Her basamağı ayrı ayrı söylemeyiz. "Bir basamak çık, bunu tekrarla" deriz.
+Bir işi tekrar tekrar yaptırmaya döngü diyoruz. Döngü, aynı adımları yeniden yazmadan tekrar çalıştırır.
+
+Fabrikada şöyle bir iş düşün: Altı ham plastik geliyor. Hepsi mavi top olup A kutusuna gidecek. Her biri için dört blok gerekiyor: al, kalıba dök, boya, gönder. Döngü olmadan bu, yirmi dört blok eder!
+Döngüyle ise bu dört bloğu "tekrarla" bloğunun içine koyarız. Kaç kez olacağını da seçeriz: altı kez. Hepsi bu kadar!
+Döngünün her tekrarına bir tur deriz. Program çalışırken döngünün yanında bir sayaç kaçıncı turda olduğunu gösterir: altıda bir, altıda iki, diye ilerler. Altıncı tur bitince döngü durur.
+
+Ama bazen kaç malzeme geleceğini önceden bilemeyiz. Mesela bugün dört malzeme geliyor, yarın yedi. Programa "dört kez" yazarsan, yedi malzemeli günde üç malzeme bantta kalır. "Yedi kez" yazarsan, dört malzemeli günde bant biter ve makine "alınacak malzeme kalmadı" der.
+Bunun için başka bir döngü var: "Bant boşalana kadar tekrarla." Bu döngü sayı sormaz. Bantta malzeme oldukça döner, bant bitince durur.
+Yemek yerken de böyle yaparsın. Tabakta yemek bitene kadar bir kaşık daha alırsın. Kaç kaşık olacağını önceden saymazsın.
+
+Peki hangisini ne zaman kullanacağız? Kaç kez olacağını biliyorsan, sayılı döngüyü kullan. Bilmiyorsan, bir şey olana kadar dönen döngüyü kullan.
+
+Şimdi iki fikri birleştirelim. Oyuncaklar bantta karışık geliyor. Bozuklar C'ye, kırmızılar A'ya, diğerleri B'ye gidecek. Döngünün içine bir "eğer" bloğu koyarız. Böylece döngünün her turunda yeni bir oyuncak alınır ve ona yeniden soru sorulur. Döngü işi tekrar eder, koşul doğru kutuyu seçer.
+
+Dikkat etmen gereken bir şey var: Hangi blok döngünün içinde, hangisi dışında? "Al" bloğu döngünün dışında kalırsa, makine yalnızca bir kez malzeme alır. Sonraki turlarda masada yeni oyuncak olmaz ve bant hiç azalmaz.
+Akış şemasında döngüyü geri dönen bir okla gösteririz. Ok, tekrar edilecek ilk adıma, yani "Al" adımına döner. Böylece her turda yeni bir oyuncak alınır.
+
+Hadi toparlayalım. Döngü, aynı adımları tekrar tekrar çalıştırır. Sayıyı biliyorsan "kez tekrarla", bilmiyorsan "bant boşalana kadar tekrarla" kullanırsın. Döngünün içine koşul koyarak her tura ayrı karar verdirebilirsin. Ve tekrar edilecek her blok döngünün içinde olmalı.
+
+Bu odada seni iki aşama ve bir Usta Görevi bekliyor. Birinci aşamada altı mavi top yapacaksın. Tekrarla bloğunu programa koyunca kaç kez döneceğini üstündeki düğmeden seçersin.
+İkinci aşamada iki sipariş gelecek: önce dört, sonra yedi malzeme. Programın her çalışmasına sipariş diyoruz, tur ile karışmasın. Aynı program iki siparişte de doğru çalışmalı.
+Usta Görevinde dedenin programını düzelteceksin. Kural şu: Bozuklar C'ye, kırmızılar A'ya, diğerleri B'ye gider. Programda iki hata var. Yine yeni blok ekleyemez, blok silemezsin. Yalnızca blokların yerini ve ayarını değiştirirsin. Takılırsan Adım adım düğmesine bas ve döngünün her turunda masaya yeni oyuncak gelip gelmediğine bak.
+Seri Üretim Odası seni bekliyor, baş mühendis. Hadi makineye tekrar etmeyi öğretelim!
